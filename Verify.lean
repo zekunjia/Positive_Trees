@@ -8,11 +8,15 @@ import all Positive_Trees.Basic
 import all Positive_Trees.Canonical
 import all Positive_Trees.Classification
 import all Positive_Trees.Clopens
+import all Positive_Trees.Coarsen
 import all Positive_Trees.Comb
+import all Positive_Trees.CommonSection
 import all Positive_Trees.Comparison
 import all Positive_Trees.Content
+import all Positive_Trees.Cutoff
 import all Positive_Trees.Definable
 import all Positive_Trees.Deletion
+import all Positive_Trees.Denial
 import all Positive_Trees.Density
 import all Positive_Trees.DensityBlocks
 import all Positive_Trees.DensityBridge
@@ -28,30 +32,55 @@ import all Positive_Trees.EffectiveFlow
 import all Positive_Trees.EffectivePadding
 import all Positive_Trees.EffectivePath
 import all Positive_Trees.EffectiveTests
+import all Positive_Trees.EffectiveTransfer
 import all Positive_Trees.Enumeration
 import all Positive_Trees.Extraction
+import all Positive_Trees.FailureTree
+import all Positive_Trees.FairMeasure
 import all Positive_Trees.Flow
 import all Positive_Trees.FlowCode
 import all Positive_Trees.FlowDefs
 import all Positive_Trees.Forcing
 import all Positive_Trees.FrameBridge
+import all Positive_Trees.Frequent
 import all Positive_Trees.Hit
 import all Positive_Trees.HitEnumeration
 import all Positive_Trees.Ideal
+import all Positive_Trees.LabelSelection
+import all Positive_Trees.LabelStep
+import all Positive_Trees.Missed
+import all Positive_Trees.Mixture
+import all Positive_Trees.MixtureMeasure
+import all Positive_Trees.MixtureStem
 import all Positive_Trees.Model
 import all Positive_Trees.OpenProgram
 import all Positive_Trees.Oracles
+import all Positive_Trees.Overlap
 import all Positive_Trees.Packet
 import all Positive_Trees.Padding
 import all Positive_Trees.Paths
+import all Positive_Trees.PrefixFamily
 import all Positive_Trees.Principles
+import all Positive_Trees.ProgramPrefix
 import all Positive_Trees.Queries
+import all Positive_Trees.RandomInvariant
+import all Positive_Trees.RandomStep
 import all Positive_Trees.Rank
 import all Positive_Trees.Relative
 import all Positive_Trees.Requests
+import all Positive_Trees.Reservoir
+import all Positive_Trees.Separation
 import all Positive_Trees.Small
+import all Positive_Trees.Stem
+import all Positive_Trees.StemGeneric
+import all Positive_Trees.StemOpen
+import all Positive_Trees.StemProgram
+import all Positive_Trees.StemStart
+import all Positive_Trees.StemTransfer
 import all Positive_Trees.TestFormula
 import all Positive_Trees.Threshold
+import all Positive_Trees.Transfer
+import all Positive_Trees.TransferMeasure
 import all Positive_Trees.Translations
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
@@ -93,6 +122,9 @@ run_cmd do
   if count == 0 then throwError "Empty audit"
   logInfo m!"Checked {count} declarations in {found.toList.length} modules; axioms: {used.toList}"
 
+#check Positive_Trees.exists_pminus_not_pplain
+#check Positive_Trees.exists_pminus_witness
+#check Positive_Trees.Packet.extension
 #check Positive_Trees.Domain.ideal_classification
 #check Positive_Trees.Flow.positive_perfect
 #check Positive_Trees.Domain.ideal_preserve_bound_iff
@@ -107,6 +139,9 @@ run_cmd do
 #check Positive_Trees.Packet.nonforcing_iff_scheduled
 #check Positive_Trees.Packet.separation_of_nonforcing
 
+#print axioms Positive_Trees.exists_pminus_not_pplain
+#print axioms Positive_Trees.exists_pminus_witness
+#print axioms Positive_Trees.Packet.extension
 #print axioms Positive_Trees.Domain.ideal_classification
 #print axioms Positive_Trees.Flow.positive_perfect
 #print axioms Positive_Trees.Domain.ideal_preserve_bound_iff
