@@ -64,9 +64,8 @@ theorem compact_paths (T : Tree) : IsCompact {x | Path T x} := by
   exact (isClosed_iInter (closed_level T)).isCompact
 
 /-- All level lower bounds pass to the decreasing intersection. -/
-theorem positive {T : Tree} (ht : Closed T) (hp : Positive T) :
-    0 < μ.real {x | Path T x} := by
-  obtain ⟨k, hk⟩ := hp
+theorem measure_ge_of_levels {T : Tree} (ht : Closed T) {q : ℝ}
+    (h : ∀ n, q ≤ (width T n : ℝ) / 2^n) : q ≤ μ.real {x | Path T x} := by
   let Y (n : ℕ) := {x | T (seg x n)}
   have anti : Antitone Y := fun _ _ h x hx => ht (seg_mono x h) hx
   have hl : Tendsto (fun n => μ.real (Y n)) atTop (𝓝 (μ.real (⋂ n, Y n))) :=
@@ -74,13 +73,17 @@ theorem positive {T : Tree} (ht : Closed T) (hp : Positive T) :
       (tendsto_measure_iInter_atTop (fun n => (closed_level T n).measurableSet.nullMeasurableSet)
         anti ⟨0, measure_ne_top μ _⟩)
   rw [show {x | Path T x} = ⋂ n, Y n by ext x; simp [Path, Y]]
+  apply ge_of_tendsto hl
+  exact Eventually.of_forall fun n => by simpa only [Y, level_mass] using h n
+
+theorem positive {T : Tree} (ht : Closed T) (hp : Positive T) :
+    0 < μ.real {x | Path T x} := by
+  obtain ⟨k, hk⟩ := hp
   have hpos : 0 < (2 : ℝ)^k := pow_pos zero_lt_two _
   apply lt_of_lt_of_le (div_pos zero_lt_one hpos)
-  apply ge_of_tendsto hl
-  apply Eventually.of_forall
+  apply measure_ge_of_levels ht
   intro n
-  change 1 / (2 : ℝ)^k ≤ μ.real {x | T (seg x n)}
-  rw [level_mass, div_le_div_iff₀ hpos (pow_pos zero_lt_two _), one_mul, mul_comm]
+  rw [div_le_div_iff₀ hpos (pow_pos zero_lt_two _), one_mul, mul_comm]
   exact_mod_cast hk n
 
 end Fair

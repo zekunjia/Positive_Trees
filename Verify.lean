@@ -15,6 +15,7 @@ import all Positive_Trees.CommonSection
 import all Positive_Trees.Comparison
 import all Positive_Trees.Content
 import all Positive_Trees.Cutoff
+import all Positive_Trees.DNC
 import all Positive_Trees.Definable
 import all Positive_Trees.Deletion
 import all Positive_Trees.Denial
@@ -39,6 +40,7 @@ import all Positive_Trees.Extraction
 import all Positive_Trees.FailureTree
 import all Positive_Trees.FairMeasure
 import all Positive_Trees.FiniteChoice
+import all Positive_Trees.FiniteDNC
 import all Positive_Trees.Flow
 import all Positive_Trees.FlowChoice
 import all Positive_Trees.FlowCode
@@ -61,6 +63,10 @@ import all Positive_Trees.Nonuniform
 import all Positive_Trees.OpenProgram
 import all Positive_Trees.Oracles
 import all Positive_Trees.Overlap
+import all Positive_Trees.PABinary
+import all Positive_Trees.PADefs
+import all Positive_Trees.PADegree
+import all Positive_Trees.PAFamily
 import all Positive_Trees.Packet
 import all Positive_Trees.Padding
 import all Positive_Trees.Paths
@@ -141,6 +147,13 @@ run_cmd do
 #check Positive_Trees.first_bits_preserve_bound
 #check Positive_Trees.table_preserves_measure
 #check Positive_Trees.separate_but_not_uniform
+#check Positive_Trees.FiniteDNC.avoid
+#check Positive_Trees.pa_iff_binary_dnc
+#check Positive_Trees.pa_iff_finite_dnc
+#check Positive_Trees.dnc_family
+#check Positive_Trees.pa_family
+#check Positive_Trees.PADegree.perfect_of_bound
+#check Positive_Trees.constant_first_bits
 #check Positive_Trees.Domain.ideal_classification
 #check Positive_Trees.Flow.positive_perfect
 #check Positive_Trees.Domain.ideal_preserve_bound_iff
@@ -165,6 +178,13 @@ run_cmd do
 #print axioms Positive_Trees.first_bits_preserve_bound
 #print axioms Positive_Trees.table_preserves_measure
 #print axioms Positive_Trees.separate_but_not_uniform
+#print axioms Positive_Trees.FiniteDNC.avoid
+#print axioms Positive_Trees.pa_iff_binary_dnc
+#print axioms Positive_Trees.pa_iff_finite_dnc
+#print axioms Positive_Trees.dnc_family
+#print axioms Positive_Trees.pa_family
+#print axioms Positive_Trees.PADegree.perfect_of_bound
+#print axioms Positive_Trees.constant_first_bits
 #print axioms Positive_Trees.Domain.ideal_classification
 #print axioms Positive_Trees.Flow.positive_perfect
 #print axioms Positive_Trees.Domain.ideal_preserve_bound_iff

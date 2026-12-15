@@ -14,6 +14,7 @@ public import Positive_Trees.CommonSection
 public import Positive_Trees.Comparison
 public import Positive_Trees.Content
 public import Positive_Trees.Cutoff
+public import Positive_Trees.DNC
 public import Positive_Trees.Definable
 public import Positive_Trees.Deletion
 public import Positive_Trees.Denial
@@ -38,6 +39,7 @@ public import Positive_Trees.Extraction
 public import Positive_Trees.FailureTree
 public import Positive_Trees.FairMeasure
 public import Positive_Trees.FiniteChoice
+public import Positive_Trees.FiniteDNC
 public import Positive_Trees.Flow
 public import Positive_Trees.FlowChoice
 public import Positive_Trees.FlowCode
@@ -60,6 +62,10 @@ public import Positive_Trees.Nonuniform
 public import Positive_Trees.OpenProgram
 public import Positive_Trees.Oracles
 public import Positive_Trees.Overlap
+public import Positive_Trees.PABinary
+public import Positive_Trees.PADefs
+public import Positive_Trees.PADegree
+public import Positive_Trees.PAFamily
 public import Positive_Trees.Packet
 public import Positive_Trees.Padding
 public import Positive_Trees.Paths
