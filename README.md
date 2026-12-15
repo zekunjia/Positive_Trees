@@ -11,7 +11,9 @@ A paper presenting these results and their proofs is in preparation.
 
 ## Notation and principles
 
-A binary tree $`T\subseteq 2^{<\mathbb N}`$ is closed under initial segments. Its paths are the sequences $`X\in 2^{\mathbb N}`$ with $`X\upharpoonright n\in T`$ for every $`n`$. Write $`[T]`$ for the set of paths and $`[\sigma]`$ for the cylinder of sequences extending the finite word $`\sigma`$.
+We index bits from zero. A real is an infinite binary sequence. Write $`2^n`$ for the words of length $`n`$, or their number in numerical expressions. Two words are incompatible if neither extends the other.
+
+A binary tree $`T\subseteq 2^{<\mathbb N}`$ is closed under initial segments. Its paths are the sequences $`X\in 2^{\mathbb N}`$ with $`X\upharpoonright n\in T`$ for every $`n`$. Write $`[T]`$ for the set of paths and $`[\sigma]`$ for the cylinder of sequences extending the finite word $`\sigma`$. The fair-coin measure of $`[\sigma]`$ is $`2^{-|\sigma|}`$.
 
 - $`T`$ is **positive** if $`[T]`$ has positive fair-coin measure. Equivalently, for some $`k\in\mathbb N`$, every level satisfies $`|T\cap 2^n|\ge 2^{-k}2^n`$. Lean uses this level bound (`Positive`).
 - A **perfect subtree** of $`T`$ is a nonempty tree $`S\subseteq T`$ in which every node has two incompatible extensions in $`S`$ (`PerfectInside`). It need not have positive measure.
@@ -37,7 +39,7 @@ $$
 \ \Longrightarrow\ \mathsf{P}^-\ \Longrightarrow\ \mathsf{WWKL}.
 $$
 
-The first implication is due to [Chong, Li, Wang and Yang][clwy]. In [Theorem 1.9][bw], Barmpalias and Wang construct $`\omega`$-models of $`\mathsf{RCA}_0`$ satisfying, respectively,
+[Barmpalias and Wang][bw] credit the first implication to [Chong, Li, Wang and Yang][clwy] (see their [Proposition 2.2](https://arxiv.org/pdf/1808.06082v2#page=2) and §3). In [Theorem 1.9][bw], Barmpalias and Wang construct $`\omega`$-models of $`\mathsf{RCA}_0`$ satisfying, respectively,
 
 $$
 \mathsf{WWKL}\land\neg \mathsf{P}^-,\qquad
@@ -47,7 +49,7 @@ $$
 
 These three separations are from the literature. They rule out every adjacent converse except $`\mathsf{P}^-\Rightarrow\mathsf{P}`$, which [Barmpalias and Wang left open][bw-open]. The [separating ideal below](#positive-measure) rules out this last converse. Together, the four separations make every implication in the display strict, already among $`\omega`$-models.
 
-**Why distinctness matters.** Allowing repetitions would make $`\mathsf{P}^-`$ equivalent to $`\mathsf{WWKL}`$: one path gives a constant sequence, and the first row of any sequence gives a path. Hirschfeldt, Jockusch and Schupp [proved in Theorem 7.18][hjs] that some $`\omega`$-model of $`\mathsf{WWKL}_0`$ fails $`\mathsf{P}`$ (their PSUB). As they note, Barmpalias and Wang also obtained this negative answer to [Chong et al., Question 4.1][clwy-question]. In fact, [Theorem 1.9(a)][bw] gives a model in which even $`\mathsf{P}^-`$ fails. [Problem 10][wang] asks whether a coded sequence of **pairwise distinct** paths suffices.
+**Why distinctness matters.** Allowing repetitions would make $`\mathsf{P}^-`$ equivalent to $`\mathsf{WWKL}`$: one path gives a constant sequence, and the first row of any sequence gives a path. Hirschfeldt, Jockusch and Schupp [proved in Theorem 7.18][hjs] that some $`\omega`$-model of $`\mathsf{WWKL}_0`$ fails $`\mathsf{P}`$ (their PSUB). As they note, Barmpalias and Wang also obtained this negative answer to [Chong et al., Question 4.1][clwy-question]. In fact, [Theorem 1.9(a)][bw] gives an $`\omega`$-model of $`\mathsf{WWKL}_0`$ in which even $`\mathsf{P}^-`$ fails. [Problem 10][wang] asks whether the principle providing a coded sequence of **pairwise distinct** paths for every positive tree implies $`\mathsf{P}`$ over $`\mathsf{RCA}_0`$.
 
 ## Main results in Lean
 
@@ -59,6 +61,8 @@ $$
 
 Lean verifies the existence and properties of the ideal. The inference by soundness uses standard model theory outside Lean.
 
+An oracle computation can query the bits of a given real. A finite join codes finitely many reals in separate rows. A family is computably enumerable relative to an oracle if a program using that oracle halts exactly on codes of its members.
+
 In a principle interpreted in $`J`$, both the input tree and the output must have codes in $`J`$ (`Domain.fromCodes`). A tree code decides membership of finite words. A sequence code $`G`$ gives all the bits $`X_i(r)=G(\langle i,r\rangle)`$ using `Nat.pair`. Having each $`X_i`$ separately in $`J`$ does not by itself supply such a code in $`J`$. Statements about individual trees and their path sets use ordinary Cantor space unless an ideal is specified. Lean names omit the common namespace.
 
 ### Positive measure
@@ -69,6 +73,7 @@ In a principle interpreted in $`J`$, both the input tree and the output must hav
 | **Counterexample.** The tree $`S`$ coded by `Small.code` is computable and $`4\lvert S\cap 2^n\rvert\ge 3\cdot 2^n`$ for every $`n`$. Its code is in $`J`$, but no code for a perfect subtree of $`S`$ is in $`J`$. | [`exists_pminus_witness`](Positive_Trees/Separation.lean#L43) |
 | $`\mathsf{P}\Rightarrow\mathsf{P}^-`$ in every Turing ideal. The membership code of a perfect tree computes a sequence of distinct paths. | [`PPlain.minus`](Positive_Trees/Extraction.lean#L139), `Search.pathTable_computes` |
 | **Countably many trees.** Given a positive tree $`W`$ and countably many positive trees $`T_i`$, there is a sequence of distinct paths through $`W`$ that computes such a sequence for each $`T_i`$, with a separate reduction for each $`i`$. | [`Translations.master`](Positive_Trees/Requests.lean#L34) |
+| **[Nonuniformity](#why-the-reductions-cannot-be-uniform).** For a suitable uniformly computable list of trees of measure at least $`1/2`$, any oracle uniformly computing one path per tree computes a perfect subtree of $`S`$. | [`uniform_paths_compute_perfect`](Positive_Trees/Nonuniform.lean#L35) |
 
 The same ideal also fails $`\mathsf{P}^+`$, $`\mathsf{WKL}`$ and the one-path principle for the [finite cut condition](#finite-cuts) ([`exists_pminus_separations`](Positive_Trees/Requests.lean#L68)). Indeed, each of these principles implies $`\mathsf{P}`$ in every Turing ideal (`IsIdeal.not_plain_consequences`).
 
@@ -96,9 +101,9 @@ Here $`|\sigma|`$ is the length of $`\sigma`$. At $`s=1`$, existence of such a $
 
 The first row only requires the output in the analogue of $`\mathsf{P}^+`$ to satisfy *some* bound. The second keeps the same exponent and at least half the original lower bound.
 
-**Related work.** Closed choice on $`[0,1]`$ asks for a point of a given nonempty closed subset of the interval. Pauly and Fouché [showed in Corollary 47][pf-choice] that restricting the input to sets of positive or even full Hausdorff dimension leaves its Weihrauch degree unchanged. This is the degree of $`\mathsf{WKL}`$ under uniform computable reductions. The upper bound in [Theorem 39][pf-flow] uses compact choice to find a flow once its positive root mass is fixed. In [Proposition 40][pf-half] they construct a flow retaining half the mass of a normalized input flow, with a support tree decidable relative to the input flow. The classification here concerns finite cuts in Turing ideals; it does not require a uniform reduction.
+**Related work.** Closed choice on $`[0,1]`$ asks for a point of a nonempty closed subset given by an enumeration of basic open sets covering exactly its complement. Pauly and Fouché [showed in Corollary 47][pf-choice] that restricting the input to sets of positive or even full Hausdorff dimension leaves its Weihrauch degree unchanged. This is the degree of $`\mathsf{WKL}`$ under uniform computable reductions. The upper bound in [Theorem 39][pf-flow] uses closed choice on Cantor space to find a flow once a feasible positive root mass is fixed. In [Proposition 40][pf-half] they construct a flow retaining half the mass of a normalized input flow, with a support tree (the nodes of positive mass) decidable relative to the input flow. The classification here concerns finite cuts in Turing ideals; it does not require a uniform reduction.
 
-- **Covers.** For fixed $`s,k`$, $`B_{s,k}(T)`$ is equivalent to requiring that in every countable cylinder cover of **all** of $`[T]`$, some finite partial sum of the same weights reaches $`2^{-k}`$ (`Content.bound_iff_partial`). This is a statement about ordinary Cantor space.
+- **Covers.** For fixed $`s,k`$, $`B_{s,k}(T)`$ is equivalent to requiring that in every countable cylinder cover of **all** of $`[T]`$, some finite partial sum of the same weights is at least $`2^{-k}`$ (`Content.bound_iff_partial`). This is a statement about ordinary Cantor space.
 - **From weak König’s lemma.** A path through the tree of finite approximations codes a flow of nonnegative masses. The root has mass $`2^{-(k+1)}`$. Each node’s mass is the sum of its children’s masses, is at most its cut weight, and is zero off $`T`$. The nodes of positive mass form a perfect subtree satisfying $`B_{s,k+1}`$. The coding maps preserve membership in a Turing ideal (`Domain.WKL.preserve_bound`, `Domain.flowMaps_of_ideal`).
 - **To weak König’s lemma.** Number positions from zero. A word belongs to the padded tree if its bits at positions $`4i+1`$, read in order, form a word of the input tree and all its bits at positions $`4i+3`$ are zero. The other bits are free. For an infinite input, the padded tree satisfies $`B_{1/2,0}`$ but has measure zero. Reading positions $`4i+1`$ of any path recovers an input path (`Padding.pad_bound`, `Padding.not_positive`, `Padding.reversal`).
 
@@ -110,7 +115,7 @@ The first row only requires the output in the analogue of $`\mathsf{P}^+`$ to sa
 
 At precision $`i`$, call a word $`\sigma`$ accurate for a positive tree $`T`$ if for every $`m`$, including zero, at least a fraction $`1-2^{-(i+3)}`$ of its extensions by $`m`$ bits belong to $`T`$. For each individual precision, such a word exists (`Density.individual`).
 
-Fix a family $`F`$ of available codes for trees, binary predicates, decision functions, word sequences and sequences of finite lists. Under the five closure assumptions below, the following three principles are equivalent ([`Density.Family.simultaneous`](Positive_Trees/Density.lean#L71)):
+Fix a family $`F`$ specifying which Boolean tests on words, binary predicates, decision functions, word sequences and sequences of finite lists are available. A test need not define a tree. Under the five closure assumptions below, the following three principles are equivalent ([`Density.Family.simultaneous`](Positive_Trees/Density.lean#L71)):
 
 1. For every available positive tree, there is **one available sequence of words** whose $`i`$th word is accurate at precision $`i`$ for all $`i`$.
 2. For every available positive tree, there is **one available sequence of finite lists** $`C`$ such that for every $`i`$, some word in $`C(i)`$ is accurate at precision $`i`$. The sequence must work for all precisions at once.
@@ -120,8 +125,8 @@ The equivalence persists when the first two principles are restricted to trees c
 
 The closure assumptions (`Density.Family.Maps`) require the following transformations to preserve availability:
 
-- Form the predicate recording a failure of the density inequality at a finite level.
-- Select a word at each precision from a decision table when the searches terminate.
+- For every available test, form `Density.failures`, recording each failure of the density inequality at a finite extension length.
+- For every available decision table for which all searches terminate, form `Density.select`. At precision $`i`$ take the first accepted word in order of length and then lexicographically, with zero before one. A word of length $`n`$ and index $`j`$ at that length is accepted if the table returns zero at $`\langle i,\langle n,j\rangle\rangle`$.
 - Replace each word in a sequence by its singleton list.
 - Form the tree encoding $`H`$. For each $`e`$ with a witness, exclude words containing a full block of $`e+3`$ zeros beginning at the least $`t`$ with $`H(e,t)=1`$ (`Density.codingTree_iff`, `Density.blocked_iff`).
 - From $`H`$ and a sequence of lists $`C`$, form the decision table obtained by searching for witnesses below the maximum word length in $`C(e+1)`$, with maximum zero for the empty list (`Density.maxLength`, `Density.decode`).
@@ -135,9 +140,9 @@ For lists satisfying the second principle on the tree encoding $`H`$, this bound
 
 ### Accumulation points and finite deletions
 
-For $`K\subseteq 2^{\mathbb N}`$, let $`K^{(0)}=K`$ and let $`K^{(d+1)}`$ be the set of accumulation points of $`K^{(d)}`$. The following tests characterize when $`K^{(d)}`$ is infinite. A clopen set is a finite union of cylinders.
+For $`K\subseteq 2^{\mathbb N}`$, let $`K^{(0)}=K`$ and let $`K^{(d+1)}`$ be the set of accumulation points of $`K^{(d)}`$. The following tests characterize when $`K^{(d)}`$ is infinite. A point is an accumulation point of a set if every cylinder containing it meets the set in infinitely many points. A clopen set is a finite union of cylinders.
 
-Fix $`t\ge 2`$ colors, a rational threshold $`0<\eta<1`$, a length $`n`$ and a clopen set $`H`$ to exclude. Let $`E`$ be a family of clopen sets.
+Fix $`t\ge 2`$ colors, a rational threshold $`0<\eta<1`$, a length $`n`$ and a clopen set $`H`$ to exclude. Let $`E`$ be a family of clopen sets. Such sets can be coded by finite lists of words of a common length.
 
 - **Depth zero.** Fix a coloring of Cantor space whose color classes are clopen. Independently and uniformly color each length-$`n`$ word. Select the points outside $`H`$ whose color agrees with that of their length-$`n`$ prefix. The selected set is clopen (`Packet.selection_clopen`). For every such coloring of Cantor space, the probability that the selected set is not in $`E`$ must be less than $`\eta`$.
 - **Depth $`d+1`$.** For every $`m`$ and all sufficiently large $`L`$, the depth-$`d`$ test must still hold after adding any union of at most $`m`$ length-$`L`$ cylinders to $`H`$.
@@ -150,7 +155,7 @@ Take $`E`$ to be the clopen sets meeting $`K`$. One may now allow **arbitrary** 
 
 ## Preservation and separation
 
-Fix the computable tree $`S`$ coded by `Small.code`, constructed by diagonalizing against computable lists of words. This is a different tree construction from `Diagonal.code`. It is prefix closed, has no computable path and contains at least three quarters of each level (`Small.code_computes`, `Small.code_closed`, `Small.code_positive`, `Small.code_bound`, `Small.no_computable_path`).
+Fix the computable tree $`S`$ coded by `Small.code`, constructed by diagonalizing against computable sequences of lists of equal-length words with small total cylinder measure (`Small.avoid`). This is a different tree construction from `Diagonal.code`. It is prefix closed, has no computable path and contains at least three quarters of each level (`Small.code_computes`, `Small.code_closed`, `Small.code_positive`, `Small.code_bound`, `Small.no_computable_path`).
 
 For a finite set of binary oracles $`O`$, the invariant `Packet.invariant` at depth $`d`$ rules out any family of clopen sets which is computably enumerable relative to $`O`$, is closed upwards under clopen supersets, has every member meeting $`[S]`$, and passes the [eventual test with clopen colorings](#accumulation-points-and-finite-deletions) at depth $`d`$.
 
@@ -162,11 +167,31 @@ For a finite set of binary oracles $`O`$, the invariant `Packet.invariant` at de
 
 Given countably many other positive trees $`C_k`$, [`Translations.master_preserving`](Positive_Trees/Requests.lean#L44) lets us choose the same $`G`$ so that, for each $`k`$, prefixing every row with a word $`w_k`$ gives a sequence of distinct paths through $`C_k`$. No uniform computation of $`w_k`$ from $`k`$ and $`G`$ is asserted.
 
-**Example.** Take $`T=S`$ and repeat the triple $`(S,0,\varnothing)`$. For any given list $`(C_k)`$ of positive trees, $`G`$ computes a sequence of distinct paths through each $`C_k`$ separately, but no perfect subtree of $`S`$ (`Translations.computes_translate`, `Packet.excludes`). By `Packet.array_rank` at depth one, the closure of the range of every $`G`$-computable sequence of paths through $`S`$ has only finitely many accumulation points.
+**Example.** Given any sequence $`(C_k)`$ of positive trees, there is a code $`G`$ for a sequence of distinct paths through $`S`$ such that:
 
-**Proof of preservation.** Adjoining almost any single real, with respect to fair-coin measure, preserves the invariant at the same depth (`RandomInvariant.step`). A countable intersection of sets of measure one still has measure one. Thus, at each finite step, almost every next path preserves all the invariants and differs from the paths already chosen. This finite construction alone does not control computations from a code for the whole sequence.
+- For every $`k`$, $`G`$ computes a sequence of distinct paths through $`C_k`$.
+- $`G`$ computes no perfect subtree of $`S`$.
+- The closure of the range of every $`G`$-computable sequence of paths through $`S`$ has only finitely many accumulation points.
 
-In the Lean proof, each forcing condition fixes a finite list of actual paths and a compact set of positive measure for subsequent choices (`Stem.initial_many`). Fix one triple $`(S,d,O)`$. Suppose a condition forces a program using the sequence code to enumerate a family violating its invariant at depth $`d+1`$. The proof constructs a family enumerable using just $`O`$ and the finite list. This family fails the eventual test at depth $`d`$. For each clopen set omitted from this family, one can restrict the compact set so that the program also omits that clopen set on every completion. A single positive lower bound on the measure of the restriction works for all these omissions (`Packet.Program.transfer_step`).
+For [`separate_choices`](Positive_Trees/Nonuniform.lean#L16), take $`T=S`$ and repeat the triple $`(S,0,\varnothing)`$ in `Translations.master_preserving`. The resulting $`G`$ depends on the list. The last two conclusions follow from `Packet.excludes` and `Packet.array_rank` at depth one.
+
+### Why the reductions cannot be uniform
+
+For **every computable positive tree** $`T`$ there is a uniformly computable sequence of trees $`(C_k)`$, each of measure at least $`1/2`$, such that any oracle computing a single sequence $`(Y_k)`$ with $`Y_k\in[C_k]`$ for all $`k`$ computes a perfect subtree of $`T`$ ([`uniform_paths_compute_perfect`](Positive_Trees/Nonuniform.lean#L35)). Uniform computability of the trees means that one algorithm decides $`\sigma\in C_k`$ given $`k,\sigma`$.
+
+Take $`T=S`$ and use this list in the example. Although $`G`$ computes a sequence of paths through each tree separately, no single program with oracle $`G`$ computes $`Y_k(r)`$ from $`(k,r)`$ for even one path $`Y_k`$ per tree. In particular, $`G`$ cannot uniformly compute suitable prefix words $`w_k`$: prefixing row zero with $`w_k`$ would give such a path ([`nonuniform_choices`](Positive_Trees/Nonuniform.lean#L59)).
+
+**Proof.** The [flow construction](#finite-cuts) gives a computable infinite tree $`U`$ such that every path through $`U`$ computes a perfect subtree of $`T`$. Call a word *live* if it has arbitrarily long extensions in $`U`$. Following the binary choice argument in [Brattka–Gherardi, Theorem 8.2][bg], index the requests by finite words $`\sigma`$.
+
+At stage $`m`$, check for each bit $`b`$ whether $`\sigma b`$ has an extension in $`U`$ by $`m`$ bits. At the first failure forbid that bit, breaking ties by forbidding zero, and ignore later failures. Put the empty word in $`C_\sigma`$ and admit a nonempty word of length $`n`$ if its first bit was not forbidden at any stage $`m<n`$. This leaves at least one whole first-bit cylinder, even if $`\sigma`$ is not live.
+
+At a live word only a nonlive child can be forbidden, and every nonlive child is eventually detected. Starting at the root, repeatedly append $`Y_\sigma(0)`$ to the current word $`\sigma`$. This computes a path through $`U`$ from the first bits alone ([`ChoiceTree.encode_path`](Positive_Trees/HalfChoice.lean#L138)).
+
+### Proof of preservation
+
+Adjoining almost any single real, with respect to fair-coin measure, preserves the invariant at the same depth (`RandomInvariant.step`). A countable intersection of sets of measure one still has measure one. Thus, at each finite step, almost every next path preserves all the invariants and differs from the paths already chosen. This finite construction alone does not control computations from a code for the whole sequence.
+
+In the Lean proof, each forcing condition fixes a finite list of actual paths and a compact set of positive measure for subsequent choices (`Stem.initial_many`). A completion keeps that list and takes every later row from the compact set. Below the initial condition a further requirement keeps the list free of repetitions and preserves each old invariant when its entries are adjoined as oracles. Fix one triple $`(S,d,O)`$. Suppose a condition forces a program using $`O`$ and the sequence code to enumerate a family violating its invariant at depth $`d+1`$. The proof constructs a family enumerable using just $`O`$ and the finite list. This family fails the eventual test at depth $`d`$. For each clopen set omitted from this family, one can restrict the compact set so that the program also omits that clopen set on every completion. A single positive lower bound on the measure of the restriction works for all these omissions (`Packet.Program.transfer_step`).
 
 The key is to retain enough such restrictions after extending the finite list (`Stem.refine_mix`). A finite selection argument bounds the number of exceptional cylinders independently of the fine level (`LabelSelection.select`). The extra deletion step in the depth-$`d+1`$ test then contradicts the forced assertion (`Packet.cannot_pass`). Enumerating the programs for all the triples together and extending the finite lists to arbitrary lengths yields the desired sequence code (`Stem.generic_many`).
 
@@ -190,6 +215,7 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 
 - **[Wang][wang].** Wei Wang, §5, Problems 10–11, in George Barmpalias et al., *Open Problems in Computability Theory and Descriptive Set Theory*. Tianyuan Workshop problem collection, [arXiv:2507.03972v1](https://arxiv.org/abs/2507.03972v1) (2025).
 - **[Barmpalias–Wang][bw].** George Barmpalias and Wei Wang, [*Pathwise-randomness and models of second-order arithmetic*](https://doi.org/10.1016/j.ic.2024.105181), *Information and Computation* **299** (2024), 105181. Section, theorem and page references use [arXiv:2104.12066v8](https://arxiv.org/abs/2104.12066v8).
+- **[Brattka–Gherardi][bg].** Vasco Brattka and Guido Gherardi, [*Weihrauch degrees, omniscience principles and weak computability*](https://doi.org/10.2178/jsl/1294170993), *The Journal of Symbolic Logic* **76** (2011), 143–176. Theorem 8.2 in [arXiv:0905.4679](https://arxiv.org/abs/0905.4679).
 - **[Chong et al.][clwy].** C. T. Chong, Wei Li, Wei Wang and Yue Yang, *On the computability of perfect subsets of sets with positive measure*, *Proceedings of the American Mathematical Society* **147** (2019), 4021–4028. See [arXiv:1808.06082v2](https://arxiv.org/abs/1808.06082v2), §§3–4.
 - **[Hirschfeldt, Jockusch and Schupp][hjs].** Denis R. Hirschfeldt, Carl G. Jockusch Jr. and Paul E. Schupp, [*Coarse computability, the density metric, Hausdorff distances between Turing degrees, perfect trees, and reverse mathematics*](https://doi.org/10.1142/S0219061323500058), *Journal of Mathematical Logic* **24** (2024), 2350005. Theorem 7.18 in [arXiv:2106.13118v1](https://arxiv.org/abs/2106.13118v1).
 - **[Pauly and Fouché][pf-choice].** Arno Pauly and Willem L. Fouché, [*How constructive is constructing measures?*](https://doi.org/10.4115/jla.2017.9.c3), *Journal of Logic & Analysis* **9**:c3 (2017), 1–30. Theorem 39, Proposition 40 and Corollary 47 in the published version.
@@ -202,6 +228,7 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 [pf-flow]: https://cronfa.swan.ac.uk/Record/cronfa36010/Download/0036010-08122017133427.pdf#page=17
 [pf-half]: https://cronfa.swan.ac.uk/Record/cronfa36010/Download/0036010-08122017133427.pdf#page=18
 [wang]: https://arxiv.org/html/2507.03972v1#S5
+[bg]: https://arxiv.org/pdf/0905.4679#page=28
 [bw]: https://arxiv.org/pdf/2104.12066v8#page=5
 [bw-random]: https://arxiv.org/pdf/2104.12066v8#page=7
 [clwy]: https://arxiv.org/pdf/1808.06082v2#page=6

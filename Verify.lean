@@ -5,6 +5,7 @@ import all Positive_Trees.ArrayRank
 import all Positive_Trees.Average
 import all Positive_Trees.BadFormula
 import all Positive_Trees.Basic
+import all Positive_Trees.BranchChoice
 import all Positive_Trees.Canonical
 import all Positive_Trees.Classification
 import all Positive_Trees.Clopens
@@ -37,12 +38,15 @@ import all Positive_Trees.Enumeration
 import all Positive_Trees.Extraction
 import all Positive_Trees.FailureTree
 import all Positive_Trees.FairMeasure
+import all Positive_Trees.FiniteChoice
 import all Positive_Trees.Flow
+import all Positive_Trees.FlowChoice
 import all Positive_Trees.FlowCode
 import all Positive_Trees.FlowDefs
 import all Positive_Trees.Forcing
 import all Positive_Trees.FrameBridge
 import all Positive_Trees.Frequent
+import all Positive_Trees.HalfChoice
 import all Positive_Trees.Hit
 import all Positive_Trees.HitEnumeration
 import all Positive_Trees.Ideal
@@ -53,6 +57,7 @@ import all Positive_Trees.Mixture
 import all Positive_Trees.MixtureMeasure
 import all Positive_Trees.MixtureStem
 import all Positive_Trees.Model
+import all Positive_Trees.Nonuniform
 import all Positive_Trees.OpenProgram
 import all Positive_Trees.Oracles
 import all Positive_Trees.Overlap
@@ -128,6 +133,10 @@ run_cmd do
 #check Positive_Trees.Packet.extension_many
 #check Positive_Trees.exists_pminus_separations
 #check Positive_Trees.Translations.master_preserving
+#check Positive_Trees.separate_choices
+#check Positive_Trees.ChoiceTree.encode_path
+#check Positive_Trees.uniform_paths_compute_perfect
+#check Positive_Trees.nonuniform_choices
 #check Positive_Trees.Domain.ideal_classification
 #check Positive_Trees.Flow.positive_perfect
 #check Positive_Trees.Domain.ideal_preserve_bound_iff
@@ -144,6 +153,10 @@ run_cmd do
 #print axioms Positive_Trees.Packet.extension_many
 #print axioms Positive_Trees.exists_pminus_separations
 #print axioms Positive_Trees.Translations.master_preserving
+#print axioms Positive_Trees.separate_choices
+#print axioms Positive_Trees.ChoiceTree.encode_path
+#print axioms Positive_Trees.uniform_paths_compute_perfect
+#print axioms Positive_Trees.nonuniform_choices
 #print axioms Positive_Trees.Domain.ideal_classification
 #print axioms Positive_Trees.Flow.positive_perfect
 #print axioms Positive_Trees.Domain.ideal_preserve_bound_iff

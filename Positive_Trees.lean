@@ -4,6 +4,7 @@ public import Positive_Trees.ArrayRank
 public import Positive_Trees.Average
 public import Positive_Trees.BadFormula
 public import Positive_Trees.Basic
+public import Positive_Trees.BranchChoice
 public import Positive_Trees.Canonical
 public import Positive_Trees.Classification
 public import Positive_Trees.Clopens
@@ -36,12 +37,15 @@ public import Positive_Trees.Enumeration
 public import Positive_Trees.Extraction
 public import Positive_Trees.FailureTree
 public import Positive_Trees.FairMeasure
+public import Positive_Trees.FiniteChoice
 public import Positive_Trees.Flow
+public import Positive_Trees.FlowChoice
 public import Positive_Trees.FlowCode
 public import Positive_Trees.FlowDefs
 public import Positive_Trees.Forcing
 public import Positive_Trees.FrameBridge
 public import Positive_Trees.Frequent
+public import Positive_Trees.HalfChoice
 public import Positive_Trees.Hit
 public import Positive_Trees.HitEnumeration
 public import Positive_Trees.Ideal
@@ -52,6 +56,7 @@ public import Positive_Trees.Mixture
 public import Positive_Trees.MixtureMeasure
 public import Positive_Trees.MixtureStem
 public import Positive_Trees.Model
+public import Positive_Trees.Nonuniform
 public import Positive_Trees.OpenProgram
 public import Positive_Trees.Oracles
 public import Positive_Trees.Overlap
@@ -85,5 +90,5 @@ public import Positive_Trees.Translations
 /-!
 For the separation of P⁻ from P, see `Positive_Trees.Separation`.
 The finite cut principles are classified in `Positive_Trees.Ideal`.
-`Positive_Trees.Requests` treats countably many trees at once.
+`Positive_Trees.Requests` and `Positive_Trees.Nonuniform` treat countably many trees.
 -/
