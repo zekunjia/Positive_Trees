@@ -168,6 +168,8 @@ theorem preserve_one (ha : Answers F p T) (ho : O.Countable) (hb : Blocks F p S 
     (fun _ => O) (fun _ => ho) (fun _ => hb)
   exact ⟨G, hs, hi 0⟩
 
+/-- This forcing criterion requires scheduled paths but allows any formula
+expressing each program's obstruction on the possible completions. -/
 def ForcingHypothesis (S : Tree) : Prop :=
   ∀ d O, O.Finite → RealTapes O → invariant S d O → ∀ T, Closed T → Positive T →
     ∃ (P : Type) (ord : Preorder P) (F : @Frame P ord) (p : P),

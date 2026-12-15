@@ -10,6 +10,10 @@ public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 
+/-! Fixing one coordinate at a time restricts the available assignments for each request.
+At exceptional coordinates the product of the remaining densities grows by a fixed factor,
+so the bound on their number is independent of the size of the coordinate set. -/
+
 @[expose] public section
 namespace Positive_Trees.LabelSelection
 

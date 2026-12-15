@@ -63,6 +63,8 @@ theorem initial_many {O : ℕ → Tapes} {S : ℕ → Tree} {d : ℕ → ℕ} {T
   rw [he, show p.stem = [] by rfl, List.nil_append]
   exact hw
 
+/-- The single-invariant case of `initial_many`, recording that adjoining the stem
+leaves a finite set of binary oracles. -/
 theorem initial {O : Tapes} {S T : Tree} {d : ℕ} (ho : O.Finite) (hr : Packet.RealTapes O)
     (hi : Packet.invariant S d O) (ht : Closed T) (hp : Positive T) :
     ∃ p : Stem, (∀ G, p.complete G → ∀ i, Path T (row G i)) ∧

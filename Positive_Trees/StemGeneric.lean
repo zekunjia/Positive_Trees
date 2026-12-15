@@ -10,7 +10,7 @@ namespace Positive_Trees.Stem
 
 open Packet
 
-/-- A common completion avoids all programs for each of countably many oracle sets. -/
+/-- One completion avoids every program obstruction for each of countably many oracle sets. -/
 theorem generic_many {S : ℕ → Tree} {T : Tree} {d : ℕ → ℕ} {O : ℕ → Tapes}
     (ho : ∀ i, (O i).Finite) (p : Stem)
     (hp : ∀ G, p.complete G → ∀ i, Path T (row G i))
@@ -44,8 +44,8 @@ theorem generic_many {S : ℕ → Tree} {T : Tree} {d : ℕ → ℕ} {O : ℕ �
     obtain ⟨n, hn⟩ := truth.mp h
     exact hb i (list i j) (c n) (hcp n) hn
 
-/-- Resolve all oracle-program obstructions while extending the stem arbitrarily far.
-Distinctness of the finite stems yields an injective array in the common completion. -/
+/-- The single-invariant case of `generic_many`. Distinctness of the finite stems
+ensures that the completed sequence has pairwise distinct rows. -/
 theorem generic {S T : Tree} {d : ℕ} {O : Tapes} (ho : O.Finite) (p : Stem)
     (hp : ∀ G, p.complete G → ∀ i, Path T (row G i))
     (hd : ∀ q ≤ p, q.stem.Nodup)

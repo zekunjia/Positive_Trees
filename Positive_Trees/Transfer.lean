@@ -2,6 +2,9 @@ module
 
 public import Positive_Trees.PrefixFamily
 
+/-! The definition of `transfer` quantifies over all large suffix trees. For binary oracles,
+`transfer_iff_covered` reduces membership to checking the finite masks at a single level. -/
+
 @[expose] public section
 
 namespace Positive_Trees.Packet.Program

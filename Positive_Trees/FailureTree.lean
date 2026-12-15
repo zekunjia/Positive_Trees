@@ -3,6 +3,9 @@ module
 public import Positive_Trees.Mixture
 public import Positive_Trees.Packet
 
+/-! At each positive depth, `fails` fixes a bound on the number of cylinders to delete
+and allows arbitrarily large deletion levels. The cylinders themselves can be chosen later. -/
+
 @[expose] public section
 namespace Positive_Trees.Packet
 

@@ -4,6 +4,9 @@ public import Positive_Trees.CommonSection
 public import Positive_Trees.BadFormula
 public import Mathlib.MeasureTheory.Measure.Continuity
 
+/-! If a program violated the invariant on a set of positive measure, a majority vote
+on a suitable cylinder would give a violation using only the old oracles. -/
+
 @[expose] public section
 
 namespace Positive_Trees.RandomInvariant
