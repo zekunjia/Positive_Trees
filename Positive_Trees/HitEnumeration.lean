@@ -8,25 +8,20 @@ open Encodable Small
 
 def hits (K : Set RealCode) : Family := fun V => ∃ x ∈ K, x ∈ V
 
-private def read (n : ℕ) : Trace × ℕ :=
-  (Encodable.decode n).getD ((0,[]),0)
-
 private def index (n : ℕ) : ℕ :=
-  encode ((read n).1.2.getD (read n).2 [])
+  encode ((decodeTracePair n).1.2.getD (decodeTracePair n).2 [])
 
 private def active (n : ℕ) : ℕ :=
-  if (read n).2 < (read n).1.2.length then 1 else 0
-
-private theorem read_prim : Primrec read :=
-  Primrec.option_getD.comp .decode (.const ((0,[]),0))
+  if (decodeTracePair n).2 < (decodeTracePair n).1.2.length then 1 else 0
 
 private theorem index_prim : Primrec index :=
   Primrec.encode.comp ((Primrec.list_getD []).comp
-    (Primrec.snd.comp (Primrec.fst.comp read_prim)) (Primrec.snd.comp read_prim))
+    (Primrec.snd.comp (Primrec.fst.comp decodeTracePair_prim))
+    (Primrec.snd.comp decodeTracePair_prim))
 
 private theorem active_prim : Primrec active :=
-  Primrec.ite (Primrec.nat_lt.comp (Primrec.snd.comp read_prim)
-    (Primrec.list_length.comp (Primrec.snd.comp (Primrec.fst.comp read_prim))))
+  Primrec.ite (Primrec.nat_lt.comp (Primrec.snd.comp decodeTracePair_prim)
+    (Primrec.list_length.comp (Primrec.snd.comp (Primrec.fst.comp decodeTracePair_prim))))
     (.const 1) (.const 0)
 
 private def check (r : RealCode) : PF :=
@@ -53,7 +48,7 @@ theorem hits_enumerable {O : Tapes} {r : RealCode} (hr : computes O r)
   refine ⟨check r, check_relative hr, fun a ha => ?_⟩
   have spec (i : ℕ) : 1 ∈ check r (encode (a,i)) ↔
       i < a.2.length ∧ unpack r (a.2.getD i []) := by
-    simp only [check,active,index, read,encodek,Option.getD_some,unpack]
+    simp only [check,active,index, decodeTracePair,encodek,Option.getD_some,unpack]
     split <;> cases h : r (encode (a.2.getD i [])) <;> simp_all
   constructor
   · rintro ⟨x,hx,hm⟩

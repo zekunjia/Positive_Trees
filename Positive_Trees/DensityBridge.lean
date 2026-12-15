@@ -1,6 +1,7 @@
 module
 
 public import Positive_Trees.DensitySelect
+public import Positive_Trees.DensityPerfect
 public import Positive_Trees.Comparison
 
 @[expose] public section

@@ -1,6 +1,6 @@
 module
 
-public import Positive_Trees.DensityPerfect
+public import Positive_Trees.DensityCode
 
 @[expose] public section
 

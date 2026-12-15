@@ -47,6 +47,21 @@ theorem ideal_classification (hj : IsIdeal J) :
     ((fromCodes J).One DimPos ↔ (fromCodes J).WKL) :=
   classification (stable_of_ideal hj)
 
+/-- In a Turing ideal, retaining the exponent and half the cut bound for every
+coded input is equivalent to weak König's lemma in the ideal. -/
+theorem ideal_preserve_bound_iff (hj : IsIdeal J) :
+    (∀ T, (fromCodes J).trees T → Closed T → ∀ a b k, 1 ≤ a → a ≤ b →
+      Bound T a b k → ∃ R, (fromCodes J).trees R ∧ PerfectInside T R ∧ Bound R a b (k+1)) ↔
+    (fromCodes J).WKL := by
+  constructor
+  · intro keep
+    apply (ideal_classification hj).1.mp
+    rintro T ht hc ⟨a,b,k,ha,hab,hb⟩
+    obtain ⟨R,hr,hi,hR⟩ := keep T ht hc a b k ha hab hb
+    exact ⟨R,hr,hi,a,b,k+1,ha,hab,hR⟩
+  · intro w T ht hc a b k ha hab hb
+    exact w.preserve_bound (flowMaps_of_ideal hj) ht hc ha hab hb
+
 /-- For a Turing ideal, any of the three sequence or subtree principles for the finite
 cut bound implies all three corresponding principles for positive measure. -/
 theorem ideal_comparison (hj : IsIdeal J)

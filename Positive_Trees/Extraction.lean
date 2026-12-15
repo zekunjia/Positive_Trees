@@ -145,4 +145,9 @@ theorem PPlain.minus {J : Set RealCode} (p : PPlain J) (hj : IsIdeal J) : PMinus
   (Domain.fromCodes_minus J).mp (((Domain.fromCodes_plain J).mpr p).minus
     (Domain.extraction_of_ideal hj))
 
+/-- Reading row zero of a coded sequence gives a path in the same Turing ideal. -/
+theorem PMinus.one {J : Set RealCode} (p : PMinus J) (hj : IsIdeal J) :
+    (Domain.fromCodes J).One Positive :=
+  ((Domain.fromCodes_minus J).mpr p).one (Domain.extraction_of_ideal hj)
+
 end Positive_Trees

@@ -50,7 +50,8 @@ theorem chain_limit {T : Tree} (hc : Closed T) {s : Word} (hs : T s)
     · exact (mono _ _ h).getElem hi
     · exact ((mono _ _ h).getElem hj).symm
   refine ⟨fun n => hc (t := u n) ?_ (ht n), eqn⟩
-  exact (seg_mono _ (grows n)).trans (eqn n ▸ List.prefix_refl _ : seg (limitBits u) (u n).length <+: u n)
+  exact (seg_mono _ (grows n)).trans
+    (eqn n ▸ List.prefix_refl _ : seg (limitBits u) (u n).length <+: u n)
 
 def Live (T : Tree) (s : Word) : Prop :=
   ∀ n, ∃ t, T t ∧ s <+: t ∧ n ≤ t.length

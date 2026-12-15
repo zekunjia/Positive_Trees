@@ -77,7 +77,7 @@ theorem dimension_implies_measure (h : D.Stable)
 
 /-- In a domain closed under the stated reductions, the positive perfect subtree
 principle for measure together with failure of weak König’s lemma implies failure
-of all three finite cut principles. -/
+of the sequence and both subtree principles for the finite cut bound. -/
 theorem comparison_obstruction (h : D.Stable) (plus : D.Plus Positive) (nw : ¬D.WKL) :
     (D.Plus Positive ∧ D.Plain Positive ∧ D.Minus Positive) ∧
     ¬D.Plus DimPos ∧ ¬D.Plain DimPos ∧ ¬D.Minus DimPos := by

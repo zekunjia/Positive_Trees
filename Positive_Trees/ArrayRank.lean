@@ -87,20 +87,15 @@ theorem read_segment {x : RealCode} (hx : computes O x) :
   have ans := (rel_segments hg).comp ((Total.const 0).pair (Total.prim Primrec.id))
   simpa only [segments, Nat.unpair_pair, hrow, id] using ans
 
-private def readPair (n : ℕ) : Trace × ℕ :=
-  (Encodable.decode n).getD ((0,[]),0)
-
-private theorem read_prim : Primrec readPair :=
-  Primrec.option_getD.comp .decode (.const ((0,[]),0))
-
 private def request (n : ℕ) : ℕ :=
-  Nat.pair (readPair n).2 (readPair n).1.1
+  Nat.pair (decodeTracePair n).2 (decodeTracePair n).1.1
 
 private theorem request_prim : Primrec request :=
-  Primrec₂.natPair.comp (Primrec.snd.comp read_prim) (Primrec.fst.comp (Primrec.fst.comp read_prim))
+  Primrec₂.natPair.comp (Primrec.snd.comp decodeTracePair_prim)
+    (Primrec.fst.comp (Primrec.fst.comp decodeTracePair_prim))
 
 private def verify (p : ℕ) : ℕ :=
-  if (Encodable.decode p.unpair.2 : Option Word).getD [] ∈ (readPair p.unpair.1).1.2
+  if (Encodable.decode p.unpair.2 : Option Word).getD [] ∈ (decodeTracePair p.unpair.1).1.2
     then 1 else 0
 
 private theorem verify_prim : Primrec verify := by
@@ -108,7 +103,8 @@ private theorem verify_prim : Primrec verify := by
     (Primrec.eq.exists_mem_list).of_eq (by simp)
   exact Primrec.ite
     (hm.comp
-      (Primrec.snd.comp (Primrec.fst.comp (read_prim.comp (Primrec.fst.comp Primrec.unpair))))
+      (Primrec.snd.comp (Primrec.fst.comp
+        (decodeTracePair_prim.comp (Primrec.fst.comp Primrec.unpair))))
       (Primrec.option_getD.comp (Primrec.decode.comp (Primrec.snd.comp Primrec.unpair))
         (.const ([] : Word))))
     (.const 1) (.const 0)
@@ -122,7 +118,7 @@ private theorem program_relative {g : RealCode} (hg : computes O g) :
 
 private theorem program_spec (g : RealCode) (a : Trace) (j : ℕ) :
     1 ∈ program g (encode (a,j)) ↔ seg (row g j) a.1 ∈ a.2 := by
-  simp only [program, verify, segments, request, readPair, Nat.unpair_pair, encodek,
+  simp only [program, verify, segments, request, decodeTracePair, Nat.unpair_pair, encodek,
     Option.getD_some, Part.mem_some_iff]
   split <;> simp_all
 

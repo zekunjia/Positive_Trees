@@ -1,6 +1,7 @@
 module
 
 public import Positive_Trees.HitEnumeration
+public import Positive_Trees.DerivativeTest
 public import Positive_Trees.Average
 
 @[expose] public section
@@ -149,13 +150,23 @@ theorem model_step (extend : Extension (unpack Small.code)) :
   obtain ⟨g, hg, hi⟩ := extend d O ho h.1 h.2 T hc hp
   exact ⟨g, hg, h.1.adjoin g, hi⟩
 
-/-- Assuming the extension property for this computable tree, some countable Turing ideal
-provides sequences of distinct paths for every positive tree but does not always
-provide a perfect subtree. -/
+/-- Assuming extension, a countable Turing ideal provides sequences of distinct
+paths for every positive tree coded in the ideal. It contains `Small.code`
+but no code for a perfect subtree of that tree. -/
+theorem separation_witness (extend : Extension (unpack Small.code)) :
+    ∃ J : Set RealCode, J.Countable ∧ IsIdeal J ∧ PMinus J ∧ Small.code ∈ J ∧
+      ∀ r ∈ J, ¬ PerfectInside (unpack Small.code) (unpack r) :=
+  separation_witness_of_step (model_step extend) Small.code Small.code_computes
+    (fun _ _ h => excludes h.2)
+
+/-- Assuming extension, the sequence and perfect subtree principles separate
+in a countable Turing ideal. -/
 theorem separation (extend : Extension (unpack Small.code)) :
     ∃ J : Set RealCode, J.Countable ∧ IsIdeal J ∧ PMinus J ∧ ¬ PPlain J := by
-  exact separation_of_rank (model_step extend) Small.code Small.code_closed Small.code_positive
-    Small.code_computes fun _ _ h => rank h.2
+  obtain ⟨J,hJ,hi,hm,mem,hex⟩ := separation_witness extend
+  refine ⟨J,hJ,hi,hm,fun hP => ?_⟩
+  obtain ⟨r,hr,hinside⟩ := hP Small.code mem Small.code_closed Small.code_positive
+  exact hex r hr hinside
 
 def EnumerableTree (O : Tapes) (U : Tree) : Prop :=
   ∃ f : PF, Nat.RecursiveIn O f ∧ ∀ σ, U σ ↔ ∃ j : ℕ, 1 ∈ f (Encodable.encode (σ,j))
@@ -164,28 +175,23 @@ namespace EnumerableTree
 
 open Encodable
 
-private def read (n : ℕ) : Trace × ℕ :=
-  (Encodable.decode n).getD ((0,[]),0)
-
 private def address (n : ℕ) : ℕ :=
-  encode ((read n).1.2.getD (read n).2.unpair.1 [], (read n).2.unpair.2)
+  encode ((decodeTracePair n).1.2.getD (decodeTracePair n).2.unpair.1 [],
+    (decodeTracePair n).2.unpair.2)
 
 private def active (n : ℕ) : ℕ :=
-  if (read n).2.unpair.1 < (read n).1.2.length then 1 else 0
-
-private theorem read_prim : Primrec read :=
-  Primrec.option_getD.comp .decode (.const ((0,[]),0))
+  if (decodeTracePair n).2.unpair.1 < (decodeTracePair n).1.2.length then 1 else 0
 
 private theorem address_prim : Primrec address := by
-  have hw := Primrec.unpair.comp (Primrec.snd.comp read_prim)
+  have hw := Primrec.unpair.comp (Primrec.snd.comp decodeTracePair_prim)
   exact Primrec.encode.comp ((Primrec.list_getD []).comp
-    (Primrec.snd.comp (Primrec.fst.comp read_prim)) (Primrec.fst.comp hw) |>.pair
+    (Primrec.snd.comp (Primrec.fst.comp decodeTracePair_prim)) (Primrec.fst.comp hw) |>.pair
     (Primrec.snd.comp hw))
 
 private theorem active_prim : Primrec active :=
   Primrec.ite (Primrec.nat_lt.comp
-    (Primrec.fst.comp (Primrec.unpair.comp (Primrec.snd.comp read_prim)))
-    (Primrec.list_length.comp (Primrec.snd.comp (Primrec.fst.comp read_prim))))
+    (Primrec.fst.comp (Primrec.unpair.comp (Primrec.snd.comp decodeTracePair_prim)))
+    (Primrec.list_length.comp (Primrec.snd.comp (Primrec.fst.comp decodeTracePair_prim))))
     (.const 1) (.const 0)
 
 private def check (f : PF) : PF := fun n => Part.map (active n * ·) (f (address n))
@@ -208,7 +214,7 @@ private theorem check_recursive {O : Tapes} {f : PF} (hf : Nat.RecursiveIn O f) 
 private theorem check_spec (f : PF) (a : Trace) (k : ℕ) :
     1 ∈ check f (encode (a,k)) ↔ k.unpair.1 < a.2.length ∧
       1 ∈ f (encode (a.2.getD k.unpair.1 [], k.unpair.2)) := by
-  simp only [check, active, address, read, encodek, Option.getD_some,
+  simp only [check, active, address, decodeTracePair, encodek, Option.getD_some,
     Part.mem_map_iff]
   split <;> simp_all
 

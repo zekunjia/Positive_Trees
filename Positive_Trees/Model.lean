@@ -130,20 +130,30 @@ theorem serves (h : Step I) : PMinus (model h) := by
 end Construction
 
 open Construction in
-/-- The stated extension and exclusion hypotheses yield a countable Turing ideal
-satisfying the sequence principle but not the perfect subtree principle for positive trees. -/
+/-- The ideal contains `z` and provides a sequence of distinct paths for every
+positive tree coded in the ideal, but codes no perfect subtree of `unpack z`. -/
+theorem separation_witness_of_step {I : ℕ → Tapes → Prop} (h : Step I)
+    (z : RealCode) (hz : computes ∅ z)
+    (exclusion : ∀ n O, I n O → ∀ r ∈ cone O, ¬ PerfectInside (unpack z) (unpack r)) :
+    ∃ J : Set RealCode, J.Countable ∧ IsIdeal J ∧ PMinus J ∧ z ∈ J ∧
+      ∀ r ∈ J, ¬ PerfectInside (unpack z) (unpack r) := by
+  refine ⟨model h, Set.countable_iUnion (fun n => cone_countable (stages h n).finite.countable),
+    ideal_of_chain (monotone_nat_of_le_succ fun n => (consecutive h n).1), serves h,
+    Set.mem_iUnion.mpr ⟨0, cone_mono (Set.empty_subset _) hz⟩, ?_⟩
+  intro r hr
+  obtain ⟨n,hn⟩ := Set.mem_iUnion.mp hr
+  exact exclusion n _ (stages h n).good r hn
+
+/-- The extension and exclusion hypotheses separate the sequence and
+perfect subtree principles in a countable Turing ideal. -/
 theorem separation_of_step {I : ℕ → Tapes → Prop} (h : Step I)
     (z : RealCode) (hc : Closed (unpack z)) (hp : Positive (unpack z))
     (hz : computes ∅ z)
     (exclusion : ∀ n O, I n O → ∀ r ∈ cone O, ¬ PerfectInside (unpack z) (unpack r)) :
     ∃ J : Set RealCode, J.Countable ∧ IsIdeal J ∧ PMinus J ∧ ¬ PPlain J := by
-  refine ⟨model h, Set.countable_iUnion (fun n => cone_countable (stages h n).finite.countable),
-    ideal_of_chain (monotone_nat_of_le_succ fun n => (consecutive h n).1), serves h, ?_⟩
-  intro hP
-  have mem : z ∈ model h :=
-    Set.mem_iUnion.mpr ⟨0, cone_mono (Set.empty_subset _) hz⟩
+  obtain ⟨J,hJ,hi,hm,mem,hex⟩ := separation_witness_of_step h z hz exclusion
+  refine ⟨J,hJ,hi,hm,fun hP => ?_⟩
   obtain ⟨r,hr,hinside⟩ := hP z mem hc hp
-  obtain ⟨n,hn⟩ := Set.mem_iUnion.mp hr
-  exact exclusion n _ (stages h n).good r hn hinside
+  exact hex r hr hinside
 
 end Positive_Trees

@@ -43,7 +43,8 @@ theorem part_infinite (hh : Clopen H) (v : Group n) :
     obtain ⟨x,hx⟩ := derived_nonempty.mpr h
     obtain ⟨y,hy,he⟩ := (hx (max n k)).nonempty
     have e := bits_iff.mpr (mem_seg.mp he)
-    exact ⟨x,fun i => Set.Infinite.mono (Set.inter_subset_inter_left _ (show part K H v ⊆ K from fun _ hz => hz.1)) (hx i),
+    have sub : part K H v ⊆ K := fun _ hz => hz.1
+    exact ⟨x,fun i => Set.Infinite.mono (Set.inter_subset_inter_left _ sub) (hx i),
       fun h' => hy.2.1 ((hk _ _ (shorter (le_max_right _ _) e)).mpr h'),
       (shorter (le_max_left _ _) e).symm.trans hy.2.2⟩
   · rintro ⟨x,hx,hout,rfl⟩

@@ -29,8 +29,8 @@ theorem computes_translate {O : Tapes} {g : RealCode} (hg : computes O g) (w : W
 
 variable {W : Tree} {C : ℕ → Tree}
 
-/-- One sequence of distinct paths through `W` computes such a sequence for each tree
-in a countable family of positive trees. The reductions need not be uniform. -/
+/-- There exists a single sequence of distinct paths through `W` that computes such a
+sequence for each positive tree in the given family, with a separate reduction per tree. -/
 theorem master (hw : Closed W) (hp : Positive W) (hc : ∀ k, Closed (C k))
     (hpos : ∀ k, Positive (C k)) :
     ∃ g, ArraySolution W g ∧ ∀ k, ∃ z, computes {tape g} z ∧ ArraySolution (C k) z := by

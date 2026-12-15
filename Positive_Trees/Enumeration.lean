@@ -1,7 +1,6 @@
 module
 
 public import Positive_Trees.Small
-public import Positive_Trees.DerivativeTest
 public import Mathlib.Computability.RE
 
 @[expose] public section
@@ -21,6 +20,12 @@ def safe (E : Family) (S : Tree) : Prop :=
 def enumerable (O : Tapes) (E : Family) : Prop :=
   ∃ f : PF, Nat.RecursiveIn O f ∧ ∀ a : Trace, uniform a →
     (E (region a) ↔ ∃ i : ℕ, 1 ∈ f (encode (a,i)))
+
+def decodeTracePair (n : ℕ) : Trace × ℕ :=
+  (Encodable.decode n).getD ((0,[]),0)
+
+theorem decodeTracePair_prim : Primrec decodeTracePair :=
+  Primrec.option_getD.comp .decode (.const ((0,[]),0))
 
 private abbrev Witness := Trace × ℕ × ℕ
 
@@ -45,7 +50,8 @@ private theorem check_computable (c : Code) :
   have h := PrimrecPred.and (valid_primrec.comp .fst (Primrec.fst.comp hw))
     (Primrec.eq.comp
       (primrec_evaln.comp (((Primrec.snd.comp (Primrec.snd.comp hw)).pair (.const c)).pair
-        (Primrec.encode.comp ((Primrec.fst.comp hw).pair (Primrec.fst.comp (Primrec.snd.comp hw))))))
+        (Primrec.encode.comp
+          ((Primrec.fst.comp hw).pair (Primrec.fst.comp (Primrec.snd.comp hw))))))
       (.const (some 1)))
   obtain ⟨d,hd⟩ := h
   exact ⟨d,hd.to_comp⟩
@@ -62,7 +68,8 @@ theorem trace_search {E : Family} (h : enumerable ∅ E)
     obtain ⟨i,hi⟩ := (he a ha.1).mp hm
     obtain ⟨t,ht⟩ := evaln_complete.mp hi
     refine ⟨encode (a,i,t),?_⟩
-    simpa only [certified,candidate,encodek,Option.getD_some] using And.intro ha (show evaln t c (encode (a,i)) = some 1 from ht)
+    simpa only [certified,candidate,encodek,Option.getD_some] using
+      And.intro ha (show evaln t c (encode (a,i)) = some 1 from ht)
   refine ⟨fun k => (candidate (Nat.find (ex k))).1,
     (Primrec.fst.comp candidate_prim).to_comp.comp (Computable.find (check_computable c) ex),?_⟩
   intro k

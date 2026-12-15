@@ -59,59 +59,21 @@ import Lean.Util.CollectAxioms
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
-  let expected := #[
-    `Positive_Trees.ArrayRank,
-    `Positive_Trees.Average,
-    `Positive_Trees.BadFormula,
-    `Positive_Trees.Basic,
-    `Positive_Trees.Canonical,
-    `Positive_Trees.Classification,
-    `Positive_Trees.Clopens,
-    `Positive_Trees.Comb,
-    `Positive_Trees.Comparison,
-    `Positive_Trees.Content,
-    `Positive_Trees.Definable,
-    `Positive_Trees.Deletion,
-    `Positive_Trees.Density,
-    `Positive_Trees.DensityBlocks,
-    `Positive_Trees.DensityBridge,
-    `Positive_Trees.DensityCode,
-    `Positive_Trees.DensityCore,
-    `Positive_Trees.DensityDecode,
-    `Positive_Trees.DensityPerfect,
-    `Positive_Trees.DensitySelect,
-    `Positive_Trees.DerivativeTest,
-    `Positive_Trees.Diagonal,
-    `Positive_Trees.EffectiveComb,
-    `Positive_Trees.EffectiveFlow,
-    `Positive_Trees.EffectivePadding,
-    `Positive_Trees.EffectivePath,
-    `Positive_Trees.EffectiveTests,
-    `Positive_Trees.Enumeration,
-    `Positive_Trees.Extraction,
-    `Positive_Trees.Flow,
-    `Positive_Trees.FlowCode,
-    `Positive_Trees.FlowDefs,
-    `Positive_Trees.Forcing,
-    `Positive_Trees.FrameBridge,
-    `Positive_Trees.Hit,
-    `Positive_Trees.HitEnumeration,
-    `Positive_Trees.Ideal,
-    `Positive_Trees.Model,
-    `Positive_Trees.OpenProgram,
-    `Positive_Trees.Oracles,
-    `Positive_Trees.Packet,
-    `Positive_Trees.Padding,
-    `Positive_Trees.Paths,
-    `Positive_Trees.Principles,
-    `Positive_Trees.Queries,
-    `Positive_Trees.Rank,
-    `Positive_Trees.Relative,
-    `Positive_Trees.Requests,
-    `Positive_Trees.Small,
-    `Positive_Trees.TestFormula,
-    `Positive_Trees.Threshold,
-    `Positive_Trees.Translations]
+  let root := `Positive_Trees
+  let some rootId := env.getModuleIdx? root | throwError "Library root not imported"
+  let exports := env.header.moduleData[rootId.toNat]!.imports
+  let mut expected : NameSet := {}
+  for path in ← (System.FilePath.mk root.toString).walkDir do
+    unless path.extension == some "lean" do continue
+    let m := (path.withExtension "").components.foldl Name.str Name.anonymous
+    unless exports.any (fun i => i.module == m && i.isExported) do
+      throwError "Missing public import of {m} in {root}"
+    unless env.header.imports.any (fun i => i.module == m && i.importAll) do
+      throwError "Missing private declaration coverage for {m}"
+    expected := expected.insert m
+  for i in exports do
+    if root.isPrefixOf i.module && !expected.contains i.module then
+      throwError "No source file for {i.module}"
   let permitted := #[``propext, ``Classical.choice, ``Quot.sound]
   let mut found : NameSet := {}
   let mut count : Nat := 0
@@ -126,19 +88,51 @@ run_cmd do
       unless permitted.contains ax do
         throwError "Unexpected axiom {ax} used by {name} in {origin}"
       used := used.insert ax
-  for m in expected do
+  for m in expected.toList do
     unless found.contains m do throwError "Missing or empty module: {m}"
   if count == 0 then throwError "Empty audit"
   logInfo m!"Checked {count} declarations in {found.toList.length} modules; axioms: {used.toList}"
 
-#check Positive_Trees.Packet.separation
-#check Positive_Trees.Packet.separation_of_nonforcing
 #check Positive_Trees.Domain.ideal_classification
+#check Positive_Trees.Flow.positive_perfect
+#check Positive_Trees.Domain.ideal_preserve_bound_iff
+#check Positive_Trees.Domain.ideal_comparison
+#check Positive_Trees.PPlus.forget
+#check Positive_Trees.PPlain.minus
+#check Positive_Trees.PMinus.one
+#check Positive_Trees.Diagonal.witness
 #check Positive_Trees.Density.Family.simultaneous
+#check Positive_Trees.Packet.separation_witness
+#check Positive_Trees.Packet.separation
+#check Positive_Trees.Packet.nonforcing_iff_scheduled
+#check Positive_Trees.Packet.separation_of_nonforcing
 
+#print axioms Positive_Trees.Domain.ideal_classification
+#print axioms Positive_Trees.Flow.positive_perfect
+#print axioms Positive_Trees.Domain.ideal_preserve_bound_iff
+#print axioms Positive_Trees.Domain.ideal_comparison
+#print axioms Positive_Trees.PPlus.forget
 #print axioms Positive_Trees.PPlain.minus
+#print axioms Positive_Trees.PMinus.one
+#print axioms Positive_Trees.Diagonal.witness
+#print axioms Positive_Trees.Density.Family.simultaneous
+#print axioms Positive_Trees.Packet.separation_witness
+#print axioms Positive_Trees.Packet.separation
+#print axioms Positive_Trees.Packet.nonforcing_iff_scheduled
+#print axioms Positive_Trees.Packet.separation_of_nonforcing
+#print axioms Positive_Trees.Domain.WKL.preserve_bound
+#print axioms Positive_Trees.Domain.flowMaps_of_ideal
+#print axioms Positive_Trees.Search.pathTable_computes
 #print axioms Positive_Trees.Small.avoid
+#print axioms Positive_Trees.Small.code_computes
+#print axioms Positive_Trees.Small.code_closed
+#print axioms Positive_Trees.Small.code_bound
+#print axioms Positive_Trees.Small.code_positive
+#print axioms Positive_Trees.Small.no_computable_path
+#print axioms Positive_Trees.Small.no_computable_perfect
 #print axioms Positive_Trees.Packet.initial
+#print axioms Positive_Trees.Packet.hits_test
+#print axioms Positive_Trees.Packet.hits_pass
 #print axioms Positive_Trees.Hit.test_count
 #print axioms Positive_Trees.Hit.r_iff
 #print axioms Positive_Trees.Packet.rank_ce
@@ -146,14 +140,20 @@ run_cmd do
 #print axioms Positive_Trees.Forcing.Frame.truth
 #print axioms Positive_Trees.Packet.Program.bad_definable
 #print axioms Positive_Trees.Packet.extension_of_nonforcing
-#print axioms Positive_Trees.Packet.separation
-#print axioms Positive_Trees.Packet.separation_of_nonforcing
+#print axioms Positive_Trees.Comb.path_set
 #print axioms Positive_Trees.Comb.unique_accumulation
 #print axioms Positive_Trees.Comb.tree_computes
 #print axioms Positive_Trees.Comb.effectively_proper
+#print axioms Positive_Trees.Translations.exists_arrays
+#print axioms Positive_Trees.Translations.computes_translate
 #print axioms Positive_Trees.Translations.master
-#print axioms Positive_Trees.Density.Family.simultaneous
+#print axioms Positive_Trees.Density.individual
 #print axioms Positive_Trees.Content.bound_iff_partial
-#print axioms Positive_Trees.Flow.positive_perfect
-#print axioms Positive_Trees.Domain.ideal_classification
-#print axioms Positive_Trees.Domain.ideal_comparison
+#print axioms Positive_Trees.Padding.pad_bound
+#print axioms Positive_Trees.Padding.not_positive
+#print axioms Positive_Trees.Padding.reversal
+#print axioms Positive_Trees.positive_iff_bound
+#print axioms Positive_Trees.bound_one_iff
+#print axioms Positive_Trees.Diagonal.no_computable_perfect
+#print axioms Positive_Trees.Domain.Minus.one
+#print axioms Positive_Trees.Domain.extraction_of_ideal
