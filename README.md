@@ -1,10 +1,11 @@
 # Paths and perfect subtrees of positive binary trees
 
-**Does $`\mathsf{P}^-`$ imply $`\mathsf{P}`$ over $`\mathsf{RCA}_0`$?** Suppose every binary tree of positive measure has a coded sequence of pairwise distinct paths ($`\mathsf{P}^-`$). Must every such tree have a perfect subtree ($`\mathsf{P}`$)? This is [Wei Wang’s Problem 10][wang].
+These Lean 4 proofs give a conditional separation of the sequence principle $`\mathsf{P}^-`$ from the perfect subtree principle $`\mathsf{P}`$ for positive binary trees and show that their finite cut analogues are equivalent to weak König’s lemma in every Turing ideal.
 
-**What Lean proves.** In every Turing ideal, $`\mathsf{P}\Rightarrow\mathsf{P}^-`$: a perfect subtree computes a sequence of distinct paths. In the other direction, Lean proves a [conditional separation](#preservation-and-separation): assuming a preservation hypothesis, it constructs a countable Turing ideal satisfying $`\mathsf{P}^-`$ in which a fixed computable tree of measure at least $`3/4`$ has no perfect subtree coded in the ideal. **The missing step** is to prove that one can keep adding sequences of paths without making a perfect subtree of that fixed tree computable from the accumulated information. The formalization does not settle Problem 10.
+The results address the following open questions posed by Wei Wang in the [Tianyuan 2025 problem collection, §5][wang]:
 
-For [Wang’s Problem 11][wang], replacing positive measure by [a finite cut formulation of positive Hausdorff dimension](#finite-cuts) gives an unconditional result. In every Turing ideal, the resulting sequence and perfect subtree principles are **both equivalent to weak König’s lemma**. This treats one interpretation of Problem 11, which does not specify a notion of dimension.
+- **Whether $`\mathsf{P}^-\Rightarrow\mathsf{P}`$ holds over $`\mathsf{RCA}_0`$.** For [Problem 10][wang], the [model construction](#preservation-and-separation) yields a countable Turing ideal satisfying $`\mathsf{P}^-\land\neg\mathsf{P}`$ under a preservation hypothesis for a fixed computable positive tree. The hypothesis is not proved here.
+- **How the implications change when dimension replaces measure.** For the [finite cut formulation of positive Hausdorff dimension](#finite-cuts), the analogues of $`\mathsf{P}^-`$, $`\mathsf{P}`$, $`\mathsf{P}^+`$ and $`\mathsf{WWKL}`$ are each equivalent to $`\mathsf{WKL}`$ in every Turing ideal. [Problem 11][wang] does not specify a notion of dimension.
 
 ## Notation and principles
 
