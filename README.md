@@ -2,10 +2,12 @@
 
 These Lean 4 proofs construct a countable Turing ideal satisfying $`\mathsf{P}^-\land\neg\mathsf{P}`$ and show that the finite cut analogues of both principles are equivalent to weak König’s lemma in every Turing ideal.
 
-The results address the following questions posed by Wei Wang in the [Tianyuan 2025 problem collection, §5][wang]:
+The results concern the following questions posed by Wei Wang in the [Tianyuan 2025 problem collection, §5][wang]:
 
 - **Whether $`\mathsf{P}^-\Rightarrow\mathsf{P}`$ holds over $`\mathsf{RCA}_0`$.** The [model construction](#preservation-and-separation) gives a negative answer to [Problem 10][wang]. Every positive binary tree coded in the model has a coded sequence of pairwise distinct paths, but one computable tree containing at least three quarters of each level has no perfect subtree coded in the model.
 - **How the implications change when dimension replaces measure.** For the [finite cut formulation of positive Hausdorff dimension](#finite-cuts), the analogues of $`\mathsf{P}^-`$, $`\mathsf{P}`$, $`\mathsf{P}^+`$ and $`\mathsf{WWKL}`$ are each equivalent to $`\mathsf{WKL}`$ in every Turing ideal. [Problem 11][wang] does not specify a notion of dimension.
+
+A paper presenting these results and their proofs is in preparation.
 
 ## Notation and principles
 
