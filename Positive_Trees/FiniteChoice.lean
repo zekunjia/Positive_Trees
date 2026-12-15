@@ -1,6 +1,5 @@
 module
 
-public import Positive_Trees.EffectivePath
 public import Positive_Trees.PrefixFamily
 
 @[expose] public section

@@ -137,6 +137,10 @@ run_cmd do
 #check Positive_Trees.ChoiceTree.encode_path
 #check Positive_Trees.uniform_paths_compute_perfect
 #check Positive_Trees.nonuniform_choices
+#check Positive_Trees.ChoiceTree.flow_instance_of_bound
+#check Positive_Trees.first_bits_preserve_bound
+#check Positive_Trees.table_preserves_measure
+#check Positive_Trees.separate_but_not_uniform
 #check Positive_Trees.Domain.ideal_classification
 #check Positive_Trees.Flow.positive_perfect
 #check Positive_Trees.Domain.ideal_preserve_bound_iff
@@ -157,6 +161,10 @@ run_cmd do
 #print axioms Positive_Trees.ChoiceTree.encode_path
 #print axioms Positive_Trees.uniform_paths_compute_perfect
 #print axioms Positive_Trees.nonuniform_choices
+#print axioms Positive_Trees.ChoiceTree.flow_instance_of_bound
+#print axioms Positive_Trees.first_bits_preserve_bound
+#print axioms Positive_Trees.table_preserves_measure
+#print axioms Positive_Trees.separate_but_not_uniform
 #print axioms Positive_Trees.Domain.ideal_classification
 #print axioms Positive_Trees.Flow.positive_perfect
 #print axioms Positive_Trees.Domain.ideal_preserve_bound_iff

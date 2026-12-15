@@ -1,6 +1,7 @@
 module
 
-public import Positive_Trees.Extraction
+public import Positive_Trees.Paths
+public import Positive_Trees.Relative
 
 @[expose] public section
 namespace Positive_Trees.ChoiceTree
