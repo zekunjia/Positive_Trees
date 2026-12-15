@@ -5,6 +5,10 @@ public import Positive_Trees.StemOpen
 public import Positive_Trees.StemProgram
 public import Positive_Trees.MixtureStem
 public import Positive_Trees.Cutoff
+public import Positive_Trees.EffectiveTransfer
+
+/-! A forced safety condition gives an enumeration relative to the old oracles and the
+fixed paths. Each omitted set can be avoided on a uniformly large compact restriction. -/
 
 @[expose] public section
 

@@ -8,11 +8,6 @@ namespace Positive_Trees
 namespace Search
 open Encodable List
 
-def word (a : ℕ) : Word := (decode a).getD []
-@[simp] theorem word_encode (s : Word) : word (encode s) = s := by simp [word, encodek]
-
-theorem pr_word : Primrec word := Primrec.option_getD.comp .decode (.const [])
-
 def child (b : Bool) (n : ℕ) := encode (word n ++ [b])
 
 theorem pr_child (b : Bool) : Primrec (child b) :=

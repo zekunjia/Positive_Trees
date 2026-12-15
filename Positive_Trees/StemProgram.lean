@@ -1,7 +1,8 @@
 module
 
 public import Positive_Trees.Stem
-public import Positive_Trees.EffectiveTransfer
+public import Positive_Trees.Canonical
+public import Positive_Trees.Relative
 
 @[expose] public section
 

@@ -3,7 +3,6 @@ module
 public import Positive_Trees.Cutoff
 public import Positive_Trees.MixtureStem
 public import Positive_Trees.FailureTree
-public import Positive_Trees.TestFormula
 public import Positive_Trees.BadFormula
 
 @[expose] public section

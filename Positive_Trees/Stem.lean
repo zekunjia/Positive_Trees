@@ -3,6 +3,9 @@ module
 public import Positive_Trees.FairMeasure
 public import Positive_Trees.Forcing
 
+/-! Conditions fix finitely many paths. Later paths come from a compact set of positive
+measure, subject to a condition on finite lists preserved by almost every next choice. -/
+
 @[expose] public section
 namespace Positive_Trees
 

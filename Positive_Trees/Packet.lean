@@ -162,11 +162,9 @@ theorem separation_witness (extend : Extension (unpack Small.code)) :
 /-- Assuming extension, the sequence and perfect subtree principles separate
 in a countable Turing ideal. -/
 theorem separation (extend : Extension (unpack Small.code)) :
-    ∃ J : Set RealCode, J.Countable ∧ IsIdeal J ∧ PMinus J ∧ ¬ PPlain J := by
-  obtain ⟨J,hJ,hi,hm,mem,hex⟩ := separation_witness extend
-  refine ⟨J,hJ,hi,hm,fun hP => ?_⟩
-  obtain ⟨r,hr,hinside⟩ := hP Small.code mem Small.code_closed Small.code_positive
-  exact hex r hr hinside
+    ∃ J : Set RealCode, J.Countable ∧ IsIdeal J ∧ PMinus J ∧ ¬ PPlain J :=
+  separation_of_rank (model_step extend) Small.code Small.code_closed Small.code_positive
+    Small.code_computes (fun _ _ h => rank h.2)
 
 def EnumerableTree (O : Tapes) (U : Tree) : Prop :=
   ∃ f : PF, Nat.RecursiveIn O f ∧ ∀ σ, U σ ↔ ∃ j : ℕ, 1 ∈ f (Encodable.encode (σ,j))

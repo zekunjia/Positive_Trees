@@ -1,7 +1,11 @@
 module
 
-public import Positive_Trees.Reservoir
-public import Positive_Trees.CommonSection
+public import Mathlib.MeasureTheory.Measure.Real
+public import Positive_Trees.Basic
+
+/-! Leaves are nonempty finite families of sets. A property is frequent if some fixed
+positive fraction of the entries satisfy it at leaves reached along cofinal choices
+at each successive node. -/
 
 @[expose] public section
 namespace Positive_Trees

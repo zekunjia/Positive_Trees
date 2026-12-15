@@ -73,7 +73,7 @@ theorem refine_mix {p : Stem} {a : ℝ} (ha : 0 < a) (M : Mixture)
   have hqp : q ≤ p := ⟨hs, [], by simp [q], by simp, fun _ h => h.1⟩
   refine ⟨q, hqp, ?_⟩
   intro r hr
-  obtain ⟨n, hn⟩ := htest r.pool hr.1 r.compact
+  obtain ⟨n, hn⟩ := htest r.pool (pool_mono hr) r.compact
   obtain ⟨_, w, hw, _, hside⟩ := hr
   have hsw : q.side w := by simpa using hside [] r.start
   refine (keep_all (hsw.2 n) hc).mono ?_

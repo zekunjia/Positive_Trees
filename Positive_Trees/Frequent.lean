@@ -1,6 +1,7 @@
 module
 
 public import Positive_Trees.Mixture
+public import Positive_Trees.Reservoir
 
 @[expose] public section
 namespace Positive_Trees.Mixture

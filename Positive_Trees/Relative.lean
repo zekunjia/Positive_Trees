@@ -1,11 +1,24 @@
 module
 
 public import Positive_Trees.Oracles
-public import Positive_Trees.Paths
-public import Mathlib.Computability.Primrec.List
 
 @[expose] public section
 namespace Positive_Trees
+
+namespace Search
+open Encodable
+
+def word (a : ℕ) : Word := (decode a).getD []
+@[simp] theorem word_encode (s : Word) : word (encode s) = s := by simp [word, encodek]
+
+theorem pr_word : Primrec word := Primrec.option_getD.comp .decode (.const [])
+
+end Search
+
+theorem prim_imp {α : Type} [Primcodable α] {P Q : α → Prop}
+    (hp : PrimrecPred P) (hq : PrimrecPred Q) :
+    PrimrecPred (fun a => P a → Q a) :=
+  (hp.not.or hq).of_eq (fun _ => by simp [imp_iff_not_or])
 
 def Total (O : Tapes) (f : ℕ → ℕ) := Nat.RecursiveIn O fun n => Part.some (f n)
 

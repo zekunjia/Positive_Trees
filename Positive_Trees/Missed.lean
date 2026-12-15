@@ -6,6 +6,9 @@ public import Positive_Trees.Denial
 public import Positive_Trees.Coarsen
 public import Positive_Trees.Overlap
 
+/-! An enumeration failing the test at depth d prevents the new program from being
+forced to pass at depth d + 1 when omissions admit uniformly large restrictions. -/
+
 @[expose] public section
 namespace Positive_Trees.Packet
 

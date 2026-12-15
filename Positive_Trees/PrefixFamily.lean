@@ -58,10 +58,7 @@ theorem region_subset_iff (a b : Trace) :
 theorem word_mem_prim : PrimrecRel (fun (ws : List Word) (s : Word) => s ∈ ws) :=
   Primrec.eq.exists_mem_list.of_eq (by simp)
 
-theorem impl_prim {α : Type} [Primcodable α] {P Q : α → Prop}
-    (hp : PrimrecPred P) (hq : PrimrecPred Q) :
-    PrimrecPred (fun x => P x → Q x) :=
-  (hp.not.or hq).of_eq (fun _ => by simp [imp_iff_not_or])
+alias impl_prim := Positive_Trees.prim_imp
 
 theorem region_subset_prim : PrimrecRel (fun a b => region a ⊆ region b) := by
   have one : PrimrecRel (fun v : Word => fun p : Trace × Trace =>

@@ -1,7 +1,7 @@
 module
 
 public import Positive_Trees.Translations
-public import Positive_Trees.BadFormula
+public import Positive_Trees.Separation
 public import Positive_Trees.Ideal
 
 @[expose] public section
@@ -39,7 +39,37 @@ theorem master (hw : Closed W) (hp : Positive W) (hc : ∀ k, Closed (C k))
   obtain ⟨w,hw⟩ := ans k
   exact ⟨_,computes_translate (.oracle _ (Set.mem_singleton _)) w,hw⟩
 
+/-- A sequence of distinct paths through one positive tree can serve countably many
+others by prefixing a word for each tree, while preserving countably many invariants. -/
+theorem master_preserving {S : ℕ → Tree} {d : ℕ → ℕ} {O : ℕ → Tapes}
+    (ho : ∀ i, (O i).Finite) (hr : ∀ i, Packet.RealTapes (O i))
+    (hi : ∀ i, Packet.invariant (S i) (d i) (O i))
+    (hw : Closed W) (hp : Positive W) (hc : ∀ k, Closed (C k))
+    (hpos : ∀ k, Positive (C k)) :
+    ∃ g, ArraySolution W g ∧
+      (∀ i, Packet.invariant (S i) (d i + 1) (insert (tape g) (O i))) ∧
+      ∀ k, ∃ w, ArraySolution (C k) (translate w g) :=
+  with_preservation (fun g => ∀ i, Packet.invariant (S i) (d i + 1) (insert (tape g) (O i)))
+    (fun _ => Packet.extension_many ho hr hi) hw hp hc hpos
+
 end Translations
+
+/-- In a Turing ideal where P fails, so do P⁺, weak König's lemma and the
+one-path principle for trees with a positive finite cut bound. -/
+theorem IsIdeal.not_plain_consequences {J : Set RealCode} (hi : IsIdeal J) (hn : ¬ PPlain J) :
+    ¬ PPlus J ∧ ¬ (Domain.fromCodes J).WKL ∧ ¬ (Domain.fromCodes J).One DimPos := by
+  have np : ¬ PPlus J := fun h => hn h.forget
+  have nw : ¬ (Domain.fromCodes J).WKL := fun w =>
+    np ((Domain.fromCodes_plus J).mp (w.measure (Domain.flowMaps_of_ideal hi)))
+  exact ⟨np,nw,mt (Domain.ideal_classification hi).2.2.2.mp nw⟩
+
+/-- A countable Turing ideal satisfying P⁻ can fail P, P⁺, weak König's
+lemma and the one-path principle for the finite cut bound. -/
+theorem exists_pminus_separations :
+    ∃ J : Set RealCode, J.Countable ∧ IsIdeal J ∧ PMinus J ∧ ¬ PPlain J ∧
+      ¬ PPlus J ∧ ¬ (Domain.fromCodes J).WKL ∧ ¬ (Domain.fromCodes J).One DimPos := by
+  obtain ⟨J,hc,hi,hm,hn⟩ := exists_pminus_not_pplain
+  exact ⟨J,hc,hi,hm,hn,hi.not_plain_consequences hn⟩
 
 namespace Packet
 
@@ -50,10 +80,8 @@ theorem separation_of_nonforcing (h : Nonforcing (unpack Small.code)) :
     ∃ J : Set RealCode, J.Countable ∧ IsIdeal J ∧ PMinus J ∧ ¬ PPlain J ∧
       ¬ PPlus J ∧ ¬ (Domain.fromCodes J).One DimPos := by
   obtain ⟨J,count,ideal,minus,neg⟩ := separation (extension_of_nonforcing h)
-  refine ⟨J,count,ideal,minus,neg,fun hp => neg hp.forget,fun one => ?_⟩
-  have hclass := Domain.ideal_classification ideal
-  have dim := hclass.2.1.mpr (hclass.2.2.2.mp one)
-  exact neg ((Domain.fromCodes_plain J).mp dim.measure_direct)
+  obtain ⟨np,_,no⟩ := ideal.not_plain_consequences neg
+  exact ⟨J,count,ideal,minus,neg,np,no⟩
 
 end Packet
 end Positive_Trees

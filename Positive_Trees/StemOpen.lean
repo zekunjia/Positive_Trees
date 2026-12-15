@@ -1,7 +1,8 @@
 module
 
 public import Positive_Trees.Stem
-public import Positive_Trees.BadFormula
+public import Positive_Trees.Canonical
+public import Positive_Trees.OpenProgram
 
 @[expose] public section
 

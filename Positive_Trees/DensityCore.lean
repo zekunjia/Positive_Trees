@@ -1,12 +1,12 @@
 module
 
-public import Std
+public import Positive_Trees.Basic
 
 @[expose] public section
 
 namespace Positive_Trees.Density
 
-abbrev Word := List Bool
+abbrev Word := Positive_Trees.Word
 abbrev Test := Word → Bool
 
 def IsTree (T : Test) : Prop :=

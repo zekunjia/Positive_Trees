@@ -1,6 +1,7 @@
 module
 
 public import Positive_Trees.EffectiveFlow
+public import Positive_Trees.Relative
 
 @[expose] public section
 
@@ -11,23 +12,13 @@ open Encodable
 theorem encode_le_endpoint (k : ℕ) (σ : Word) : encode σ ≤ endpoint k σ :=
   Nat.le_trans (Nat.left_le_pair _ _) (Nat.le_max_right _ _)
 
-private theorem prim_imp {α : Type} [Primcodable α] {P Q : α → Prop}
-    (hp : PrimrecPred P) (hq : PrimrecPred Q) :
-    PrimrecPred (fun a => P a → Q a) :=
-  (hp.not.or hq).of_eq (fun _ => by simp [imp_iff_not_or])
-
-private def wordAt (i : ℕ) : Word := (Encodable.decode i).getD []
-
-private theorem wordAt_prim : Primrec wordAt :=
-  Primrec.option_getD.comp Primrec.decode (.const ([] : Word))
-
 private theorem all_ready {α : Type} [Primcodable α] {k : ℕ}
     (he : Primrec (endpoint k)) {P : Word → α → Prop} {n : α → ℕ}
     (hp : PrimrecRel P) (hn : Primrec n) :
     PrimrecPred (fun a => ∀ σ, endpoint k σ ≤ n a → P σ a) := by
-  have h : PrimrecRel (fun i a => endpoint k (wordAt i) ≤ n a → P (wordAt i) a) :=
-    prim_imp (Primrec.nat_le.comp (he.comp (wordAt_prim.comp .fst)) (hn.comp .snd))
-      (hp.comp (wordAt_prim.comp .fst) .snd)
+  have h : PrimrecRel (fun i a => endpoint k (Search.word i) ≤ n a → P (Search.word i) a) :=
+    prim_imp (Primrec.nat_le.comp (he.comp (Search.pr_word.comp .fst)) (hn.comp .snd))
+      (hp.comp (Search.pr_word.comp .fst) .snd)
   have h' := h.forall_mem_list.comp (Primrec.list_range.comp (Primrec.succ.comp hn))
     (Primrec.id (α := α))
   apply h'.of_eq
@@ -36,9 +27,9 @@ private theorem all_ready {α : Type} [Primcodable α] {k : ℕ}
   · intro hcheck σ hs
     have hl := (encode_le_endpoint k σ).trans hs
     have hσ := hcheck (encode σ) (List.mem_range.mpr (Nat.lt_succ_of_le hl))
-    simp only [wordAt, encodek, Option.getD_some, id_eq] at hσ
+    simp only [Search.word_encode, id_eq] at hσ
     exact hσ hs
-  · exact fun H i _ => H (wordAt i)
+  · exact fun H i _ => H (Search.word i)
 
 private theorem tests_prim {α : Type} [Primcodable α] {k : ℕ}
     {T : α → Tree} {n : α → ℕ} {m : α → Word → ℕ}

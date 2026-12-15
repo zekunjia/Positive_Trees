@@ -116,7 +116,8 @@ theorem pattern_sum (hK : ∀ i, MeasurableSet (K i)) :
   classical
   have he (i : B) : μ.real (K i) = ∑ I : Finset B,
       if i ∈ I then μ.real (pattern K ⁻¹' {I}) else 0 := by
-    rw [← Finset.sum_filter, sum_measureReal_preimage_singleton _ (fun I _ => measurable_pattern K hK I)]
+    rw [← Finset.sum_filter,
+      sum_measureReal_preimage_singleton _ (fun I _ => measurable_pattern K hK I)]
     congr 1
     ext
     simp

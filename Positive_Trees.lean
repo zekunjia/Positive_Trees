@@ -81,3 +81,9 @@ public import Positive_Trees.Threshold
 public import Positive_Trees.Transfer
 public import Positive_Trees.TransferMeasure
 public import Positive_Trees.Translations
+
+/-!
+For the separation of P⁻ from P, see `Positive_Trees.Separation`.
+The finite cut principles are classified in `Positive_Trees.Ideal`.
+`Positive_Trees.Requests` treats countably many trees at once.
+-/

@@ -11,10 +11,7 @@ namespace Padding
 
 open Encodable
 
-def word (n : ℕ) : Word := (decode n).getD []
-
-private theorem pr_word : Primrec word :=
-  Primrec.option_getD.comp .decode (.const [])
+abbrev word := Search.word
 
 theorem pr_project : Primrec project := by
   let indices (s : Word) := List.range ((s.length + 2) / 4)
@@ -54,7 +51,7 @@ def code (z : RealCode) : RealCode := fun n =>
 
 theorem unpack_code (z : RealCode) : unpack (code z) = pad (unpack z) := by
   funext s
-  have hw : word (encode s) = s := by simp [word, encodek]
+  have hw : word (encode s) = s := Search.word_encode s
   simp [unpack, code, hw, pad, zeros_spec, and_comm]
 
 private def combine (n : ℕ) : ℕ := if n.unpair.1 = 1 then n.unpair.2 else 0
@@ -67,8 +64,9 @@ variable {O : Tapes} {z : RealCode}
 
 theorem code_computes (hz : computes O z) : computes O (code z) := by
   have read : Total O (fun n => (z n).toNat) := hz
-  have check := Total.prim (O := O) ((Primrec.dom_bool Bool.toNat).comp (pr_zeros.comp pr_word))
-  have query := read.comp (Total.prim (Primrec.encode.comp (pr_project.comp pr_word)))
+  have check := Total.prim (O := O)
+    ((Primrec.dom_bool Bool.toNat).comp (pr_zeros.comp Search.pr_word))
+  have query := read.comp (Total.prim (Primrec.encode.comp (pr_project.comp Search.pr_word)))
   apply Nat.RecursiveIn.of_eq ((Total.prim pr_combine).comp (check.pair query))
   intro n
   unfold tape

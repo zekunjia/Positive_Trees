@@ -1,6 +1,7 @@
 module
 
 public import Positive_Trees.Mixture
+public import Positive_Trees.CommonSection
 public import Mathlib.MeasureTheory.Measure.Regular
 public import Mathlib.Topology.Metrizable.CompletelyMetrizable
 

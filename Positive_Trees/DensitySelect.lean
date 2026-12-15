@@ -1,8 +1,6 @@
 module
 
 public import Positive_Trees.DensityDecode
-public import Mathlib.Data.Nat.Find
-public import Mathlib.Data.Nat.Pairing
 
 @[expose] public section
 

@@ -125,6 +125,9 @@ run_cmd do
 #check Positive_Trees.exists_pminus_not_pplain
 #check Positive_Trees.exists_pminus_witness
 #check Positive_Trees.Packet.extension
+#check Positive_Trees.Packet.extension_many
+#check Positive_Trees.exists_pminus_separations
+#check Positive_Trees.Translations.master_preserving
 #check Positive_Trees.Domain.ideal_classification
 #check Positive_Trees.Flow.positive_perfect
 #check Positive_Trees.Domain.ideal_preserve_bound_iff
@@ -134,14 +137,13 @@ run_cmd do
 #check Positive_Trees.PMinus.one
 #check Positive_Trees.Diagonal.witness
 #check Positive_Trees.Density.Family.simultaneous
-#check Positive_Trees.Packet.separation_witness
-#check Positive_Trees.Packet.separation
-#check Positive_Trees.Packet.nonforcing_iff_scheduled
-#check Positive_Trees.Packet.separation_of_nonforcing
 
 #print axioms Positive_Trees.exists_pminus_not_pplain
 #print axioms Positive_Trees.exists_pminus_witness
 #print axioms Positive_Trees.Packet.extension
+#print axioms Positive_Trees.Packet.extension_many
+#print axioms Positive_Trees.exists_pminus_separations
+#print axioms Positive_Trees.Translations.master_preserving
 #print axioms Positive_Trees.Domain.ideal_classification
 #print axioms Positive_Trees.Flow.positive_perfect
 #print axioms Positive_Trees.Domain.ideal_preserve_bound_iff
@@ -151,10 +153,6 @@ run_cmd do
 #print axioms Positive_Trees.PMinus.one
 #print axioms Positive_Trees.Diagonal.witness
 #print axioms Positive_Trees.Density.Family.simultaneous
-#print axioms Positive_Trees.Packet.separation_witness
-#print axioms Positive_Trees.Packet.separation
-#print axioms Positive_Trees.Packet.nonforcing_iff_scheduled
-#print axioms Positive_Trees.Packet.separation_of_nonforcing
 #print axioms Positive_Trees.Domain.WKL.preserve_bound
 #print axioms Positive_Trees.Domain.flowMaps_of_ideal
 #print axioms Positive_Trees.Search.pathTable_computes
@@ -174,7 +172,6 @@ run_cmd do
 #print axioms Positive_Trees.Packet.array_rank
 #print axioms Positive_Trees.Forcing.Frame.truth
 #print axioms Positive_Trees.Packet.Program.bad_definable
-#print axioms Positive_Trees.Packet.extension_of_nonforcing
 #print axioms Positive_Trees.Comb.path_set
 #print axioms Positive_Trees.Comb.unique_accumulation
 #print axioms Positive_Trees.Comb.tree_computes
