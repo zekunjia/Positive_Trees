@@ -9,7 +9,7 @@ namespace Positive_Trees.DNCFamily
 
 open Packet.Program
 
-private theorem snapshot_empty (p : Packet.Program ∅) (r : ℕ) : p.snapshot r = 0 := by
+theorem snapshot_empty (p : Packet.Program ∅) (r : ℕ) : p.snapshot r = 0 := by
   induction p with
   | zero | succ | left | right | fresh => rfl
   | old g => exact False.elim g.property

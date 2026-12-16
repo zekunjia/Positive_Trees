@@ -37,10 +37,6 @@ theorem mem_words {v : List ℕ} {n : ℕ} :
 def fits (w b v : List ℕ) : Prop :=
   ∀ j < v.length, if j < w.length then v.getD j 0 = w.getD j 0 else v.getD j 0 ≠ b.getD j 0
 
-instance (w b v : List ℕ) : Decidable (fits w b v) := by
-  unfold fits
-  infer_instance
-
 theorem fits_prim (w : List ℕ) : PrimrecRel (fits w) := by
   have digit : PrimrecRel (fun j : ℕ => fun p : List ℕ × List ℕ =>
       if j < w.length then p.2.getD j 0 = w.getD j 0 else p.2.getD j 0 ≠ p.1.getD j 0) := by

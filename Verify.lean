@@ -18,6 +18,7 @@ import all Positive_Trees.Comparison
 import all Positive_Trees.Content
 import all Positive_Trees.Cutoff
 import all Positive_Trees.DNC
+import all Positive_Trees.DNCPrograms
 import all Positive_Trees.Definable
 import all Positive_Trees.Deletion
 import all Positive_Trees.Denial
@@ -39,6 +40,7 @@ import all Positive_Trees.EffectiveTests
 import all Positive_Trees.EffectiveTransfer
 import all Positive_Trees.Enumeration
 import all Positive_Trees.Extraction
+import all Positive_Trees.ExtractionThreshold
 import all Positive_Trees.FailureTree
 import all Positive_Trees.FairMeasure
 import all Positive_Trees.FiniteCandidates
@@ -64,6 +66,7 @@ import all Positive_Trees.MixtureMeasure
 import all Positive_Trees.MixtureStem
 import all Positive_Trees.Model
 import all Positive_Trees.Nonuniform
+import all Positive_Trees.NonuniformFamily
 import all Positive_Trees.OpenProgram
 import all Positive_Trees.Oracles
 import all Positive_Trees.Overlap
@@ -85,6 +88,14 @@ import all Positive_Trees.Relative
 import all Positive_Trees.Requests
 import all Positive_Trees.Reservoir
 import all Positive_Trees.Separation
+import all Positive_Trees.SharpBoxes
+import all Positive_Trees.SharpCover
+import all Positive_Trees.SharpExample
+import all Positive_Trees.SharpExampleRows
+import all Positive_Trees.SharpMass
+import all Positive_Trees.SharpRestriction
+import all Positive_Trees.SharpSearch
+import all Positive_Trees.SharpShift
 import all Positive_Trees.Small
 import all Positive_Trees.Stem
 import all Positive_Trees.StemGeneric
@@ -98,6 +109,7 @@ import all Positive_Trees.Threshold
 import all Positive_Trees.Transfer
 import all Positive_Trees.TransferMeasure
 import all Positive_Trees.Translations
+import all Positive_Trees.TwoPrefixChoice
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
@@ -160,6 +172,19 @@ run_cmd do
 #check Positive_Trees.binary_candidate
 #check Positive_Trees.table_binary_dnc
 #check Positive_Trees.no_finite_dnc_candidates
+#check Positive_Trees.TwoPrefixChoice.solution_iff
+#check Positive_Trees.TwoPrefixChoice.selector_iff
+#check Positive_Trees.TwoPrefixChoice.uniform_iff
+#check Positive_Trees.two_prefix_choice
+#check Positive_Trees.pa_iff_two_prefix_selector
+#check Positive_Trees.no_two_prefix_selector_of_not_pa
+#check Positive_Trees.table_two_prefix_selector
+#check Positive_Trees.no_finite_two_prefix_candidates
+#check Positive_Trees.no_finite_binary_dnc_of_half_lt
+#check Positive_Trees.no_finite_dnc_above_threshold
+#check Positive_Trees.dnc_extractor_family
+#check Positive_Trees.dnc_extraction_threshold
+#check Positive_Trees.individual_trees_extractor
 #check Positive_Trees.pa_family
 #check Positive_Trees.PADegree.perfect_of_bound
 #check Positive_Trees.constant_first_bits
@@ -195,6 +220,19 @@ run_cmd do
 #print axioms Positive_Trees.binary_candidate
 #print axioms Positive_Trees.table_binary_dnc
 #print axioms Positive_Trees.no_finite_dnc_candidates
+#print axioms Positive_Trees.TwoPrefixChoice.solution_iff
+#print axioms Positive_Trees.TwoPrefixChoice.selector_iff
+#print axioms Positive_Trees.TwoPrefixChoice.uniform_iff
+#print axioms Positive_Trees.two_prefix_choice
+#print axioms Positive_Trees.pa_iff_two_prefix_selector
+#print axioms Positive_Trees.no_two_prefix_selector_of_not_pa
+#print axioms Positive_Trees.table_two_prefix_selector
+#print axioms Positive_Trees.no_finite_two_prefix_candidates
+#print axioms Positive_Trees.no_finite_binary_dnc_of_half_lt
+#print axioms Positive_Trees.no_finite_dnc_above_threshold
+#print axioms Positive_Trees.dnc_extractor_family
+#print axioms Positive_Trees.dnc_extraction_threshold
+#print axioms Positive_Trees.individual_trees_extractor
 #print axioms Positive_Trees.pa_family
 #print axioms Positive_Trees.PADegree.perfect_of_bound
 #print axioms Positive_Trees.constant_first_bits

@@ -1,7 +1,7 @@
 module
 
 public import Positive_Trees.PAFamily
-public import Positive_Trees.FrameBridge
+public import Positive_Trees.DNCPrograms
 public import Positive_Trees.FiniteDNC
 
 @[expose] public section
@@ -10,7 +10,7 @@ namespace Positive_Trees
 
 /-- On the sole oracle `y`, program `p` computes a total binary DNC function. -/
 def ComputesBinaryDNC (y : RealCode) (p : Packet.Program ∅) : Prop :=
-  ∃ f : ℕ → ℕ, FiniteDNC 2 f ∧ ∀ e, f e ∈ Packet.Program.run y p e
+  ComputesDNC 2 y p
 
 open DNCFamily
 
