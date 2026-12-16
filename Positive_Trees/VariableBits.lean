@@ -39,7 +39,7 @@ private theorem bound (s : Word) (q : Decoder) (f : RealCode → RealCode)
   rw [pow_succ] at bad
   omega
 
-private theorem at_rank (W : RealCode) (i n : ℕ)
+theorem at_rank (W : RealCode) (i n : ℕ)
     (h : n < ((seg W i).filter id).length) :
     ∃ j < i, W j = true ∧ ((seg W j).filter id).length = n := by
   induction i with

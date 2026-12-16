@@ -14,8 +14,9 @@ open Encodable Translations
 
 abbrev Decoder := {u : ℕ → ℕ // Computable u} × {f : ℕ × Word → Part Bool // Partrec f}
 
-private theorem countable_decoders : Countable Decoder := by
-  let code (f : {f : ℕ × Word → Part Bool // Partrec f}) :
+theorem countable_decoders (α : Type) [Primcodable α] :
+    Countable ({u : ℕ → ℕ // Computable u} × {f : ℕ × Word → Part α // Partrec f}) := by
+  let code (f : {f : ℕ × Word → Part α // Partrec f}) :
       {g : ℕ →. ℕ // Partrec g} :=
     ⟨_, Partrec.nat_iff.mpr f.property⟩
   have : Function.Injective code := by
@@ -31,7 +32,6 @@ private theorem countable_decoders : Countable Decoder := by
     have eq := congrArg (fun t : Part ℕ => encode b ∈ t) he
     simpa only [Part.mem_map_iff, encode_injective.eq_iff, exists_eq_right, eq_iff_iff] using eq
   have := this.countable
-  unfold Decoder
   infer_instance
 
 noncomputable def output (p : Decoder) (y : RealCode) : RealCode := by
@@ -97,7 +97,7 @@ theorem cylinder_pair {L N : RealCode} (h : ¬ IsMeagre (parameters L N)) :
     rw [eq]
     refine ⟨a _ (Set.mem_singleton _) i, hl i, hn i, ?_⟩
     simpa [merge, show (2*i+1)/2 = i by omega] using b x (Set.mem_singleton _) (2*i+1)
-  have := countable_decoders
+  have : Countable Decoder := countable_decoders Bool
   have ex : ∃ d, (interior (good L N d)).Nonempty := by
     by_contra! he
     apply h

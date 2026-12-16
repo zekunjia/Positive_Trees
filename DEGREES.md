@@ -217,7 +217,42 @@ For any $`k`$, consider $`2^{k+1}`$ tails given by all words of length $`k+1`$ f
 
 **Infinite intermediate rows need not suffice.** For each $`d=2^r\ge2`$ there is a family with one extractor for which exact/full separators realize the full Turing cone but not the full weak truth-table cone ([`BoundedUse.sparse_rows`](Positive_Trees/SparseRows.lean#L181), [`BoundedUse.turing_not_wtt_cone`](Positive_Trees/SeparatorCone.lean#L63)). Let $`s(n)`$ be the least stage by which the approximation to $`K`$ is correct through input $`n`$. The intermediate indices are exactly $`2\langle n,s(n)\rangle+1`$. The function $`s`$ is nondecreasing, and Lean’s `Nat.pair` is strictly increasing in each coordinate and dominates both. Hence the displayed indices increase strictly. The $`n`$th element of any infinite subset is at least the $`n`$th displayed index, hence at least $`s(n)`$. A computable upper bound would decide $`K`$ by bounded simulation.
 
-For this same family and $`L=E`$, the Turing degree of $`K\oplus Y`$ occurs for every $`Y`$. Since the free positions admit no such $`W`$, the preceding meagreness result shows that the weak truth-table degree of $`K\oplus Y`$ is omitted for a **comeagre** set of $`Y`$ (one with meagre complement). This concerns category in Cantor space, not a probability measure on degrees.
+## Which reals can separators compute?
+
+Here $`L\subseteq N\subseteq\mathbb N`$ are **arbitrary**. No computability or covering assumption is imposed. Let $`D=N\setminus L`$ be the free positions and put
+
+$$
+R_{L,N}=\{Y\in 2^{\mathbb N}:\exists X\ (L\subseteq X\subseteq N\ \land\ Y\le_{\mathrm{wtt}}X)\}.
+$$
+
+This asks only what a separator can compute, not whether it has a prescribed degree. Call an infinite set **hyperimmune** if no total computable function bounds its increasing enumeration. An infinite subset has its $`n`$th element at least as large as the $`n`$th element of the original set, counting from zero. Thus $`D`$ contains an infinite subset with computably bounded enumeration exactly when $`D`$ is infinite and not hyperimmune.
+
+**Dichotomy** ([`BoundedUse.wttOutputs`](Positive_Trees/SeparatorOutputs.lean#L11), [`BoundedUse.HasBoundedSubset`](Positive_Trees/SeparatorOutputs.lean#L16), [`BoundedUse.wttOutputs_dichotomy`](Positive_Trees/OutputDichotomy.lean#L25)).
+
+- If $`D`$ is finite or hyperimmune, $`R_{L,N}`$ has fair-coin measure zero and is meagre.
+- Otherwise $`R_{L,N}=2^{\mathbb N}`$. In fact **one total truth-table procedure** maps the separators onto Cantor space: there are total computable $`u,f`$ such that for every $`Y`$ some separator $`X`$ satisfies $`f(j,X\upharpoonright u(j))=Y(j)`$ for all $`j`$ ([`BoundedUse.UniformTruthTable`](Positive_Trees/SeparatorOutputs.lean#L22), [`BoundedUse.wttOutputs_eq_univ_iff`](Positive_Trees/OutputDichotomy.lean#L35)).
+
+Unlike the [degree criterion](#when-bounded-use-suffices), this requires no reduction of the coding positions to $`K`$. The decoder is uniform for the fixed interval. There is no assertion that $`Y`$ computes a suitable $`X`$.
+
+**Proof of the null and meagre case.** A bitwise reduction yields a partial computable decoder for the first $`n`$ output bits with a computable use $`u(n)`$: sum the uses of the first $`n`$ computations and simulate each on the prefix it needs ([`BoundedUse.prefix_decoder`](Positive_Trees/BoundedUse.lean#L53)). Fix one such pair of decoder and use. Let $`C`$ be the set of its outputs on separators for which it correctly decodes every prefix ([`BoundedUse.decoderRange`](Positive_Trees/SeparatorOutputs.lean#L30)).
+
+Put $`r(n)=\#(D\cap[0,u(n)))`$. Only $`r(n)`$ input bits are free. For each of the at most $`2^{r(n)}`$ input prefixes the decoder gives at most one output prefix of length $`n`$, even if it is partial. The resulting finite union of cylinders is closed, so it covers the closure of $`C`$. Therefore ([`BoundedUse.decoderRange_bound`](Positive_Trees/OutputMeasure.lean#L24))
+
+$$
+\mu(\overline C)\le 2^{r(n)-n}.
+$$
+
+If $`\mu(\overline C)>2^{-c}`$ for some $`c\in\mathbb N`$, then $`r(k+c)>k`$ for every $`k`$. Thus $`D`$ is infinite and its $`k`$th element is less than $`u(k+c)`$, a computable bound. This contradicts the hypothesis. Hence $`\overline C`$ is null and has empty interior, since every nonempty open set contains a cylinder of positive measure. There are only countably many decoder and use pairs. Their closed null sets cover $`R_{L,N}`$, proving both conclusions ([`BoundedUse.wttOutputs_null_meagre`](Positive_Trees/SparseNull.lean#L49)).
+
+**Proof of the surjective case.** Let $`w_0<w_1<\cdots`$ be free positions with $`w_k<b(k)`$ for a total computable function $`b`$. Put $`a_0=0`$ and $`a_{j+1}=b(a_j)`$. The intervals $`[a_j,a_{j+1})`$ are nonempty because each contains $`w_{a_j}\ge a_j`$. Given $`Y`$, start with $`X=L`$. In each interval set the bit at $`w_{a_j}`$ so that the number of ones in that interval has parity $`Y(j)`$. This preserves $`L\subseteq X\subseteq N`$. Reading parity uses only the first $`a_{j+1}`$ bits and never requires locating the chosen position ([`BoundedUse.HasBoundedSubset.parity`](Positive_Trees/BlockParity.lean#L57)).
+
+**Application to the sparse family.** For each $`d=2^r\ge2`$ the [sparse example](#when-bounded-use-suffices) has one extractor and infinitely many intermediate rows. Its exact/full separators realize precisely the Turing degrees at least $`0'`$, yet $`R_{E,N}`$ is null and meagre ([`BoundedUse.sparse_separator_outputs`](Positive_Trees/SparseOutputs.lean#L22)). The remaining parameters form a set of measure one that is also **comeagre** (its complement is meagre). For every such $`Y`$, no exact/full separator weak truth-table computes $`Y`$. In particular, none has the weak truth-table degree of $`K\oplus Y`$, since the odd bits recover $`Y`$ ([`BoundedUse.parameters_subset_outputs`](Positive_Trees/SparseOutputs.lean#L13)). The measure and category statements concern reals $`Y`$, not a measure on degrees.
+
+**Relation to earlier results.** A nonempty closed class is *computably perfect* if there are computable, strictly increasing levels $`a_j`$ such that every prefix of a member at level $`a_j`$ has at least two extensions at level $`a_{j+1}`$ that extend to members. For our interval, the branching levels are precisely $`D`$. A computably perfect subclass therefore requires a free position in every block $`[a_j,a_{j+1})`$, which bounds the increasing enumeration of $`D`$. Conversely, the blocks in the parity proof witness computable perfection of the whole interval. Compare [Binns, Theorem 2.9(3)–(5)][binns-hi] and the separating class in [Binns–Kjos-Hanssen, proof of Theorem 5.8][bk-trees].
+
+A class is **effectively closed** ($`\Pi^0_1`$) if its complement is a computably enumerable union of cylinders. For such classes, [Binns, Definition 2.1 and Theorem 2.13][binns-complex] characterizes weak truth-table coverage of Cantor space by the existence of a computably perfect $`\Pi^0_1`$ subclass. See also [Hertling, Theorem 3 and Corollary 4][hertling] for a surjection defined on part of an effectively closed class. In particular, Binns’s theorem already characterizes coverage for intervals where $`L`$ and $`\mathbb N\setminus N`$ are computably enumerable. For arbitrary $`L,N`$, the independence of the free bits allows the total parity decoder above.
+
+For closed classes without an effectiveness assumption, [Higuchi–Kihara, Theorem 43][hk-esmz] characterize absence of a computably perfect subset by *effective strong measure zero*: for every computable sequence of lengths one can cover the class by cylinders of those lengths, one per term, without requiring the cylinders to be computably chosen. Their [Corollary 45][hk-esmz] relates this to failure of weak truth-table coverage in the effectively closed case. The counting proof here bounds the closure of each decoder’s output set directly.
 
 ## Related results
 
@@ -234,3 +269,8 @@ For a computably enumerable set $`Y`$, Arslanov’s completeness criterion in it
 [cdgt]: https://arxiv.org/pdf/2008.10127v1#page=2
 [terwijn]: https://arxiv.org/pdf/1803.10843v1#page=4
 [ghpt]: https://www.ams.org/tran/2021-374-11/S0002-9947-2021-08468-8/S0002-9947-2021-08468-8.pdf#page=1
+[binns-hi]: https://projecteuclid.org/journals/notre-dame-journal-of-formal-logic/volume-48/issue-2/Hyperimmunity-in-2sp-%E2%84%95/10.1305/ndjfl/1179323269.pdf#page=6
+[binns-complex]: https://math.dartmouth.edu/~frg/branch-preprint.pdf#page=5
+[bk-trees]: https://math.hawaii.edu/wordpress/bjoern/wp-content/uploads/sites/2/2009/05/BinnsWithHyperlinks.pdf#page=14
+[hertling]: https://www.jucs.org/jucs_3_11/surjective_functions_on_cmputably/Hertling_P_1.pdf#page=3
+[hk-esmz]: https://www.math.cm.is.nagoya-u.ac.jp/~kihara/pdf/paper/ESMZ.pdf#page=18

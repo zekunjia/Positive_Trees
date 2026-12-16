@@ -8,6 +8,7 @@ import all Positive_Trees.BadFormula
 import all Positive_Trees.Basic
 import all Positive_Trees.BinaryChoice
 import all Positive_Trees.BlockCover
+import all Positive_Trees.BlockParity
 import all Positive_Trees.BoundedUse
 import all Positive_Trees.BranchChoice
 import all Positive_Trees.Canonical
@@ -103,6 +104,8 @@ import all Positive_Trees.NonuniformFamily
 import all Positive_Trees.OpenProgram
 import all Positive_Trees.OracleJump
 import all Positive_Trees.Oracles
+import all Positive_Trees.OutputDichotomy
+import all Positive_Trees.OutputMeasure
 import all Positive_Trees.Overlap
 import all Positive_Trees.PABinary
 import all Positive_Trees.PADefs
@@ -131,6 +134,7 @@ import all Positive_Trees.Separation
 import all Positive_Trees.SeparatorBoxes
 import all Positive_Trees.SeparatorCone
 import all Positive_Trees.SeparatorDegrees
+import all Positive_Trees.SeparatorOutputs
 import all Positive_Trees.SeparatorSearch
 import all Positive_Trees.SeparatorStage
 import all Positive_Trees.SharpBoxes
@@ -143,6 +147,8 @@ import all Positive_Trees.SharpSearch
 import all Positive_Trees.SharpShift
 import all Positive_Trees.SlotCoding
 import all Positive_Trees.Small
+import all Positive_Trees.SparseNull
+import all Positive_Trees.SparseOutputs
 import all Positive_Trees.SparseRows
 import all Positive_Trees.Spectrum
 import all Positive_Trees.Stem
@@ -317,6 +323,18 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #check Positive_Trees.BoundedUse.separator_cone_iff
 #check Positive_Trees.BoundedUse.sparse_rows
 #check Positive_Trees.BoundedUse.turing_not_wtt_cone
+#check Positive_Trees.BoundedUse.wttOutputs
+#check Positive_Trees.BoundedUse.HasBoundedSubset
+#check Positive_Trees.BoundedUse.UniformTruthTable
+#check Positive_Trees.BoundedUse.decoderRange
+#check Positive_Trees.BoundedUse.decoderRange_bound
+#check Positive_Trees.BoundedUse.wttOutputs_null_meagre
+#check Positive_Trees.BoundedUse.HasBoundedSubset.parity
+#check Positive_Trees.BoundedUse.UniformTruthTable.outputs
+#check Positive_Trees.BoundedUse.wttOutputs_dichotomy
+#check Positive_Trees.BoundedUse.wttOutputs_eq_univ_iff
+#check Positive_Trees.BoundedUse.parameters_subset_outputs
+#check Positive_Trees.BoundedUse.sparse_separator_outputs
 #check Positive_Trees.oracleJump
 #check Positive_Trees.jump_ce
 #check Positive_Trees.jump_complete
@@ -450,6 +468,18 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #print axioms Positive_Trees.BoundedUse.separator_cone_iff
 #print axioms Positive_Trees.BoundedUse.sparse_rows
 #print axioms Positive_Trees.BoundedUse.turing_not_wtt_cone
+#print axioms Positive_Trees.BoundedUse.wttOutputs
+#print axioms Positive_Trees.BoundedUse.HasBoundedSubset
+#print axioms Positive_Trees.BoundedUse.UniformTruthTable
+#print axioms Positive_Trees.BoundedUse.decoderRange
+#print axioms Positive_Trees.BoundedUse.decoderRange_bound
+#print axioms Positive_Trees.BoundedUse.wttOutputs_null_meagre
+#print axioms Positive_Trees.BoundedUse.HasBoundedSubset.parity
+#print axioms Positive_Trees.BoundedUse.UniformTruthTable.outputs
+#print axioms Positive_Trees.BoundedUse.wttOutputs_dichotomy
+#print axioms Positive_Trees.BoundedUse.wttOutputs_eq_univ_iff
+#print axioms Positive_Trees.BoundedUse.parameters_subset_outputs
+#print axioms Positive_Trees.BoundedUse.sparse_separator_outputs
 #print axioms Positive_Trees.oracleJump
 #print axioms Positive_Trees.jump_ce
 #print axioms Positive_Trees.jump_complete

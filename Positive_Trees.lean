@@ -7,6 +7,7 @@ public import Positive_Trees.BadFormula
 public import Positive_Trees.Basic
 public import Positive_Trees.BinaryChoice
 public import Positive_Trees.BlockCover
+public import Positive_Trees.BlockParity
 public import Positive_Trees.BoundedUse
 public import Positive_Trees.BranchChoice
 public import Positive_Trees.Canonical
@@ -102,6 +103,8 @@ public import Positive_Trees.NonuniformFamily
 public import Positive_Trees.OpenProgram
 public import Positive_Trees.OracleJump
 public import Positive_Trees.Oracles
+public import Positive_Trees.OutputDichotomy
+public import Positive_Trees.OutputMeasure
 public import Positive_Trees.Overlap
 public import Positive_Trees.PABinary
 public import Positive_Trees.PADefs
@@ -130,6 +133,7 @@ public import Positive_Trees.Separation
 public import Positive_Trees.SeparatorBoxes
 public import Positive_Trees.SeparatorCone
 public import Positive_Trees.SeparatorDegrees
+public import Positive_Trees.SeparatorOutputs
 public import Positive_Trees.SeparatorSearch
 public import Positive_Trees.SeparatorStage
 public import Positive_Trees.SharpBoxes
@@ -142,6 +146,8 @@ public import Positive_Trees.SharpSearch
 public import Positive_Trees.SharpShift
 public import Positive_Trees.SlotCoding
 public import Positive_Trees.Small
+public import Positive_Trees.SparseNull
+public import Positive_Trees.SparseOutputs
 public import Positive_Trees.SparseRows
 public import Positive_Trees.Spectrum
 public import Positive_Trees.Stem
