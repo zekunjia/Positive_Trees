@@ -1,7 +1,6 @@
 module
 
 public import Positive_Trees.SeparatorBoxes
-public import Positive_Trees.SharpCover
 
 @[expose] public section
 

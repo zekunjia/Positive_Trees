@@ -14,6 +14,7 @@ import all Positive_Trees.Canonical
 import all Positive_Trees.Classification
 import all Positive_Trees.Clopens
 import all Positive_Trees.Coarsen
+import all Positive_Trees.CodingSlots
 import all Positive_Trees.Comb
 import all Positive_Trees.CommonSection
 import all Positive_Trees.Comparison
@@ -21,6 +22,7 @@ import all Positive_Trees.Content
 import all Positive_Trees.Cutoff
 import all Positive_Trees.DNC
 import all Positive_Trees.DNCPrograms
+import all Positive_Trees.DecoderCylinder
 import all Positive_Trees.Definable
 import all Positive_Trees.DegreeCoding
 import all Positive_Trees.DegreeDefs
@@ -57,6 +59,7 @@ import all Positive_Trees.Extraction
 import all Positive_Trees.ExtractionThreshold
 import all Positive_Trees.FailureTree
 import all Positive_Trees.FairMeasure
+import all Positive_Trees.FiniteBits
 import all Positive_Trees.FiniteCandidates
 import all Positive_Trees.FiniteChoice
 import all Positive_Trees.FiniteDNC
@@ -69,19 +72,24 @@ import all Positive_Trees.FourWords
 import all Positive_Trees.FrameBridge
 import all Positive_Trees.Frequent
 import all Positive_Trees.FullRows
+import all Positive_Trees.Gap
 import all Positive_Trees.HalfChoice
 import all Positive_Trees.Halting
 import all Positive_Trees.Hit
 import all Positive_Trees.HitEnumeration
 import all Positive_Trees.Ideal
+import all Positive_Trees.Independence
 import all Positive_Trees.IndividualLower
 import all Positive_Trees.IndividualThreshold
+import all Positive_Trees.InfiniteProfile
+import all Positive_Trees.Introreducible
 import all Positive_Trees.JointCells
 import all Positive_Trees.JointCoding
 import all Positive_Trees.JointDegrees
 import all Positive_Trees.JointProgress
 import all Positive_Trees.JointRows
 import all Positive_Trees.JointSaturation
+import all Positive_Trees.JumpBounds
 import all Positive_Trees.JumpComplexity
 import all Positive_Trees.LabelSelection
 import all Positive_Trees.LabelStep
@@ -106,6 +114,8 @@ import all Positive_Trees.Padding
 import all Positive_Trees.Paths
 import all Positive_Trees.PrefixFamily
 import all Positive_Trees.Principles
+import all Positive_Trees.Profile
+import all Positive_Trees.ProfileBounds
 import all Positive_Trees.ProgramPrefix
 import all Positive_Trees.Queries
 import all Positive_Trees.RandomInvariant
@@ -119,6 +129,7 @@ import all Positive_Trees.Saturation
 import all Positive_Trees.SaturationComplexity
 import all Positive_Trees.Separation
 import all Positive_Trees.SeparatorBoxes
+import all Positive_Trees.SeparatorCone
 import all Positive_Trees.SeparatorDegrees
 import all Positive_Trees.SeparatorSearch
 import all Positive_Trees.SeparatorStage
@@ -130,7 +141,10 @@ import all Positive_Trees.SharpMass
 import all Positive_Trees.SharpRestriction
 import all Positive_Trees.SharpSearch
 import all Positive_Trees.SharpShift
+import all Positive_Trees.SlotCoding
 import all Positive_Trees.Small
+import all Positive_Trees.SparseRows
+import all Positive_Trees.Spectrum
 import all Positive_Trees.Stem
 import all Positive_Trees.StemGeneric
 import all Positive_Trees.StemOpen
@@ -146,8 +160,11 @@ import all Positive_Trees.Transfer
 import all Positive_Trees.TransferMeasure
 import all Positive_Trees.Translations
 import all Positive_Trees.TwoPrefixChoice
+import all Positive_Trees.VariableBits
+import all Positive_Trees.Variation
 import all Positive_Trees.WttDegrees
 import all Positive_Trees.WttHalting
+import all Positive_Trees.WttJoint
 import all Positive_Trees.WttSeparator
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
@@ -273,6 +290,33 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #check Positive_Trees.realize_joint_degrees
 #check Positive_Trees.joint_degree_iff
 #check Positive_Trees.saturated_degree_iff
+#check Positive_Trees.BoundedUse.saturated_rows_wtt
+#check Positive_Trees.BoundedUse.realize_joint_wtt_degrees
+#check Positive_Trees.BoundedUse.joint_wtt_degree_iff
+#check Positive_Trees.BoundedUse.saturated_wtt_degree_iff
+#check Positive_Trees.Independence.realize_independent_degrees
+#check Positive_Trees.Independence.exact_second_saturated_first
+#check Positive_Trees.Independence.exact_first_saturated_degree_iff
+#check Positive_Trees.Independence.exact_second_saturated_degree_iff
+#check Positive_Trees.sepSpectrum
+#check Positive_Trees.profile
+#check Positive_Trees.fixed_profile
+#check Positive_Trees.profile_exists
+#check Positive_Trees.realize_profile
+#check Positive_Trees.finite_free_spectrum
+#check Positive_Trees.infinite_profile
+#check Positive_Trees.infinite_free_spectrum
+#check Positive_Trees.Flexible.introreducible_graph
+#check Positive_Trees.Flexible.realize_gap
+#check Positive_Trees.Flexible.second_jump_gap
+#check Positive_Trees.BoundedUse.FullCone
+#check Positive_Trees.BoundedUse.Slots
+#check Positive_Trees.BoundedUse.meagre_parameters
+#check Positive_Trees.BoundedUse.FullCone.slots
+#check Positive_Trees.BoundedUse.Slots.fullCone
+#check Positive_Trees.BoundedUse.separator_cone_iff
+#check Positive_Trees.BoundedUse.sparse_rows
+#check Positive_Trees.BoundedUse.turing_not_wtt_cone
 #check Positive_Trees.oracleJump
 #check Positive_Trees.jump_ce
 #check Positive_Trees.jump_complete
@@ -379,6 +423,33 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #print axioms Positive_Trees.realize_joint_degrees
 #print axioms Positive_Trees.joint_degree_iff
 #print axioms Positive_Trees.saturated_degree_iff
+#print axioms Positive_Trees.BoundedUse.saturated_rows_wtt
+#print axioms Positive_Trees.BoundedUse.realize_joint_wtt_degrees
+#print axioms Positive_Trees.BoundedUse.joint_wtt_degree_iff
+#print axioms Positive_Trees.BoundedUse.saturated_wtt_degree_iff
+#print axioms Positive_Trees.Independence.realize_independent_degrees
+#print axioms Positive_Trees.Independence.exact_second_saturated_first
+#print axioms Positive_Trees.Independence.exact_first_saturated_degree_iff
+#print axioms Positive_Trees.Independence.exact_second_saturated_degree_iff
+#print axioms Positive_Trees.sepSpectrum
+#print axioms Positive_Trees.profile
+#print axioms Positive_Trees.fixed_profile
+#print axioms Positive_Trees.profile_exists
+#print axioms Positive_Trees.realize_profile
+#print axioms Positive_Trees.finite_free_spectrum
+#print axioms Positive_Trees.infinite_profile
+#print axioms Positive_Trees.infinite_free_spectrum
+#print axioms Positive_Trees.Flexible.introreducible_graph
+#print axioms Positive_Trees.Flexible.realize_gap
+#print axioms Positive_Trees.Flexible.second_jump_gap
+#print axioms Positive_Trees.BoundedUse.FullCone
+#print axioms Positive_Trees.BoundedUse.Slots
+#print axioms Positive_Trees.BoundedUse.meagre_parameters
+#print axioms Positive_Trees.BoundedUse.FullCone.slots
+#print axioms Positive_Trees.BoundedUse.Slots.fullCone
+#print axioms Positive_Trees.BoundedUse.separator_cone_iff
+#print axioms Positive_Trees.BoundedUse.sparse_rows
+#print axioms Positive_Trees.BoundedUse.turing_not_wtt_cone
 #print axioms Positive_Trees.oracleJump
 #print axioms Positive_Trees.jump_ce
 #print axioms Positive_Trees.jump_complete

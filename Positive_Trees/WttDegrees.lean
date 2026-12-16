@@ -9,7 +9,7 @@ namespace Positive_Trees.BoundedUse
 
 open Sharp Separator Fair Packet.Program
 
-private theorem complement (X : RealCode) : wtt (fun j => !(X j)) X := by
+theorem complement (X : RealCode) : wtt (fun j => !(X j)) X := by
   refine ⟨_, Computable.succ, _, ((Primrec.dom_bool Bool.not).comp
     ((Primrec.list_getD false).comp .snd .fst)).to_comp.partrec, ?_⟩
   rintro _ rfl j

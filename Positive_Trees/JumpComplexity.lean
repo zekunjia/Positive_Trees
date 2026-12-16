@@ -16,6 +16,7 @@ theorem halting_seen_iff (i : ℕ) : halting i = true ↔ ∃ t, haltSeen i t = 
     evaln_complete]
   exact exists_comm
 
+/-- The halting set has a Π⁰₂ presentation. -/
 theorem halting_pi02 : IsPi02 halting := by
   refine ⟨fun i _ t => haltSeen i t, (haltSeen_prim.comp .fst (Primrec.snd.comp .snd)).to_comp,
     fun i => ?_⟩

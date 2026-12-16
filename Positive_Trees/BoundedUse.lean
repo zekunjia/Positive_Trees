@@ -33,15 +33,15 @@ theorem wtt.of_reindex {p : ℕ → ℕ} (hp : Computable p)
 theorem wtt.refl (X : RealCode) : wtt X X :=
   of_reindex Computable.id (fun _ => rfl)
 
-private def totalUse (u : ℕ → ℕ) (n : ℕ) : ℕ :=
+def totalUse (u : ℕ → ℕ) (n : ℕ) : ℕ :=
   Nat.rec 0 (fun i s => u i + s) n
 
-private theorem totalUse_computable {u : ℕ → ℕ} (hu : Computable u) :
+theorem totalUse_computable {u : ℕ → ℕ} (hu : Computable u) :
     Computable (totalUse u) :=
   Computable.nat_rec .id (.const 0) (Primrec.nat_add.to_comp.comp
     (hu.comp (Computable.fst.comp .snd)) (Computable.snd.comp .snd)).to₂
 
-private theorem use_le (u : ℕ → ℕ) {i n : ℕ} (h : i < n) : u i ≤ totalUse u n := by
+theorem use_le (u : ℕ → ℕ) {i n : ℕ} (h : i < n) : u i ≤ totalUse u n := by
   induction n with
   | zero => omega
   | succ n ih =>
@@ -50,7 +50,7 @@ private theorem use_le (u : ℕ → ℕ) {i n : ℕ} (h : i < n) : u i ≤ total
     · omega
     · exact (ih lt).trans (Nat.le_add_left _ _)
 
-private theorem prefix_decoder (h : wtt Y X) :
+theorem prefix_decoder (h : wtt Y X) :
     ∃ u : ℕ → ℕ, Computable u ∧ ∃ f : ℕ × Word → Part Word, Partrec f ∧
       ∀ n, seg Y n ∈ f (n, seg X (u n)) := by
   obtain ⟨u, hu, f, hf, hs⟩ := h
@@ -94,6 +94,7 @@ theorem wtt.trans (h : wtt Z Y) (g : wtt Y X) : wtt Z X := by
 theorem SameWttDegree.trans (h : SameWttDegree X Y) (g : SameWttDegree Y Z) :
     SameWttDegree X Z := ⟨h.1.trans g.1, g.2.trans h.2⟩
 
+/-- Every weak truth-table reduction gives a Turing reduction. -/
 theorem wtt.to_computes (h : wtt Y X) : computes {tape X} Y := by
   obtain ⟨u, hu, f, hf, hs⟩ := h
   have step : Partrec (fun k : ℕ =>

@@ -15,6 +15,7 @@ noncomputable def saturatedRows (d : ℕ) (c : ℕ → RealCode) : RealCode := b
   classical
   exact fun j => decide (saturated d (unpack (c j)))
 
+/-- Membership in the index set is exactly finite saturation of the row. -/
 theorem saturatedRows_spec (d : ℕ) (c : ℕ → RealCode) (j : ℕ) :
     saturatedRows d c j = true ↔ saturated d (unpack (c j)) := by
   simp only [saturatedRows, decide_eq_true_eq]

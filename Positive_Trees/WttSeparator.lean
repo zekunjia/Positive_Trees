@@ -103,6 +103,7 @@ theorem uniform_endpoint_separator {d : ℕ} (hd : 2 ≤ d) {c : ℕ → RealCod
   exact ⟨u, hu, f, hf, fun X hX => hs X
     ⟨fun j hj => hX.1 j (measure_of_saturated hd (hm j) hj), hX.2⟩⟩
 
+/-- The exact-measure index set of a covered family weak truth-table computes K. -/
 theorem endpoint_wtt {d : ℕ} (hd : 2 ≤ d) {c : ℕ → RealCode}
     (hc : Computable₂ c) (ht : ∀ j, Closed (unpack (c j)))
     (hm : ∀ j, 1 - 1 / (d : ℝ) ≤ μ.real {x | Path (unpack (c j)) x})

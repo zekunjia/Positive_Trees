@@ -1,0 +1,259 @@
+# Tree constructions and proof sketches
+
+[Main statements and notation](README.md) · [Separator degrees](DEGREES.md) · [References](README.md#references)
+
+## Finite cuts and flows
+
+Use the [finite cut bound](README.md#finite-cuts) with the same parameters as in the statement.
+
+**Related work.** Closed choice on $`[0,1]`$ asks for a point of a nonempty closed subset given by an enumeration of basic open sets covering exactly its complement. Pauly and Fouché [showed in Corollary 47][pf-choice] that restricting the input to sets of positive or even full Hausdorff dimension leaves its Weihrauch degree unchanged. This is the degree of $`\mathsf{WKL}`$ under uniform computable reductions. The upper bound in [Theorem 39][pf-flow] uses closed choice on Cantor space to find a flow once a feasible positive root mass is fixed. In [Proposition 40][pf-half] they construct a flow retaining half the mass of a normalized input flow, with a support tree (the nodes of positive mass) decidable relative to the input flow. The classification here concerns finite cuts in Turing ideals; it does not require a uniform reduction.
+
+- **Covers.** For fixed $`s,k`$, $`B_{s,k}(T)`$ is equivalent to requiring that in every countable cylinder cover of **all** of $`[T]`$, some finite partial sum of the same weights is at least $`2^{-k}`$ (`Content.bound_iff_partial`). This is a statement about ordinary Cantor space.
+- **From weak König’s lemma.** A path through the tree of finite approximations codes a flow of nonnegative masses. The root has mass $`2^{-(k+1)}`$. Each node’s mass is the sum of its children’s masses, is at most its cut weight, and is zero off $`T`$. The nodes of positive mass form a perfect subtree satisfying $`B_{s,k+1}`$. The coding maps preserve membership in a Turing ideal (`Domain.WKL.preserve_bound`, `Domain.flowMaps_of_ideal`).
+- **To weak König’s lemma.** Number positions from zero. A word belongs to the padded tree if its bits at positions $`4i+1`$, read in order, form a word of the input tree and all its bits at positions $`4i+3`$ are zero. The other bits are free. For an infinite input, the padded tree satisfies $`B_{1/2,0}`$ but has measure zero. Reading positions $`4i+1`$ of any path recovers an input path (`Padding.pad_bound`, `Padding.not_positive`, `Padding.reversal`).
+
+**Why all paths matter.** The computable tree `unpack Diagonal.code` has at least three quarters of every level and hence satisfies $`B_{1,1}`$ (`Diagonal.code_bound`, `bound_one_iff`). It has neither a computable path nor a computable perfect subtree (`Diagonal.no_computable_path`, `Diagonal.no_computable_perfect`). Thus the empty family of cylinders covers all its paths in the computable ideal, but not its full path set. For the classical construction of positive effectively closed classes consisting entirely of Martin-Löf random sequences, see [Barmpalias–Wang, p. 7][bw-random].
+
+## Further results
+
+### Simultaneous choices of cylinders
+
+At precision $`i`$, call a word $`\sigma`$ accurate for a positive tree $`T`$ if for every $`m`$, including zero, at least a fraction $`1-2^{-(i+3)}`$ of its extensions by $`m`$ bits belong to $`T`$. For each individual precision, such a word exists (`Density.individual`).
+
+Fix a family $`F`$ specifying which Boolean tests on words, binary predicates, decision functions, word sequences and sequences of finite lists are available. A test need not define a tree. Under the five closure assumptions below, the following three principles are equivalent ([`Density.Family.simultaneous`](Positive_Trees/Density.lean#L71)):
+
+1. For every available positive tree, there is **one available sequence of words** whose $`i`$th word is accurate at precision $`i`$ for all $`i`$.
+2. For every available positive tree, there is **one available sequence of finite lists** $`C`$ such that for every $`i`$, some word in $`C(i)`$ is accurate at precision $`i`$. The sequence must work for all precisions at once.
+3. For every available binary predicate $`H`$ on pairs of natural numbers, there is one available decision function $`D`$ satisfying $`D(e)=1\iff\exists t\, H(e,t)=1`$ for all $`e`$.
+
+The equivalence persists when the first two principles are restricted to trees containing at least three quarters of every level and containing every word whose even positions are all one.
+
+The closure assumptions (`Density.Family.Maps`) require the following transformations to preserve availability:
+
+- For every available test, form `Density.failures`, recording each failure of the density inequality at a finite extension length.
+- For every available decision table for which all searches terminate, form `Density.select`. At precision $`i`$ take the first accepted word in order of length and then lexicographically, with zero before one. A word of length $`n`$ and index $`j`$ at that length is accepted if the table returns zero at $`\langle i,\langle n,j\rangle\rangle`$.
+- Replace each word in a sequence by its singleton list.
+- Form the tree encoding $`H`$. For each $`e`$ with a witness, exclude words containing a full block of $`e+3`$ zeros beginning at the least $`t`$ with $`H(e,t)=1`$ (`Density.codingTree_iff`, `Density.blocked_iff`).
+- From $`H`$ and a sequence of lists $`C`$, form the decision table obtained by searching for witnesses below the maximum word length in $`C(e+1)`$, with maximum zero for the empty list (`Density.maxLength`, `Density.decode`).
+
+For lists satisfying the second principle on the tree encoding $`H`$, this bounded search decides whether a witness exists without identifying the accurate word (`Density.decode_correct`).
+
+### Sequences of paths
+
+- **Countably many trees.** In `Translations.master` above, the reduction for each $`T_i`$ prepends a fixed finite word to every path in the sequence through $`W`$. No uniform choice of these words is asserted (`Translations.exists_arrays`, `Translations.computes_translate`).
+- **A unique accumulation point.** Suppose $`X_i`$ agrees with $`Y`$ on the first $`\ell_i`$ bits but disagrees before position $`\ell_{i+1}`$, where the lengths strictly increase. The sequence computes its tree of prefixes. Its paths are exactly the $`X_i`$ and $`Y`$, and $`Y`$ is their only accumulation point. For $`\ell_i=(i+1)(i+b)`$ with $`b\in\mathbb N`$, the level sizes have a primitive recursive lower bound tending to infinity (`Comb.tree_computes`, `Comb.path_set`, `Comb.unique_accumulation`, `Comb.effectively_proper`).
+
+### Accumulation points and finite deletions
+
+For $`K\subseteq 2^{\mathbb N}`$, let $`K^{(0)}=K`$ and let $`K^{(d+1)}`$ be the set of accumulation points of $`K^{(d)}`$. The following tests characterize when $`K^{(d)}`$ is infinite. A point is an accumulation point of a set if every cylinder containing it meets the set in infinitely many points. A clopen set is a finite union of cylinders.
+
+Fix $`t\ge 2`$ colors, a rational threshold $`0<\eta<1`$, a length $`n`$ and a clopen set $`H`$ to exclude. Let $`E`$ be a family of clopen sets. Such sets can be coded by finite lists of words of a common length.
+
+- **Depth zero.** Fix a coloring of Cantor space whose color classes are clopen. Independently and uniformly color each length-$`n`$ word. Select the points outside $`H`$ whose color agrees with that of their length-$`n`$ prefix. The selected set is clopen (`Packet.selection_clopen`). For every such coloring of Cantor space, the probability that the selected set is not in $`E`$ must be less than $`\eta`$.
+- **Depth $`d+1`$.** For every $`m`$ and all sufficiently large $`L`$, the depth-$`d`$ test must still hold after adding any union of at most $`m`$ length-$`L`$ cylinders to $`H`$.
+- **Eventual test at depth $`d`$.** With $`H=\varnothing`$, for every $`t,\eta`$ the depth-$`d`$ test must hold for all sufficiently large $`n`$ (`Packet.passes`).
+
+Take $`E`$ to be the clopen sets meeting $`K`$. One may now allow **arbitrary** colorings of Cantor space, provided failure means precisely that the selected set is disjoint from $`K`$, whether or not it is clopen. This gives the same test at each depth (`Packet.hits_test`, `Hit.W`).
+
+- The depth-$`d`$ test holds exactly when $`(1-1/t)^r<\eta`$, where $`r`$ counts the length-$`n`$ cylinders meeting $`K^{(d)}\setminus H`$ (`Hit.test_count`).
+- The eventual test with clopen colorings, `Packet.passes (Packet.hits K) d`, holds exactly when $`K^{(d)}`$ is infinite (`Packet.hits_pass`). The arbitrary-coloring version `Hit.R` holds exactly when $`K^{(d+1)}\ne\varnothing`$ (`Hit.r_iff`), an equivalent condition (`iter_nonempty_iff`).
+
+## Preservation and separation
+
+Fix the computable tree $`S`$ coded by `Small.code`, constructed by diagonalizing against computable sequences of lists of equal-length words with small total cylinder measure (`Small.avoid`). This is a different tree construction from `Diagonal.code`. It is prefix closed, has no computable path and contains at least three quarters of each level (`Small.code_computes`, `Small.code_closed`, `Small.code_positive`, `Small.code_bound`, `Small.no_computable_path`).
+
+For a finite set of binary oracles $`O`$, the invariant `Packet.invariant` at depth $`d`$ rules out any family of clopen sets which is computably enumerable relative to $`O`$, is closed upwards under clopen supersets, has every member meeting $`[S]`$, and passes the [eventual test with clopen colorings](#accumulation-points-and-finite-deletions) at depth $`d`$.
+
+- **Initialization and exclusion.** The invariant holds for $`d=0`$ and $`O=\varnothing`$ (`Packet.initial`). At any depth it prevents $`O`$ from computing a perfect subtree of $`S`$ (`Packet.excludes`). In fact, the closure of any $`O`$-computable sequence of paths through $`S`$ has finite $`d`$th derivative. So does the path set of any pruned tree enumerable relative to $`O`$ whose paths all lie in $`[S]`$ (`Packet.array_rank`, `Packet.rank_ce`). Pruned means that every node extends to a path in the tree.
+- **Preservation.** [`Packet.extension`](Positive_Trees/Separation.lean#L35) proves [`Packet.Extension`](Positive_Trees/Packet.lean#L52) for every $`S`$. Suppose the invariant holds at depth $`d`$ for $`O`$. For any positive tree $`T`$, there is a code $`G`$ for a sequence of pairwise distinct paths through $`T`$ such that the invariant holds at depth $`d+1`$ for $`O\cup\lbrace G\rbrace`$. The tree $`T`$ need not be computable from $`O`$.
+- **The ideal.** The construction schedules every tree code computable at any stage. For each positive tree it adjoins a sequence code as above. Every positive tree coded in the union of the resulting increasing chain of Turing ideals therefore has a sequence code in the union. No stage computes a perfect subtree of $`S`$ (`Construction.serves`, `separation_witness_of_step`, `Packet.separation_witness`).
+
+**Simultaneous preservation.** Given countably many triples $`(S_i,d_i,O_i)`$ as above, [`Packet.extension_many`](Positive_Trees/Separation.lean#L16) gives **one** code $`G`$ for a sequence of distinct paths through $`T`$. For each $`i`$, the invariant for $`S_i`$ holds at depth $`d_i+1`$ relative to $`O_i\cup\lbrace G\rbrace`$. The depths need not be bounded. The conclusion applies to each enlarged oracle set separately, not to their countable join.
+
+Given countably many other positive trees $`C_k`$, [`Translations.master_preserving`](Positive_Trees/Requests.lean#L44) lets us choose the same $`G`$ so that, for each $`k`$, prefixing every row with a word $`w_k`$ gives a sequence of distinct paths through $`C_k`$. No uniform computation of $`w_k`$ from $`k`$ and $`G`$ is asserted.
+
+**Example.** Given any sequence $`(C_k)`$ of positive trees, there is a code $`G`$ for a sequence of distinct paths through $`S`$ such that:
+
+- For every $`k`$, $`G`$ computes a sequence of distinct paths through $`C_k`$.
+- $`G`$ computes no perfect subtree of $`S`$.
+- The closure of the range of every $`G`$-computable sequence of paths through $`S`$ has only finitely many accumulation points.
+
+For [`separate_choices`](Positive_Trees/Nonuniform.lean#L34), take $`T=S`$ and repeat the triple $`(S,0,\varnothing)`$ in `Translations.master_preserving`. Here $`G`$ may depend on the list. The last two conclusions follow from `Packet.excludes` and `Packet.array_rank` at depth one.
+
+### Why the reductions cannot be uniform
+
+A list of trees $`(C_i)`$ is uniformly computable if one algorithm decides $`\sigma\in C_i`$ given $`i,\sigma`$. A *table of paths* is one real coding the bits $`Y_i(r)`$ by pairs $`(i,r)`$, where $`Y_i\in[C_i]`$ for every $`i`$.
+
+**Quantitative form.** Fix a computable tree $`T`$ and a [finite cut bound](README.md#finite-cuts) $`B_{s,k}(T)`$. There is a uniformly computable list $`(C_i)`$ with $`\mu([C_i])\ge 1/2`$ for all $`i`$ such that, for **any** paths $`Y_i\in[C_i]`$, every oracle computing just $`i\mapsto Y_i(0)`$ computes a perfect subtree $`R\subseteq T`$ satisfying $`B_{s,k+1}(R)`$ ([`first_bits_preserve_bound`](Positive_Trees/Nonuniform.lean#L49)). The list may depend on $`T,s,k`$.
+
+At $`s=1`$, if $`\mu([T])\ge 2^{-k}`$, a single table of paths therefore suffices to compute $`R`$ with $`\mu([R])\ge 2^{-(k+1)}`$ ([`table_preserves_measure`](Positive_Trees/Nonuniform.lean#L66)). This retains half the **given lower bound**, not necessarily half the actual measure. For the fixed tree $`S`$, [`Small.code_bound`](Positive_Trees/Small.lean#L144) gives $`4\lvert S\cap 2^n\rvert\ge 3\cdot 2^n`$ at every level, hence $`\mu([S])\ge 3/4`$ by [`Fair.measure_ge_of_levels`](Positive_Trees/RandomStep.lean#L67). In particular, the level bound holds for $`k=1`$, yielding $`\mu([R])\ge 1/4`$. For a computable positive tree, fixing any such $`k`$ gives [`uniform_paths_compute_perfect`](Positive_Trees/Nonuniform.lean#L83); no algorithm for finding $`k`$ is assumed.
+
+**Proof.** The [flow construction](README.md#finite-cuts) gives a computable infinite binary tree $`U`$ such that every path through it computes a perfect subtree with the asserted bound ([`ChoiceTree.flow_instance_of_bound`](Positive_Trees/FlowChoice.lean#L18)). Apply the half-measure construction of [Dorais, Dzhafarov, Hirst, Mileti and Shafer, Theorem 4.1][ddhms], with a different tie convention. For the underlying parallel binary choice argument see [Brattka and Gherardi, Theorem 8.2][bg].
+
+Index the trees by finite binary words $`\sigma`$. Call a word *live* if it has arbitrarily long extensions in $`U`$. At stage $`m`$, check for each bit $`b`$ whether $`\sigma b`$ has an extension in $`U`$ by $`m`$ bits. At the first failure forbid that bit, breaking ties by forbidding zero, and ignore later failures. Put the empty word in $`C_\sigma`$ and admit a nonempty word of length $`n`$ if its first bit was not forbidden at any stage $`m<n`$. This gives a single decision procedure for all the trees and leaves at least one whole first-bit cylinder.
+
+At a live word only a nonlive child can be forbidden, and every nonlive child is eventually detected. Starting at the root, repeatedly append $`Y_\sigma(0)`$ to the current word $`\sigma`$. This computes a path through $`U`$ from the first bits alone ([`ChoiceTree.encode_path`](Positive_Trees/HalfChoice.lean#L138)).
+
+For the positive-measure conclusion alone, one can instead use the computably bounded tree of approximations in [Chong, Li, Wang and Yang, Corollary 2.3(1) and the preceding proof][clwy-perfect]. Encode each coordinate by a binary block of positive length fixed by its computable bound. A partial block can be tested by finite search over its completions.
+
+**One list and one oracle.** For $`T=S`$, [`nonuniform_choices`](Positive_Trees/Nonuniform.lean#L130) gives a uniformly computable list of trees of measure at least $`1/2`$ for which no oracle avoiding perfect subtrees of $`S`$ can compute even one path per tree uniformly. The combined corollary [`separate_but_not_uniform`](Positive_Trees/Nonuniform.lean#L151) gives this list and a single $`G`$ satisfying all three conclusions of the example. For each $`i`$, some finite word $`w_i`$ prefixed to every row of $`G`$ yields a $`G`$-computable sequence of distinct paths through $`C_i`$. But $`G`$ cannot compute suitable words uniformly in $`i`$: prefixing row zero would give a single table of paths.
+
+This distinction matters for Problem 10. Sequential weak weak König’s lemma asks for one coded sequence choosing a path from each tree on a given list of positive trees. Over $`\mathsf{RCA}_0`$ it implies $`\mathsf{WKL}`$ even when every tree on the list is required to have measure at least $`1/2`$ [by Dorais et al., Theorem 4.1(2) and its proof][ddhms]. In contrast, $`\mathsf{P}^-`$ gives a sequence of distinct paths for each tree separately. A Turing ideal need not contain the countable join of those sequences.
+
+### Proof of preservation
+
+Adjoining almost any single real, with respect to fair-coin measure, preserves the invariant at the same depth (`RandomInvariant.step`). A countable intersection of sets of measure one still has measure one. Thus, at each finite step, almost every next path preserves all the invariants and differs from the paths already chosen. This finite construction alone does not control computations from a code for the whole sequence.
+
+In the Lean proof, each forcing condition fixes a finite list of actual paths and a compact set of positive measure for subsequent choices (`Stem.initial_many`). A completion keeps that list and takes every later row from the compact set. Below the initial condition a further requirement keeps the list free of repetitions and preserves each old invariant when its entries are adjoined as oracles. Fix one triple $`(S,d,O)`$. Suppose a condition forces a program using $`O`$ and the sequence code to enumerate a family violating its invariant at depth $`d+1`$. The proof constructs a family enumerable using just $`O`$ and the finite list. This family fails the eventual test at depth $`d`$. For each clopen set omitted from this family, one can restrict the compact set so that the program also omits that clopen set on every completion. A single positive lower bound on the measure of the restriction works for all these omissions (`Packet.Program.transfer_step`).
+
+The key is to retain enough such restrictions after extending the finite list (`Stem.refine_mix`). A finite selection argument bounds the number of exceptional cylinders independently of the fine level (`LabelSelection.select`). The extra deletion step in the depth-$`d+1`$ test then contradicts the forced assertion (`Packet.cannot_pass`). Enumerating the programs for all the triples together and extending the finite lists to arbitrary lengths yields the desired sequence code (`Stem.generic_many`).
+
+The separate characterization `Packet.nonforcing_iff_scheduled` requires an additional [agreement and departure pattern](#sequences-of-paths). The separation does not assume that stronger form of preservation.
+
+## PA degrees and uniform path tables
+
+An oracle has **PA degree** if it computes a path through every infinite computable binary tree ([`PADegree`](Positive_Trees/PADefs.lean#L11)). The Lean statements allow a set of oracle tapes (`Tapes`); an ordinary real oracle $`A`$ is represented by the singleton containing its bit function (`tape`).
+
+**Path table characterization** ([`pa_family`](Positive_Trees/PADegree.lean#L15)). For every real $`q<1`$ there is a uniformly computable list $`(C_e)`$ of binary trees, each with $`\mu([C_e])\ge q`$, such that an oracle computes a single table of paths through this list **if and only if it has PA degree**.
+
+The same list works for **all** computable positive trees. In fact, for any computable $`T`$ satisfying $`B_{s,k}(T)`$, a PA oracle computes a path through the corresponding tree of flow codes and hence a perfect subtree $`R\subseteq T`$ satisfying $`B_{s,k+1}(R)`$ ([`PADegree.perfect_of_bound`](Positive_Trees/PADegree.lean#L41)).
+
+**Proof.** Fix a standard enumeration $`(\varphi_e)`$ of the partial computable functions on the natural numbers. Lean uses Mathlib’s `Nat.Partrec.Code` numbering. A **diagonally noncomputable function** with range bounded by $`d`$ is a total function $`f:\mathbb N\to\{0,\ldots,d-1\}`$ such that $`f(e)\ne\varphi_e(e)`$ whenever $`\varphi_e(e)`$ is defined ([`FiniteDNC`](Positive_Trees/PADefs.lean#L16)).
+
+Choose $`m\ge 1`$ with $`1-2^{-m}\ge q`$ and put $`d=2^m`$. Only $`m`$ is needed to compute the list. Admit every word of length less than $`m`$ to $`C_e`$. For a word of length $`n\ge m`$, use the stage-$`n`$ approximation to $`\varphi_e(e)`$ (`Nat.Partrec.Code.evaln`). Reject the word exactly when this approximation returns the integer represented by the first $`m`$ bits of the word, most significant bit first. Rejection persists under extension. At most one length-$`m`$ cylinder is removed from the path set.
+
+Given a table, read the first $`m`$ bits of row $`e`$ as $`f(e)`$. If $`f(e)=\varphi_e(e)`$, every sufficiently long prefix of that row would be rejected. Conversely, write each $`f(e)`$ in exactly $`m`$ bits and append zeros forever. This gives the equivalence between computing a table and computing a $`d`$-valued diagonally noncomputable function ([`dnc_family`](Positive_Trees/PAFamily.lean#L226)).
+
+For every fixed $`d\ge 2`$, computing such a function characterizes PA degree ([`pa_iff_finite_dnc`](Positive_Trees/FiniteDNC.lean#L87); [Jockusch, Theorem 5][jockusch], proof credited to Friedberg; [Brattka, Hendtlass and Kreuzer, Proposition 6.1][bhk]). The proof in Lean reduces the range to two values. In the binary case ([`pa_iff_binary_dnc`](Positive_Trees/PABinary.lean#L134)), the tree of finite approximations to diagonally noncomputable functions gives one direction. For the converse, a binary diagonally noncomputable function can avoid any given partial computable function ([`FiniteDNC.avoid`](Positive_Trees/DNC.lean#L14)). Apply this to the search for a child with no arbitrarily long extensions. Avoiding the child found by the search gives a path.
+
+When $`q>1/2`$, either constant sequence of first bits is possible ([`constant_first_bits`](Positive_Trees/PADegree.lean#L52)), so first bits alone cannot impose the PA-degree obstruction.
+
+For the obstruction at measure $`1/2`$, see [Dorais et al., proof of Proposition 4.5][ddhms-pa]; for the exclusion of a small cylinder, compare [Brattka et al., proof of Lemma 7.4][bhk-cylinder].
+
+### Finite lists of oracle programs
+
+Fix $`m\ge 1`$ and use the specific trees $`C_e`$ defined above ([`DNCFamily.codes`](Positive_Trees/PAFamily.lean#L116)). A path table $`Y`$ has row $`Y_e\in[C_e]`$ for every $`e`$. An oracle program $`p`$ **succeeds** on $`Y`$ if $`p^Y`$ is a total binary diagonally noncomputable function ([`ComputesBinaryDNC`](Positive_Trees/BinaryChoice.lean#L12)). Programs may be partial and have no oracle other than the table ([`Packet.Program`](Positive_Trees/FrameBridge.lean#L12)).
+
+Every path table admits a successful program ([`table_binary_dnc`](Positive_Trees/BinaryChoice.lean#L33)). Can the program be chosen from a fixed finite list?
+
+- For $`m=1`$, **one program suffices**: on input $`e`$, return the first bit of row $`e`$ ([`binary_candidate`](Positive_Trees/BinaryChoice.lean#L19)).
+- For $`m\ge 2`$, **no finite list suffices**. For every finite list of programs there is a single path table on which all of them fail ([`no_finite_dnc_candidates`](Positive_Trees/FiniteCandidates.lean#L265)). This holds even if the program may be chosen from the list noncomputably.
+
+The second statement follows from [Higuchi and Kihara, Corollary 70][hk]; see also [Khan and Miller, Theorem 3.2][km]. Since $`3\le 2^m`$, the zero-padding construction uniformly turns any three-valued diagonally noncomputable function into a path table. A finite list working for all tables would thus convert every such function to a binary one using finitely many programs, contrary to those results. For the single-program case, see [Jockusch, Theorem 6][jockusch].
+
+Lean proves the finite-list statement directly. It suffices to consider zero-padded tables using four block values. If a finite list worked on every such table extending a given valid prefix, a diagonal argument would give a valid extension of that prefix on which one program necessarily fails. Removing that program and repeating leaves an empty list on a nonempty class of tables.
+
+### Two prescribed prefixes
+
+Write $`C^m_e`$ for the tree at index $`e`$ in the block construction of length $`m`$ above. Fix $`m\ge 1`$ and an array $`G`$ of pairwise distinct binary sequences. For each $`e`$ allow just two words, $`0^m`$ and $`0^{m-1}1`$. A bit $`b`$ works at $`e`$ if prefixing $`0^{m-1}b`$ to **every** row of $`G`$ gives a sequence of distinct paths through $`C^m_e`$.
+
+The first $`m`$ bits then represent $`b`$, independently of the row. Thus $`b`$ fails exactly when $`\varphi_e(e)`$ converges to $`b`$ ([`TwoPrefixChoice.solution_iff`](Positive_Trees/TwoPrefixChoice.lean#L40)). For each $`e`$, at least one bit works simultaneously for all positive lengths and all such arrays ([`two_prefix_choice`](Positive_Trees/TwoPrefixChoice.lean#L85)).
+
+A **selector** is a function $`f:\mathbb N\to\{0,1\}`$ choosing a working bit at every index. For any fixed pair $`m,G`$ as above, the selectors are exactly the binary diagonally noncomputable functions ([`TwoPrefixChoice.selector_iff`](Positive_Trees/TwoPrefixChoice.lean#L60)). The same characterization holds for selectors required to work for all such pairs at once ([`TwoPrefixChoice.uniform_iff`](Positive_Trees/TwoPrefixChoice.lean#L70)). Hence:
+
+- An oracle computes one selector valid for all these lengths and arrays exactly when it has PA degree ([`pa_iff_two_prefix_selector`](Positive_Trees/TwoPrefixChoice.lean#L96)). A non-PA oracle cannot compute a selector even for one fixed pair $`m,G`$ ([`no_two_prefix_selector_of_not_pa`](Positive_Trees/TwoPrefixChoice.lean#L101)).
+- Every path table for $`(C^m_e)_e`$ computes, by a program that may depend on the table, a selector valid for all lengths and arrays ([`table_two_prefix_selector`](Positive_Trees/TwoPrefixChoice.lean#L108)). For $`m\ge 2`$ and any finite list of programs, however, there is one such table on which no listed program computes a selector for **any** positive target length and array of distinct rows ([`no_finite_two_prefix_candidates`](Positive_Trees/TwoPrefixChoice.lean#L117)). Only the input table is available as an oracle.
+
+### One oracle for all computable positive trees
+
+[`universal_separate_choice`](Positive_Trees/Nonuniform.lean#L182) gives a single code $`G`$ for a sequence of pairwise distinct paths through $`S`$ with the following properties.
+
+- For **every computable positive tree** $`T`$, some finite word $`w_T`$ prefixed to every row of $`G`$ gives a $`G`$-computable sequence of pairwise distinct paths through $`T`$.
+- $`G`$ has non-PA degree and computes no perfect subtree of $`S`$. The closure of the range of every $`G`$-computable sequence of paths through $`S`$ has only finitely many accumulation points.
+- For **every real** $`q<1`$, there is a uniformly computable list $`(C_i)`$ as in the path table characterization, with $`\mu([C_i])\ge q`$. The same $`G`$ solves each $`C_i`$ separately by prefixing, but computes neither a table of paths through the list nor a sequence of suitable prefix words.
+
+**Proof.** List the computable tree codes, replacing any code that does not give a positive tree by the code of $`S`$. This uses countability, not an effective enumeration. Apply `Translations.master_preserving` once as in the [example above](#preservation-and-separation). The resulting $`G`$ cannot have PA degree, since a PA oracle computes a perfect subtree of $`S`$.
+
+With $`G`$ fixed, take any real $`q<1`$ and apply `pa_family` with lower bound $`\max(q,1/2)`$. Each tree on the resulting list is computable and positive, so the first conclusion applies to it. A $`G`$-computable table would imply that $`G`$ has PA degree. A $`G`$-computable sequence of suitable words would give such a table by prefixing row zero.
+
+## A sharp measure threshold
+
+Fix $`d\ge 2`$ and let $`t_d=1-1/d`$. Write $`\mathrm{DNC}_d`$ for the class of diagonally noncomputable functions with values below $`d`$. A finite list of programs **covers** a sequence $`(T_i)`$ if for every path table $`Y`$ for the sequence, some listed program with sole oracle $`Y`$ computes a member of $`\mathrm{DNC}_d`$ ([`ComputesDNC`](Positive_Trees/DNCPrograms.lean#L12)). The program may depend on the table. No tree codes are given to the programs.
+
+For which real numbers $`q`$ does some sequence of positive binary trees with $`\mu([T_i])\ge q`$ for all $`i`$ admit a finite covering list? In each case below, every $`q`$ strictly below the threshold is possible and no $`q`$ strictly above it is possible. For every attainable $`q`$, **one program suffices for a suitable sequence**. This does not assert that every sequence covered by a finite list is covered by a single program.
+
+| Assumption on the sequence | Threshold | When the threshold is attained |
+| --- | --- | --- |
+| Uniformly computable | $`t_d=1-1/d`$ | $`d`$ is a power of two |
+| Each tree computable individually | $`t_{d+1}=1-1/(d+1)`$ | $`d+1`$ is a power of two |
+| Arbitrary | $`t_{d+1}`$ | $`d+1`$ is a power of two |
+
+### Uniformly computable trees
+
+**Binary case.** Let $`(T_i)`$ be any uniformly computable sequence of binary trees with $`\mu([T_i])>1/2`$ for **each** $`i`$. For every finite list of oracle programs, there is a single table $`Y`$, with $`Y_i\in[T_i]`$ for all $`i`$, from which none of the listed programs computes a binary diagonally noncomputable function ([`no_finite_binary_dnc_of_half_lt`](Positive_Trees/ExtractionThreshold.lean#L27)). No common positive margin above $`1/2`$ is required. For the common lower bound $`q=1/2`$, the one-bit family above has row measures $`1/2`$ or $`1`$, and one program works on every table. The measure is $`1/2`$ exactly when $`\varphi_i(i)`$ converges to $`0`$ or $`1`$.
+
+**Finite ranges.** For any real $`q`$, there exists a uniformly computable family of positive binary trees of path measure at least $`q`$ each, covered by a finite list, **if and only if**
+
+$$
+q<t_d \quad\text{or}\quad (q=t_d \text{ and } d \text{ is a power of two}).
+$$
+
+In every affirmative case one program suffices for a suitable family ([`dnc_extraction_threshold`](Positive_Trees/ExtractionThreshold.lean#L40), [`dnc_extractor_family`](Positive_Trees/SharpExample.lean#L89)). In the other direction, no finite list covers any uniformly computable family in which every row has measure strictly above $`t_d`$. If $`d`$ is not a power of two, the weak inequality $`\mu([T_i])\ge t_d`$ already suffices for this impossibility ([`no_finite_dnc_above_threshold`](Positive_Trees/ExtractionThreshold.lean#L14)).
+
+**Why the threshold occurs.** Suppose a finite list covers a uniformly computable sequence with all measures strictly above $`t_d`$, or at least $`t_d`$ when $`d`$ is not a power of two. On input $`e`$, consider $`n\times n`$ binary arrays specifying the first $`n`$ bits of the first $`n`$ rows. Mark an array with each output below $`d`$ witnessed by a bounded simulation of a listed program on input $`e`$ using only the specified bits. Give it all marks if a bounded search witnesses a row prefix outside its tree. These are computable finite tests. For each infinite table, either a row leaves its tree or a listed program succeeds. In both cases a finite set of bits witnesses a mark that persists at all later stages. Compactness of the space of all binary tables gives one stage $`n`$ at which every array has a mark.
+
+Consider products $`\prod_{i<n} A_i`$ where each $`A_i`$ contains more than $`t_d 2^n`$ words of length $`n`$. Any $`d`$ such products intersect: in each row the union of the excluded sets contains fewer than $`2^n`$ words. Hence there is a mark that occurs somewhere in **every** such product. Otherwise, choosing one product missing each mark gives an intersection with no mark. Search for a stage and such a mark on input $`e`$. At an index $`e`$ of this search, the chosen mark equals $`\varphi_e(e)`$.
+
+Now take $`A_i`$ to consist of the words $`w`$ of length $`n`$ with $`\mu([T_i]\cap[w])>0`$. Their proportion is at least $`\mu([T_i])`$. It is dyadic, so it cannot equal $`t_d`$ unless $`d`$ is a power of two. Thus this product contains an array with the chosen mark. No row prefix in the array has been rejected, so an actual program gives the forbidden answer on every extension.
+
+In each affected row choose an extension $`v`$ of the selected word such that $`\mu([T_i]\cap[v])/\mu([v])>t_d`$. This is possible by density because the selected cylinder carries positive path measure. Pass to the trees of suffixes above these prefixes and leave the other rows unchanged. Only finitely many words need to be stored, so the new family is uniformly computable. Prepending the words converts any new table into an old one on which the identified program fails. Composing the remaining programs with this conversion gives a shorter covering list. Iteration is impossible since the product is nonempty.
+
+**Examples below and at the bound.** For $`q<t_d`$ choose $`r,b`$ with $`b>0`$, $`2^r\le db`$ and $`1-b/2^r\ge\max(q,1/4)`$. For large $`r`$ one may take $`b=\lfloor 2^r/d\rfloor+1`$. Label the length-$`r`$ block representing $`k`$ by $`\lfloor k/b\rfloor`$. In row $`e`$ exclude the blocks labelled $`\varphi_e(e)`$ if that value is defined. The stage construction removes at most $`b`$ cylinders per row. Reading the labels computes a member of $`\mathrm{DNC}_d`$ on every table. When $`d=2^r`$, taking $`b=1`$ attains equality.
+
+### Individually computable and arbitrary trees
+
+Now suppose only that each $`T_i`$ is computable, with no uniform procedure required to decide membership given $`i`$ and a word. The same existence question has the answer
+
+$$
+q<t_{d+1} \quad\text{or}\quad (q=t_{d+1} \text{ and } d+1 \text{ is a power of two}).
+$$
+
+This holds both for individually computable trees ([`individual_extraction_threshold`](Positive_Trees/IndividualThreshold.lean#L34)) and with no computability assumption on the trees ([`arbitrary_extraction_threshold`](Positive_Trees/IndividualThreshold.lean#L11)). For binary output every $`q<2/3`$ is possible with one program and individually computable trees ([`individual_binary_extractor`](Positive_Trees/IndividualThreshold.lean#L50)). If every row has measure at least $`2/3`$, every finite list fails on a common table, even for arbitrary trees ([`no_finite_binary_dnc_arbitrary`](Positive_Trees/ArbitraryUpper.lean#L149)). For three outputs the bound $`3/4`$ is attainable.
+
+**Why one more label suffices** ([`individual_extractor_family`](Positive_Trees/IndividualLower.lean#L75)). Use the block construction above with $`d+1`$ in place of $`d`$. Reserve label $`d`$ for waiting. If $`\varphi_e(e)`$ diverges, forbid label $`d`$ in row $`e`$. If it converges to $`z`$, forbid label $`z`$ if present. Each row can be computed with the excluded label fixed in advance. The choice of which label to exclude need not be computable in $`e`$.
+
+On input $`e`$, read the label of the first block of row $`e`$. Return that label if it is below $`d`$. For label $`d`$, wait for $`\varphi_e(e)`$ to converge and return $`1`$ if its value is zero, $`0`$ otherwise. This wait always ends on a valid table and the answer differs from the diagonal whenever it is defined.
+
+**Why a higher bound is impossible** ([`no_finite_dnc_arbitrary`](Positive_Trees/ArbitraryUpper.lean#L133)). Suppose every row has measure strictly above $`t_{d+1}`$, or at least $`t_{d+1}`$ if $`d+1`$ is not a power of two. Mark arrays only by witnessed program outputs: there is no effective test for leaving an arbitrary tree. By compactness of the product of the path sets, at some stage every array whose row cylinders all carry positive path measure has a mark. Indeed each such array extends to a path table, and a finite subcover bounds the required computations.
+
+Call a product large if each factor contains more than $`t_{d+1}2^n`$ words of length $`n`$. The product of the positive-measure choices is large by the dyadic argument above. If each output were absent from some large product, these $`d`$ products and the product of positive-measure choices would have a common array. It would have a mark and yet miss every mark. Thus the finite search for a mark occurring in every large product terminates, without needing to decide which words carry positive measure. At its own index this search again forces one listed program to fail. Restricting the affected rows as before, now with target $`t_{d+1}`$, shortens the list. This argument uses just the finitely many chosen prefixes to convert tables; it does not require a computable presentation of the trees.
+
+**An explicit binary example.** There is a sequence of individually computable trees, each of path measure at least $`5/8`$, for which one program works on every path table ([`individual_trees_extractor`](Positive_Trees/NonuniformFamily.lean#L133)). Divide the eight three-bit words into classes $`A,B,C`$ of sizes $`3,2,3`$. In row $`e`$ forbid $`C`$ if $`\varphi_e(e)`$ is undefined, $`A`$ if it is zero, and $`B`$ otherwise. Output $`0`$ on $`A`$ and $`1`$ on $`B`$. On $`C`$ wait for $`\varphi_e(e)`$, returning $`1`$ if it is zero and $`0`$ otherwise. The wait terminates on every valid table. Each tree is computable from its finite forbidden list, but the sequence is not uniformly computable.
+
+### Computing paths from the measures
+
+For any uniformly computable sequence of positive trees, suppose there are uniformly computable nonnegative rationals $`b_{i,k}`$ with $`\sup_k b_{i,k}=\mu([T_i])`$. Then there is a computable path table ([`computable_table_of_lower_mass`](Positive_Trees/SupportTestTable.lean#L130)). In particular this applies to uniformly computable positive measures, even without a common positive lower bound. No program using a computable table as its only oracle computes a member of $`\mathrm{DNC}_d`$ ([`no_dnc_of_computable_table`](Positive_Trees/SupportTestTable.lean#L141)): otherwise an index of the resulting computable function contradicts diagonal avoidance.
+
+Indeed the measure of $`[T_i]`$ outside a cylinder $`[w]`$ has decreasing upper bounds from the tree levels. The cylinder carries positive path measure exactly when one such upper bound is smaller than some $`b_{i,k}`$. Starting with the empty word, search in parallel for evidence of positive measure for its two children and continue with a child for which evidence is found. Compare the single-class argument of [Cenzer and Remmel, Theorem 3.3.2][cr].
+
+### Related results
+
+For the half-measure construction see [Dorais et al., Theorem 4.1][ddhms]. For one application of probabilistic choice, compare [Brattka, Gherardi and Hölzl, proof of Theorem 10.1][bgh] and [Brattka, Hendtlass and Kreuzer, Lemma 7.12][bhk-threshold]. The latter treats the problem of choosing one of $`d`$ values when at most one is excluded; [their Theorem 5.2][bhk-parallel] relates countably many such choices to bounded diagonal noncomputability. See also [Higuchi and Kihara, Proposition 79][hk-parallel]. A nonreduction for one application does not by itself rule out a reduction using countably many applications.
+
+For finite colorings and compactness on a fixed alphabet, compare [Cenzer and Hinman, Proposition 2.9 and the proof of Theorem 2.10][ch]. [Kihara, Proposition 4.2][kihara] uses an extra waiting label for finite choice with hidden exclusions. His Proposition 4.4 gives a related nonreduction for a larger alphabet, and Theorem 4.7 compares different alphabet sizes and numbers of exclusions. The arguments above also have to handle a countable product of closed path sets, a finite list of programs and the distinction between strict and weak measure bounds.
+
+For the elimination of a finite list on a closed class, compare [Greenberg, Miller and Nies, Lemma 2.6 in the preprint][gmn]. Here the argument uses positive-measure cylinders so that restriction preserves the required row bounds after further extension.
+
+For separators and the index sets of rows at the threshold, see [Separator degrees](DEGREES.md).
+
+[ch]: https://people.clas.ufl.edu/cenzer/files/n79.pdf#page=9
+[cr]: https://people.clas.ufl.edu/cenzer/files/Closed-Sets-Book-2017.pdf#page=117
+[kihara]: https://arxiv.org/pdf/2106.03061v1#page=15
+[bgh]: https://arxiv.org/pdf/1312.7305v3#page=27
+[bhk-parallel]: https://arxiv.org/pdf/1501.00433v5#page=13
+[bhk-threshold]: https://arxiv.org/pdf/1501.00433v5#page=19
+[gmn]: https://arxiv.org/pdf/1912.03016v1#page=11
+[hk-parallel]: https://arxiv.org/pdf/1309.1937v1#page=30
+[hk]: https://arxiv.org/pdf/1309.1937v1#page=28
+[km]: https://arxiv.org/pdf/1503.08870v2#page=4
+[pf-choice]: https://cronfa.swan.ac.uk/Record/cronfa36010/Download/0036010-08122017133427.pdf#page=22
+[pf-flow]: https://cronfa.swan.ac.uk/Record/cronfa36010/Download/0036010-08122017133427.pdf#page=17
+[pf-half]: https://cronfa.swan.ac.uk/Record/cronfa36010/Download/0036010-08122017133427.pdf#page=18
+[bg]: https://arxiv.org/pdf/0905.4679v2#page=28
+[bhk]: https://arxiv.org/pdf/1501.00433v5#page=15
+[bhk-cylinder]: https://arxiv.org/pdf/1501.00433v5#page=18
+[clwy-perfect]: https://arxiv.org/pdf/1808.06082v2#page=3
+[ddhms]: https://arxiv.org/pdf/1212.0157v5#page=15
+[ddhms-pa]: https://arxiv.org/pdf/1212.0157v5#page=17
+[jockusch]: https://doi.org/10.1016/S0049-237X(08)70045-4
+[bw-random]: https://arxiv.org/pdf/2104.12066v8#page=7

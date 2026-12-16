@@ -1,6 +1,6 @@
 module
 
-public import Positive_Trees.SharpSearch
+public import Positive_Trees.SharpCover
 
 @[expose] public section
 

@@ -10,7 +10,7 @@ namespace Positive_Trees
 
 open Fair Sharp MeasureTheory
 
-private theorem block_saturated {r : ℕ} (hd : 2 ≤ 2^r) (j : ℕ)
+theorem block_saturated {r : ℕ} (hd : 2 ≤ 2^r) (j : ℕ)
     (hm : 1 - 1 / ((2^r : ℕ) : ℝ) ≤ μ.real {x | Path (unpack (DNCFamily.codes r j)) x}) :
     saturated (2^r) (unpack (DNCFamily.codes r j)) ↔
       μ.real {x | Path (unpack (DNCFamily.codes r j)) x} = 1 - 1 / ((2^r : ℕ) : ℝ) := by

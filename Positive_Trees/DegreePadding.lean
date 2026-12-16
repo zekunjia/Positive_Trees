@@ -3,13 +3,13 @@ module
 public import Positive_Trees.EndpointDegrees
 public import Positive_Trees.JumpComplexity
 
-public section
+@[expose] public section
 
 namespace Positive_Trees
 
-private def merge (X Y : RealCode) (i : ℕ) := if i % 2 = 0 then X (i / 2) else Y (i / 2)
+def merge (X Y : RealCode) (i : ℕ) := if i % 2 = 0 then X (i / 2) else Y (i / 2)
 
-private theorem merge_pi02 {X Y : RealCode} (hx : IsPi02 X) (hy : IsPi02 Y) :
+theorem merge_pi02 {X Y : RealCode} (hx : IsPi02 X) (hy : IsPi02 Y) :
     IsPi02 (merge X Y) := by
   obtain ⟨R, hr, hs⟩ := hx
   obtain ⟨S, ht, hu⟩ := hy
@@ -23,7 +23,7 @@ private theorem merge_pi02 {X Y : RealCode} (hx : IsPi02 X) (hy : IsPi02 Y) :
     simp only [Bool.cond_decide]
   · by_cases h : i % 2 = 0 <;> simp [merge, h, hs, hu]
 
-private theorem merge_computes {X Y : RealCode} (hy : computes {tape X} Y) :
+theorem merge_computes {X Y : RealCode} (hy : computes {tape X} Y) :
     computes {tape X} (merge X Y) := by
   have self : Total {tape X} (fun i => (X i).toNat) :=
     Nat.RecursiveIn.oracle _ (Set.mem_singleton _)
