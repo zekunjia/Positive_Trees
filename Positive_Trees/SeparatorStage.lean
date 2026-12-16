@@ -2,7 +2,6 @@ module
 
 public import Positive_Trees.SeparatorSearch
 public import Positive_Trees.Saturation
-public import Positive_Trees.ArrayRank
 
 @[expose] public section
 
@@ -10,7 +9,7 @@ namespace Positive_Trees.Separator
 
 open Sharp Fair Packet.Program Nat.Partrec Nat.Partrec.Code Encodable
 
-private theorem seen_mono {a : Code} {n j s t : ℕ} (hst : s ≤ t) :
+theorem seen_mono {a : Code} {n j s t : ℕ} (hst : s ≤ t) :
     seen a n j s → seen a n j t := by
   rintro ⟨w, hw, k, hk, h⟩
   exact ⟨w, hw, k, List.mem_range.mpr ((List.mem_range.mp hk).trans_le hst), evaln_mono hst h⟩
@@ -40,10 +39,10 @@ theorem nonfull_iff {a : Code} {c : ℕ → RealCode} (ha : presents a c)
     rw [ha, Part.mem_some_iff] at hh
     exact Bool.false_ne_true ((encode_injective hh).trans (hall _))
 
-private def readyAt (a : Code) (w : Word) (n t : ℕ) : Prop :=
+def readyAt (a : Code) (w : Word) (n t : ℕ) : Prop :=
   ∀ j < n, w.getD j false = true → seen a n j t
 
-private theorem wait_prim (a : Code) :
+theorem wait_prim (a : Code) :
     PrimrecPred (fun p : Word × ℕ × ℕ => readyAt a p.1 p.2.1 p.2.2) := by
   have step : PrimrecRel (fun j (p : Word × ℕ × ℕ) =>
       p.1.getD j false = true → seen a p.2.1 j p.2.2) := by

@@ -12,6 +12,7 @@ open Fair MeasureTheory
 def saturatedAt (d : ℕ) (T : Tree) (n : ℕ) : Prop :=
   d * (levelWords (supported T) n).card = (d - 1) * 2^n
 
+/-- A finite level attains the lower bound on the number of supported words. -/
 def saturated (d : ℕ) (T : Tree) : Prop := ∃ n, saturatedAt d T n
 
 private theorem threshold_ratio {d : ℕ} (hd : 2 ≤ d) :

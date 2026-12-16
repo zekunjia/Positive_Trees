@@ -13,7 +13,7 @@ open Encodable Fair List MeasureTheory Nat.Partrec Nat.Partrec.Code
 
 namespace DegreeCoding
 
-private def first (n : ℕ) : Word := seg (fun k => decide (k = n)) (n+1)
+def first (n : ℕ) : Word := seg (fun k => decide (k = n)) (n+1)
 
 private theorem first_prim : Primrec first := by
   apply (Primrec.list_map (Primrec.list_range.comp Primrec.succ)
@@ -24,11 +24,11 @@ private theorem first_prim : Primrec first := by
   · intro i hi hj
     simp [first, seg, -List.ofFn_succ]
 
-private def valid (a : Code) (r i : ℕ) (w : Word) : Prop :=
+def valid (a : Code) (r i : ℕ) (w : Word) : Prop :=
   ∀ p < w.length, ¬(evaln w.length a (Nat.pair i p) = some (encode true) ∧
     first (r + p.unpair.1) <+: w)
 
-private theorem valid_prim (a : Code) (r : ℕ) : PrimrecRel (valid a r) := by
+theorem valid_prim (a : Code) (r : ℕ) : PrimrecRel (valid a r) := by
   have pref : PrimrecRel (fun u v : Word => u <+: v) := by
     refine (Primrec.eq.comp .fst
       (Primrec.list_take.comp (Primrec.list_length.comp .fst) .snd)).primrecRel.of_eq ?_
@@ -46,7 +46,7 @@ private theorem valid_prim (a : Code) (r : ℕ) : PrimrecRel (valid a r) := by
     (Primrec.list_range.comp (Primrec.list_length.comp .snd)) .id).primrecRel.of_eq
   simp [valid]
 
-private theorem valid_closed (a : Code) (r i : ℕ) : Closed (valid a r i) := by
+theorem valid_closed (a : Code) (r i : ℕ) : Closed (valid a r i) := by
   intro u v h hv p hp
   rintro ⟨he, hpre⟩
   exact hv p (hp.trans_le h.length_le) ⟨evaln_mono h.length_le he, hpre.trans h⟩
@@ -69,7 +69,7 @@ private theorem valid_path (a : Code) (r i : ℕ) (x : RealCode) :
     rintro ⟨he, hp⟩
     exact hx p (evaln_sound he) (cyl_anti hp (mem_seg.mpr rfl))
 
-private def zeros : RealCode := fun _ => false
+def zeros : RealCode := fun _ => false
 
 private theorem first_iff {x : RealCode} {n : ℕ} :
     x ∈ cylinder (first n) ↔ x n = true ∧ ∀ k < n, x k = false := by
@@ -97,11 +97,11 @@ private theorem first_sub {r j : ℕ} :
   intro x hx
   exact mem_seg.mpr (seg_ext fun k hk => (first_iff.mp hx).2 k (by omega))
 
-private theorem outside (a : Code) (r i : ℕ) :
+theorem outside (a : Code) (r i : ℕ) :
     (cylinder (seg zeros r))ᶜ ⊆ {x | Path (valid a r i) x} :=
   fun x hx => (valid_path a r i x).mpr fun _ _ hc => hx (first_sub hc)
 
-private theorem covered {a : Code} {r i : ℕ}
+theorem covered {a : Code} {r i : ℕ}
     (h : ∀ j, ∃ s, encode true ∈ eval a (Nat.pair i (Nat.pair j s))) :
     {x | Path (valid a r i) x} ⊆ (cylinder (seg zeros r))ᶜ ∪ {zeros} := by
   intro x hx
@@ -133,7 +133,7 @@ private theorem extra {a : Code} {r i j : ℕ}
   apply h p.unpair.2
   rwa [he, Nat.pair_unpair]
 
-private theorem mass (a : Code) (r i : ℕ) :
+theorem mass (a : Code) (r i : ℕ) :
     1 - 1 / ((2^r : ℕ) : ℝ) ≤ μ.real {x | Path (valid a r i) x} ∧
     (μ.real {x | Path (valid a r i) x} = 1 - 1 / ((2^r : ℕ) : ℝ) ↔
       ∀ j, ∃ s, encode true ∈ eval a (Nat.pair i (Nat.pair j s))) := by
@@ -158,6 +158,17 @@ private theorem mass (a : Code) (r i : ℕ) :
 
 end DegreeCoding
 
+theorem pi02_eval {P : RealCode} (hp : IsPi02 P) :
+    ∃ a : Code, ∀ i, P i = true ↔ ∀ j, ∃ s, encode true ∈ eval a (Nat.pair i (Nat.pair j s)) := by
+  obtain ⟨R, hR, he⟩ := hp
+  have h : Computable (fun n : ℕ =>
+      R n.unpair.1 n.unpair.2.unpair.1 n.unpair.2.unpair.2) :=
+    hR.comp ((Primrec.fst.comp Primrec.unpair).pair
+      (Primrec.unpair.comp (Primrec.snd.comp Primrec.unpair))).to_comp
+  obtain ⟨a, ha⟩ := exists_code.mp (Partrec.nat_iff.mp (Computable.encode_iff.mpr h).partrec)
+  have ht (b : Bool) : 1 = encode b ↔ b = true := by cases b <;> simp
+  exact ⟨a, fun i => by simp [he, ha, ht]⟩
+
 open DegreeCoding in
 /-- Any Π⁰₂ set can be coded by the rows attaining the dyadic lower bound. -/
 theorem code_endpoint_rows (r : ℕ) {Z : RealCode} (hZ : IsPi02 Z) :
@@ -165,12 +176,7 @@ theorem code_endpoint_rows (r : ℕ) {Z : RealCode} (hZ : IsPi02 Z) :
       (∀ j, 1 - 1 / ((2^r : ℕ) : ℝ) ≤ μ.real {x | Path (unpack (c j)) x}) ∧
       (∀ j, μ.real {x | Path (unpack (c j)) x} = 1 - 1 / ((2^r : ℕ) : ℝ) ↔ Z j = true) := by
   classical
-  obtain ⟨R, hR, he⟩ := hZ
-  have h : Computable (fun n : ℕ =>
-      R n.unpair.1 n.unpair.2.unpair.1 n.unpair.2.unpair.2) :=
-    hR.comp ((Primrec.fst.comp Primrec.unpair).pair
-      (Primrec.unpair.comp (Primrec.snd.comp Primrec.unpair))).to_comp
-  obtain ⟨a, ha⟩ := exists_code.mp (Partrec.nat_iff.mp (Computable.encode_iff.mpr h).partrec)
+  obtain ⟨a, he⟩ := pi02_eval hZ
   let c (i k : ℕ) := decide (valid a r i (Search.word k))
   have hc : Computable₂ c :=
     ((valid_prim a r).comp .fst (Search.pr_word.comp .snd)).decide.to_comp
@@ -183,7 +189,5 @@ theorem code_endpoint_rows (r : ℕ) {Z : RealCode} (hZ : IsPi02 Z) :
   · rw [eq]
     exact (mass a r j).1
   · rw [eq, (mass a r j).2, he]
-    have ht (b : Bool) : 1 = encode b ↔ b = true := by cases b <;> simp
-    simp [ha, ht]
 
 end Positive_Trees

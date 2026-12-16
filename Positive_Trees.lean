@@ -7,6 +7,7 @@ public import Positive_Trees.BadFormula
 public import Positive_Trees.Basic
 public import Positive_Trees.BinaryChoice
 public import Positive_Trees.BlockCover
+public import Positive_Trees.BoundedUse
 public import Positive_Trees.BranchChoice
 public import Positive_Trees.Canonical
 public import Positive_Trees.Classification
@@ -22,6 +23,7 @@ public import Positive_Trees.DNCPrograms
 public import Positive_Trees.Definable
 public import Positive_Trees.DegreeCoding
 public import Positive_Trees.DegreeDefs
+public import Positive_Trees.DegreePadding
 public import Positive_Trees.Deletion
 public import Positive_Trees.Denial
 public import Positive_Trees.Density
@@ -73,6 +75,13 @@ public import Positive_Trees.HitEnumeration
 public import Positive_Trees.Ideal
 public import Positive_Trees.IndividualLower
 public import Positive_Trees.IndividualThreshold
+public import Positive_Trees.JointCells
+public import Positive_Trees.JointCoding
+public import Positive_Trees.JointDegrees
+public import Positive_Trees.JointProgress
+public import Positive_Trees.JointRows
+public import Positive_Trees.JointSaturation
+public import Positive_Trees.JumpComplexity
 public import Positive_Trees.LabelSelection
 public import Positive_Trees.LabelStep
 public import Positive_Trees.Missed
@@ -83,6 +92,7 @@ public import Positive_Trees.Model
 public import Positive_Trees.Nonuniform
 public import Positive_Trees.NonuniformFamily
 public import Positive_Trees.OpenProgram
+public import Positive_Trees.OracleJump
 public import Positive_Trees.Oracles
 public import Positive_Trees.Overlap
 public import Positive_Trees.PABinary
@@ -103,9 +113,12 @@ public import Positive_Trees.Rank
 public import Positive_Trees.Relative
 public import Positive_Trees.Requests
 public import Positive_Trees.Reservoir
+public import Positive_Trees.SaturatedDegrees
 public import Positive_Trees.Saturation
+public import Positive_Trees.SaturationComplexity
 public import Positive_Trees.Separation
 public import Positive_Trees.SeparatorBoxes
+public import Positive_Trees.SeparatorDegrees
 public import Positive_Trees.SeparatorSearch
 public import Positive_Trees.SeparatorStage
 public import Positive_Trees.SharpBoxes
@@ -132,6 +145,9 @@ public import Positive_Trees.Transfer
 public import Positive_Trees.TransferMeasure
 public import Positive_Trees.Translations
 public import Positive_Trees.TwoPrefixChoice
+public import Positive_Trees.WttDegrees
+public import Positive_Trees.WttHalting
+public import Positive_Trees.WttSeparator
 
 /-!
 For the separation of P⁻ from P, see `Positive_Trees.Separation`.

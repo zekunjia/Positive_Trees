@@ -21,14 +21,12 @@ private theorem even_bound (r j : ℕ) :
   have hone : 1 ≤ 2^r := Nat.one_le_two_pow
   exact_mod_cast DNCFamily.bound r j n
 
-/-- Even rows impose diagonal avoidance; the odd rows code the prescribed Π⁰₂ set. -/
-theorem assemble_rows (r : ℕ) {Z : RealCode} (hZ : IsPi02 Z) :
+theorem interleave_blocks (r : ℕ) {b : ℕ → RealCode} (hb : Computable₂ b)
+    (ht : ∀ j, Closed (unpack (b j)))
+    (hm : ∀ j, 1 - 1 / ((2^r : ℕ) : ℝ) ≤ μ.real {x | Path (unpack (b j)) x}) :
     ∃ c : ℕ → RealCode, Computable₂ c ∧ (∀ j, Closed (unpack (c j))) ∧
       (∀ j, 1 - 1 / ((2^r : ℕ) : ℝ) ≤ μ.real {x | Path (unpack (c j)) x}) ∧
-      (∀ j, c (2*j) = DNCFamily.codes r j) ∧
-      (∀ j, μ.real {x | Path (unpack (c (2*j+1))) x} = 1 - 1 / ((2^r : ℕ) : ℝ) ↔
-        Z j = true) := by
-  obtain ⟨b, hb, ht, hm, he⟩ := code_endpoint_rows r hZ
+      (∀ j, c (2*j) = DNCFamily.codes r j) ∧ (∀ j, c (2*j+1) = b j) := by
   let c (i : ℕ) := if i % 2 = 0 then DNCFamily.codes r (i / 2) else b (i / 2)
   have hc : Computable₂ c := by
     have hi : Primrec (fun p : ℕ × ℕ => p.1 / 2) := Primrec.nat_div.comp .fst (.const 2)
@@ -48,9 +46,19 @@ theorem assemble_rows (r : ℕ) {Z : RealCode} (hZ : IsPi02 Z) :
     · exact even_bound _ _
     · exact hm _
   · simp [c]
-  · have eq : c (2*j+1) = b j := by
-      simp [c, show (2*j+1) / 2 = j by omega]
-    rw [eq]
-    exact he j
+  · simp [c, show (2*j+1) / 2 = j by omega]
+
+/-- Even rows impose diagonal avoidance; the odd rows code the prescribed Π⁰₂ set. -/
+theorem assemble_rows (r : ℕ) {Z : RealCode} (hZ : IsPi02 Z) :
+    ∃ c : ℕ → RealCode, Computable₂ c ∧ (∀ j, Closed (unpack (c j))) ∧
+      (∀ j, 1 - 1 / ((2^r : ℕ) : ℝ) ≤ μ.real {x | Path (unpack (c j)) x}) ∧
+      (∀ j, c (2*j) = DNCFamily.codes r j) ∧
+      (∀ j, μ.real {x | Path (unpack (c (2*j+1))) x} = 1 - 1 / ((2^r : ℕ) : ℝ) ↔
+        Z j = true) := by
+  obtain ⟨b, hb, ht, hm, he⟩ := code_endpoint_rows r hZ
+  obtain ⟨c, hc, htc, hmc, heven, hodd⟩ := interleave_blocks r hb ht hm
+  refine ⟨c, hc, htc, hmc, heven, fun j => ?_⟩
+  rw [hodd]
+  exact he j
 
 end Positive_Trees

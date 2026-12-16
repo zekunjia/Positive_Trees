@@ -18,9 +18,9 @@ def SameDegree (X Y : RealCode) : Prop :=
 
 namespace Separator
 
-private theorem compute_even {O : Tapes} {r : ℕ} {Z : RealCode}
-    (hk : computes O halting)
-    (he : ∀ j, Z j = true ↔ ∃ v < 2^r, v ∈ eval (ofNat Code j) j) : computes O Z := by
+theorem even_ce {r : ℕ} {Z : RealCode}
+    (he : ∀ j, Z j = true ↔ ∃ v < 2^r, v ∈ eval (ofNat Code j) j) :
+    ∃ b : ℕ → ℕ → Bool, Computable₂ b ∧ ∀ j, Z j = true ↔ ∃ n, b j n = true := by
   classical
   let R (p : ℕ × ℕ) := ∃ v ∈ List.range (2^r),
     evaln p.2 (ofNat Code p.1) p.1 = some v
@@ -31,7 +31,7 @@ private theorem compute_even {O : Tapes} {r : ℕ} {Z : RealCode}
       ((((Primrec.snd.comp .snd).pair ((Primrec.ofNat Code).comp i))).pair i))
       (Primrec.option_some.comp .fst)
   have hp : PrimrecPred R := step.exists_mem_list.comp (.const (List.range (2^r))) .id
-  apply computes_of_ce hk (b := fun j n => decide (R (j,n))) hp.decide.to_comp
+  refine ⟨fun j n => decide (R (j,n)), hp.decide.to_comp, ?_⟩
   intro j
   rw [he]
   simp only [R, decide_eq_true_eq, List.mem_range]
@@ -42,7 +42,13 @@ private theorem compute_even {O : Tapes} {r : ℕ} {Z : RealCode}
   · rintro ⟨n, v, hv, hh⟩
     exact ⟨v, hv, evaln_sound hh⟩
 
-private theorem join_degree {X Z : RealCode} (hx : computes {tape Z} (fun j => X (2*j)))
+theorem compute_even {O : Tapes} {r : ℕ} {Z : RealCode}
+    (hk : computes O halting)
+    (he : ∀ j, Z j = true ↔ ∃ v < 2^r, v ∈ eval (ofNat Code j) j) : computes O Z := by
+  obtain ⟨_, hb, hz⟩ := even_ce he
+  exact computes_of_ce hk hb hz
+
+theorem join_degree {X Z : RealCode} (hx : computes {tape Z} (fun j => X (2*j)))
     (hz : ∀ j, X (2*j+1) = Z j) : SameDegree X Z := by
   have self (y : RealCode) : Total {tape y} (fun j => (y j).toNat) :=
     Nat.RecursiveIn.oracle _ (Set.mem_singleton _)
@@ -89,7 +95,7 @@ theorem realize_endpoint_degree {d : ℕ} (hd : 2 ≤ d) (hp : ∃ r : ℕ, d = 
   · intro j
     exact Bool.eq_iff_iff.mpr ((endpointRows_spec _ c _).trans (hodd j))
 
-private theorem degree_trans {X Y Z : RealCode} (h : SameDegree X Y) (g : SameDegree Y Z) :
+theorem degree_trans {X Y Z : RealCode} (h : SameDegree X Y) (g : SameDegree Y Z) :
     SameDegree X Z := by
   constructor
   · apply Nat.RecursiveIn.subst g.1

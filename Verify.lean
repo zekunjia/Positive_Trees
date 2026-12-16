@@ -8,6 +8,7 @@ import all Positive_Trees.BadFormula
 import all Positive_Trees.Basic
 import all Positive_Trees.BinaryChoice
 import all Positive_Trees.BlockCover
+import all Positive_Trees.BoundedUse
 import all Positive_Trees.BranchChoice
 import all Positive_Trees.Canonical
 import all Positive_Trees.Classification
@@ -23,6 +24,7 @@ import all Positive_Trees.DNCPrograms
 import all Positive_Trees.Definable
 import all Positive_Trees.DegreeCoding
 import all Positive_Trees.DegreeDefs
+import all Positive_Trees.DegreePadding
 import all Positive_Trees.Deletion
 import all Positive_Trees.Denial
 import all Positive_Trees.Density
@@ -74,6 +76,13 @@ import all Positive_Trees.HitEnumeration
 import all Positive_Trees.Ideal
 import all Positive_Trees.IndividualLower
 import all Positive_Trees.IndividualThreshold
+import all Positive_Trees.JointCells
+import all Positive_Trees.JointCoding
+import all Positive_Trees.JointDegrees
+import all Positive_Trees.JointProgress
+import all Positive_Trees.JointRows
+import all Positive_Trees.JointSaturation
+import all Positive_Trees.JumpComplexity
 import all Positive_Trees.LabelSelection
 import all Positive_Trees.LabelStep
 import all Positive_Trees.Missed
@@ -84,6 +93,7 @@ import all Positive_Trees.Model
 import all Positive_Trees.Nonuniform
 import all Positive_Trees.NonuniformFamily
 import all Positive_Trees.OpenProgram
+import all Positive_Trees.OracleJump
 import all Positive_Trees.Oracles
 import all Positive_Trees.Overlap
 import all Positive_Trees.PABinary
@@ -104,9 +114,12 @@ import all Positive_Trees.Rank
 import all Positive_Trees.Relative
 import all Positive_Trees.Requests
 import all Positive_Trees.Reservoir
+import all Positive_Trees.SaturatedDegrees
 import all Positive_Trees.Saturation
+import all Positive_Trees.SaturationComplexity
 import all Positive_Trees.Separation
 import all Positive_Trees.SeparatorBoxes
+import all Positive_Trees.SeparatorDegrees
 import all Positive_Trees.SeparatorSearch
 import all Positive_Trees.SeparatorStage
 import all Positive_Trees.SharpBoxes
@@ -133,6 +146,9 @@ import all Positive_Trees.Transfer
 import all Positive_Trees.TransferMeasure
 import all Positive_Trees.Translations
 import all Positive_Trees.TwoPrefixChoice
+import all Positive_Trees.WttDegrees
+import all Positive_Trees.WttHalting
+import all Positive_Trees.WttSeparator
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
@@ -238,6 +254,33 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #check Positive_Trees.endpoint_rows_pi02
 #check Positive_Trees.realize_endpoint_degree
 #check Positive_Trees.endpoint_degree_iff
+#check Positive_Trees.BoundedUse.uniformWtt
+#check Positive_Trees.BoundedUse.wtt
+#check Positive_Trees.BoundedUse.SameWttDegree
+#check Positive_Trees.BoundedUse.wtt.to_computes
+#check Positive_Trees.BoundedUse.uniform_support_separator
+#check Positive_Trees.BoundedUse.uniform_endpoint_separator
+#check Positive_Trees.BoundedUse.endpoint_wtt
+#check Positive_Trees.BoundedUse.full_rows_wtt
+#check Positive_Trees.BoundedUse.realize_endpoint_wtt_degree
+#check Positive_Trees.BoundedUse.endpoint_wtt_degree_iff
+#check Positive_Trees.separator_degree_iff
+#check Positive_Trees.saturatedRows
+#check Positive_Trees.saturatedRows_spec
+#check Positive_Trees.saturated_rows_diff_pi02
+#check Positive_Trees.saturated_rows_compute_halting
+#check Positive_Trees.code_joint_rows
+#check Positive_Trees.realize_joint_degrees
+#check Positive_Trees.joint_degree_iff
+#check Positive_Trees.saturated_degree_iff
+#check Positive_Trees.oracleJump
+#check Positive_Trees.jump_ce
+#check Positive_Trees.jump_complete
+#check Positive_Trees.jump_computes
+#check Positive_Trees.not_computes_jump
+#check Positive_Trees.halting_pi02
+#check Positive_Trees.jump_complement_pi02
+#check Positive_Trees.exact_first_saturated_second
 #check Positive_Trees.late_hit
 #check Positive_Trees.pa_of_halting
 #check Positive_Trees.halting_not_computable
@@ -317,6 +360,33 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #print axioms Positive_Trees.endpoint_rows_pi02
 #print axioms Positive_Trees.realize_endpoint_degree
 #print axioms Positive_Trees.endpoint_degree_iff
+#print axioms Positive_Trees.BoundedUse.uniformWtt
+#print axioms Positive_Trees.BoundedUse.wtt
+#print axioms Positive_Trees.BoundedUse.SameWttDegree
+#print axioms Positive_Trees.BoundedUse.wtt.to_computes
+#print axioms Positive_Trees.BoundedUse.uniform_support_separator
+#print axioms Positive_Trees.BoundedUse.uniform_endpoint_separator
+#print axioms Positive_Trees.BoundedUse.endpoint_wtt
+#print axioms Positive_Trees.BoundedUse.full_rows_wtt
+#print axioms Positive_Trees.BoundedUse.realize_endpoint_wtt_degree
+#print axioms Positive_Trees.BoundedUse.endpoint_wtt_degree_iff
+#print axioms Positive_Trees.separator_degree_iff
+#print axioms Positive_Trees.saturatedRows
+#print axioms Positive_Trees.saturatedRows_spec
+#print axioms Positive_Trees.saturated_rows_diff_pi02
+#print axioms Positive_Trees.saturated_rows_compute_halting
+#print axioms Positive_Trees.code_joint_rows
+#print axioms Positive_Trees.realize_joint_degrees
+#print axioms Positive_Trees.joint_degree_iff
+#print axioms Positive_Trees.saturated_degree_iff
+#print axioms Positive_Trees.oracleJump
+#print axioms Positive_Trees.jump_ce
+#print axioms Positive_Trees.jump_complete
+#print axioms Positive_Trees.jump_computes
+#print axioms Positive_Trees.not_computes_jump
+#print axioms Positive_Trees.halting_pi02
+#print axioms Positive_Trees.jump_complement_pi02
+#print axioms Positive_Trees.exact_first_saturated_second
 #print axioms Positive_Trees.late_hit
 #print axioms Positive_Trees.pa_of_halting
 #print axioms Positive_Trees.halting_not_computable

@@ -13,7 +13,7 @@ noncomputable def fullRows (c : ℕ → RealCode) : RealCode := by
   classical
   exact fun j => decide (μ.real {x | Path (unpack (c j)) x} = 1)
 
-private theorem flip {O : Tapes} {y : RealCode} (hy : computes O y) :
+theorem flip {O : Tapes} {y : RealCode} (hy : computes O y) :
     computes O (fun i => !(y i)) := by
   have hn : Primrec (fun i : ℕ => if i = 0 then 1 else 0) :=
     Primrec.ite (Primrec.eq.comp .id (.const 0)) (.const 1) (.const 0)
@@ -22,6 +22,7 @@ private theorem flip {O : Tapes} {y : RealCode} (hy : computes O y) :
   intro i
   cases h : y i <;> simp [tape, h]
 
+/-- The indices of nonfull rows compute the halting set. -/
 theorem nonfull_computes_halting {d : ℕ} (hd : 2 ≤ d) {c : ℕ → RealCode} (hc : Computable₂ c)
     (ht : ∀ j, Closed (unpack (c j)))
     (hm : ∀ j, 1 - 1 / (d : ℝ) ≤ μ.real {x | Path (unpack (c j)) x})

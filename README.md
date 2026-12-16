@@ -78,8 +78,10 @@ In a principle interpreted in $`J`$, both the input tree and the output must hav
 | **[Two prescribed prefixes](#two-prescribed-prefixes).** One of two words works at each index. Computing a selector for all indices is equivalent to having PA degree. | [`two_prefix_choice`](Positive_Trees/TwoPrefixChoice.lean#L85), [`pa_iff_two_prefix_selector`](Positive_Trees/TwoPrefixChoice.lean#L96) |
 | **[Sharp measure threshold](#a-sharp-measure-threshold).** If a uniformly computable sequence of trees has $`\mu([T_i])>1/2`$ for each $`i`$, every finite list of programs fails to compute a binary diagonally noncomputable function on some common path table. For $`d\ge2`$ output values the threshold is $`1-1/d`$. | [`no_finite_binary_dnc_of_half_lt`](Positive_Trees/ExtractionThreshold.lean#L27), [`dnc_extraction_threshold`](Positive_Trees/ExtractionThreshold.lean#L40) |
 | **[Individually computable and arbitrary trees](#individually-computable-and-arbitrary-trees).** If the trees need not be uniformly computable, the threshold for $`d\ge2`$ output values is $`1-1/(d+1)`$. It is attained exactly when $`d+1`$ is a power of two. | [`individual_extraction_threshold`](Positive_Trees/IndividualThreshold.lean#L34), [`arbitrary_extraction_threshold`](Positive_Trees/IndividualThreshold.lean#L11) |
-| **[Separators at the uniform threshold](#separators-at-the-uniform-threshold).** Fix $`d\ge2`$. If a finite list covers a uniformly computable sequence with $`\mu([T_i])\ge 1-1/d`$, every set containing the indices of exact measure $`1-1/d`$ and omitting those of measure one computes the halting problem. The full-measure indices have degree $`0'`$. | [`Separator.separator_computes_halting`](Positive_Trees/EndpointHalting.lean#L90), [`Separator.full_rows_equiv_halting`](Positive_Trees/FullRows.lean#L42) |
-| **[Degrees of the exact-measure set](#degrees-of-the-exact-measure-set).** For $`d=2^r\ge2`$ the possible degrees of the indices where equality holds are exactly those of $`\Pi^0_2`$ sets computing the halting problem. One program suffices for each realization. | [`endpoint_degree_iff`](Positive_Trees/EndpointDegrees.lean#L106), [`realize_endpoint_degree`](Positive_Trees/EndpointDegrees.lean#L76) |
+| **[Separators at the uniform threshold](#separators-at-the-uniform-threshold).** Suppose a finite list covers a uniformly computable family with row measures at least $`t_d=1-1/d`$. One weak truth-table reduction computes the halting set from every set containing all indices of measure $`t_d`$ and omitting all indices of measure one. | [`BoundedUse.uniform_endpoint_separator`](Positive_Trees/WttSeparator.lean#L94), [`BoundedUse.full_rows_wtt`](Positive_Trees/WttDegrees.lean#L19) |
+| **[Separators of a fixed family](#separators-of-a-fixed-family).** Every separator has Turing degree $`0'`$ if only finitely many rows have measure strictly between $`t_d`$ and $`1`$, and the separators realize exactly the degrees at least $`0'`$ otherwise. | [`separator_degree_iff`](Positive_Trees/SeparatorDegrees.lean#L167) |
+| **[Degrees of the exact-measure set](#degrees-of-the-exact-measure-set).** For $`d=2^r\ge2`$, the possible degrees are exactly those of $`\Pi^0_2`$ sets computing the halting set, for Turing and weak truth-table reducibility separately. | [`endpoint_degree_iff`](Positive_Trees/EndpointDegrees.lean#L112), [`BoundedUse.endpoint_wtt_degree_iff`](Positive_Trees/WttDegrees.lean#L68) |
+| **[Exact measure and finite saturation](#exact-measure-and-finite-saturation).** The exact-measure and finitely saturated indices can have degrees $`0'`$ and $`0''`$, respectively, even with one extractor. The possible pairs are classified below. | [`joint_degree_iff`](Positive_Trees/JointDegrees.lean#L73), [`exact_first_saturated_second`](Positive_Trees/SaturatedDegrees.lean#L42) |
 | **[One oracle for all computable positive trees](#one-oracle-for-all-computable-positive-trees).** A single non-PA oracle $`G`$ computes a sequence of distinct paths through each such tree separately, yet for every $`q<1`$ some uniformly computable list of trees of measure at least $`q`$ has no $`G`$-computable path table. | [`universal_separate_choice`](Positive_Trees/Nonuniform.lean#L182) |
 
 The same ideal also fails $`\mathsf{P}^+`$, $`\mathsf{WKL}`$ and the one-path principle for the [finite cut condition](#finite-cuts) ([`exists_pminus_separations`](Positive_Trees/Requests.lean#L68)). Indeed, each of these principles implies $`\mathsf{P}`$ in every Turing ideal (`IsIdeal.not_plain_consequences`).
@@ -332,44 +334,65 @@ $$
 
 A **separator** of $`E`$ from $`F`$ is a set $`X`$ with $`E\subseteq X`$ and $`X\cap F=\varnothing`$. Write $`K=\{e:\varphi_e(e)\downarrow\}`$ for the diagonal halting set ([`halting`](Positive_Trees/Halting.lean#L12)), and $`0'`$ for its Turing degree. We identify a set of natural numbers with its characteristic function. Write $`A\le_T B`$ if $`B`$ computes $`A`$, and $`A\equiv_T B`$ if each computes the other ([`SameDegree`](Positive_Trees/EndpointDegrees.lean#L16)).
 
-**Every separator computes the halting set** ([`Separator.separator_computes_halting`](Positive_Trees/EndpointHalting.lean#L90)). In particular,
+**Every separator computes the halting set** ([`Separator.separator_computes_halting`](Positive_Trees/EndpointHalting.lean#L26)). In particular,
 
 $$
 K\le_T E \qquad\text{and}\qquad F\equiv_T K.
 $$
 
-Indeed $`E`$ and $`\mathbb N\setminus F`$ are both separators ([`Separator.endpoint_computes_halting`](Positive_Trees/EndpointHalting.lean#L102), [`Separator.nonfull_computes_halting`](Positive_Trees/FullRows.lean#L25)). A row has measure less than one exactly when a word is missing from its tree. Thus $`\mathbb N\setminus F`$ is computably enumerable, so $`K`$ computes $`F`$ ([`Separator.full_rows_equiv_halting`](Positive_Trees/FullRows.lean#L42)). The characteristic functions are [`endpointRows`](Positive_Trees/EndpointPA.lean#L61) and [`Separator.fullRows`](Positive_Trees/FullRows.lean#L12).
+Indeed $`E`$ and $`\mathbb N\setminus F`$ are both separators ([`Separator.endpoint_computes_halting`](Positive_Trees/EndpointHalting.lean#L38), [`Separator.nonfull_computes_halting`](Positive_Trees/FullRows.lean#L26)). A row has measure less than one exactly when a word is missing from its tree. Thus $`\mathbb N\setminus F`$ is computably enumerable, so $`K`$ computes $`F`$ ([`Separator.full_rows_equiv_halting`](Positive_Trees/FullRows.lean#L43)). The characteristic functions are [`endpointRows`](Positive_Trees/EndpointPA.lean#L61) and [`Separator.fullRows`](Positive_Trees/FullRows.lean#L12).
 
-There is a stronger statement. Call a word $`w`$ **supported** in row $`i`$ if $`\mu([T_i]\cap[w])>0`$. Let $`I`$ consist of the indices $`i`$ for which, at some length $`n`$, exactly $`t_d2^n`$ words are supported ([`Sharp.saturatedAt`](Positive_Trees/Saturation.lean#L12), [`Sharp.saturated`](Positive_Trees/Saturation.lean#L15)). At this length the supported cylinders have total measure $`t_d`$. All other cylinders meet $`[T_i]`$ in measure zero. Thus $`i\in E`$ and each supported cylinder is contained in $`[T_i]`$: a missing extension would remove a positive-measure subcylinder. This does not rule out paths in unsupported cylinders.
+There is a stronger statement. Call a word $`w`$ **supported** in row $`i`$ if $`\mu([T_i]\cap[w])>0`$. Let $`I`$ consist of the indices $`i`$ for which, at some length $`n`$, exactly $`t_d2^n`$ words are supported ([`Sharp.saturatedAt`](Positive_Trees/Saturation.lean#L12), [`Sharp.saturated`](Positive_Trees/Saturation.lean#L16)). At this length the supported cylinders have total measure $`t_d`$. All other cylinders meet $`[T_i]`$ in measure zero. Thus $`i\in E`$ and each supported cylinder is contained in $`[T_i]`$: a missing extension would remove a positive-measure subcylinder. This does not rule out paths in unsupported cylinders.
 
-**Every separator of $`I`$ from $`F`$ computes $`K`$** ([`Separator.support_separator_computes_halting`](Positive_Trees/EndpointHalting.lean#L77)). In particular $`I`$ is infinite ([`Separator.saturated_infinite`](Positive_Trees/FullRows.lean#L76)), and infinitely many rows have each of the measures $`t_d`$ and $`1`$ ([`Separator.exact_and_full_infinite`](Positive_Trees/FullRows.lean#L64)). Indeed no separator can be finite or cofinite, since then it would be computable and $`K`$ is not ([`halting_not_computable`](Positive_Trees/Halting.lean#L113)).
+**Every separator of $`I`$ from $`F`$ computes $`K`$** ([`Separator.support_separator_computes_halting`](Positive_Trees/EndpointHalting.lean#L13)). In particular $`I`$ is infinite ([`Separator.saturated_infinite`](Positive_Trees/FullRows.lean#L77)), and infinitely many rows have each of the measures $`t_d`$ and $`1`$ ([`Separator.exact_and_full_infinite`](Positive_Trees/FullRows.lean#L65)). Indeed no separator can be finite or cofinite, since then it would be computable and $`K`$ is not ([`halting_not_computable`](Positive_Trees/Halting.lean#L125)).
 
-In particular $`E`$ has PA degree ([`endpoint_rows_pa`](Positive_Trees/EndpointPA.lean#L72)), since $`K`$ computes a binary diagonally noncomputable function ([`pa_of_halting`](Positive_Trees/Halting.lean#L95)). The direct PA-degree argument already shows that infinitely many rows attain $`t_d`$ and infinitely many exceed it ([`infinite_fibers_of_pa`](Positive_Trees/PAInfinite.lean#L12), [`endpoint_rows_infinite`](Positive_Trees/EndpointPA.lean#L83)).
+In particular $`E`$ has PA degree ([`endpoint_rows_pa`](Positive_Trees/EndpointPA.lean#L72)), since $`K`$ computes a binary diagonally noncomputable function ([`pa_of_halting`](Positive_Trees/Halting.lean#L106)). The direct PA-degree argument already shows that infinitely many rows attain $`t_d`$ and infinitely many exceed it ([`infinite_fibers_of_pa`](Positive_Trees/PAInfinite.lean#L12), [`endpoint_rows_infinite`](Positive_Trees/EndpointPA.lean#L83)).
 
-**Proof of the separator theorem.** Fix a separator $`X`$ of $`I`$ from $`F`$. We show that $`K\not\le_T X`$ would allow us to shorten any covering list. Use the marks from the [uniform proof](#uniformly-computable-trees). On input $`e`$, first compute a stage $`n=N(e)`$ at which every array has a mark. This search uses neither $`X`$ nor the row measures.
+**Uniform weak truth-table reduction.** Write $`A\le_{\mathrm{wtt}}X`$ if some total computable $`u`$ and partial computable Boolean function $`\Phi`$ satisfy $`\Phi(j,X\upharpoonright u(j))\downarrow=A(j)`$ for every $`j`$. Here $`X\upharpoonright n`$ is the word of the first $`n`$ bits of $`X`$. Mutual reducibility is denoted by $`\equiv_{\mathrm{wtt}}`$; its equivalence classes are **weak truth-table degrees** ([`BoundedUse.wtt`](Positive_Trees/BoundedUse.lean#L15), [`BoundedUse.SameWttDegree`](Positive_Trees/BoundedUse.lean#L18)). This formulation is equivalent to bounding the oracle use by a computable function: read the bounded prefix first, or simulate the decoder using just that prefix. A weak truth-table reduction is a Turing reduction ([`BoundedUse.wtt.to_computes`](Positive_Trees/BoundedUse.lean#L97)). Compare [Nies, Definitions 1.2.19–20][nies].
+
+For the fixed family and covering list, **one pair** $`(u,\Phi)`$ works for every separator of $`I`$ from $`F`$ ([`BoundedUse.uniformWtt`](Positive_Trees/BoundedUse.lean#L10), [`BoundedUse.uniform_support_separator`](Positive_Trees/WttSeparator.lean#L33)):
+
+$$
+\forall X\ \bigl(I\subseteq X\subseteq\mathbb N\setminus F \quad\Longrightarrow\quad
+\forall j\ \Phi(j,X\upharpoonright u(j))\downarrow=K(j)\bigr).
+$$
+
+This includes all separators of $`E`$ from $`F`$ ([`BoundedUse.uniform_endpoint_separator`](Positive_Trees/WttSeparator.lean#L94)). Taking $`X=E`$ and $`X=\mathbb N\setminus F`$ gives
+
+$$
+K\le_{\mathrm{wtt}} E,\qquad F\equiv_{\mathrm{wtt}} K
+$$
+
+([`BoundedUse.endpoint_wtt`](Positive_Trees/WttSeparator.lean#L106), [`BoundedUse.full_rows_wtt`](Positive_Trees/WttDegrees.lean#L19)). Indeed complementation costs no extra queries, and nonfullness is computably enumerable, so for some computable $`g`$ we have $`F(i)=1-K(g(i))`$.
+
+**Proof.** Induct on the length of the covering list. First suppose there is an array of supported prefixes, one of length $`n`$ in each of the first $`n`$ rows, such that some listed program fails to compute a member of $`\mathrm{DNC}_d`$ on every oracle extending the array. Fix this array independently of $`X`$. As in the [uniform proof](#uniformly-computable-trees), extend those prefixes until all affected conditional measures are strictly above $`t_d`$. Restrict the rows and remove the failing program. None of the first $`n`$ rows can now be in the new saturation set, and the other rows are unchanged. Clearing the first $`n`$ bits of any original separator therefore gives a separator for the shorter instance. On a finite input word, clear just the available bits in these positions and use the decoder given by induction, with no increase in its use bound.
+
+Otherwise no such array exists. Use the marks from the uniform proof. On input $`e`$, first compute a stage $`n=N(e)`$ at which every array has a mark. This search uses neither $`X`$ nor the row measures.
 
 At time $`t`$ flag a word of length $`n`$ in a row if a bounded search has found an extension outside that tree. Use increasing search bounds so that flags persist and every missing extension is eventually detected. In each of the first $`n`$ rows allow any of the following sets of length-$`n`$ words:
 
 - a set of size strictly greater than $`t_d2^n`$;
 - a set of size exactly $`t_d2^n`$, provided the row has a flag and the set contains no flagged word.
 
-Any $`d`$ allowed products intersect. Indeed, in a given row, if one factor has size strictly above the bound, the sum of the sizes of the $`d`$ complements is strictly below $`2^n`$. Otherwise the sum is $`2^n`$ but the complements all contain a common flagged word. As $`d\ge2`$, their union again has size less than $`2^n`$. Hence some mark occurs in every allowed product: otherwise take one product missing each mark. Finite search gives a common mark $`f(e,t)`$ computably in $`e,t`$ ([`Separator.choose_mark`](Positive_Trees/SeparatorSearch.lean#L91)).
+Any $`d`$ allowed products intersect. Indeed, in a given row, if one factor has size strictly above the bound, the sum of the sizes of the $`d`$ complements is strictly below $`2^n`$. Otherwise the sum is $`2^n`$ but the complements all contain a common flagged word. As $`d\ge2`$, their union again has size less than $`2^n`$. Hence some mark occurs in every allowed product: otherwise take one product missing each mark. Finite search gives a common mark $`f(e,t)`$ computably in $`e,t`$ ([`Separator.choose_mark`](Positive_Trees/SeparatorSearch.lean#L92)).
 
 For each $`i<n`$ in $`X`$, wait for one flag in row $`i`$. The row is not full, so a missing word exists. If necessary, extend that word to length at least $`n`$. Thus the wait ends at some $`X`$-computable time $`s(e)`$. For every $`t\ge s(e)`$, the product of the supported words is allowed: a row attaining equality belongs to $`I\subseteq X`$, and none of its supported words can be flagged.
 
-Assume $`K\not\le_T X`$. Then for some $`e,t`$ with $`t\ge s(e)`$ we have $`\varphi_e(e)=f(e,t)`$ ([`late_hit`](Positive_Trees/Halting.lean#L58)). To see this, uniformly in $`j`$ form an index $`p(j)`$ of the following ordinary program. On input $`x`$, wait for the first stage $`t`$ witnessing convergence of $`\varphi_j(j)`$, then output $`f(x,t)`$. If no such agreement occurred, running this program on $`p(j)`$ shows that whenever $`\varphi_j(j)`$ halts, it must do so before stage $`s(p(j))`$. This would decide $`K`$ using $`X`$.
+At every such time the chosen mark occurs on some array of supported words. No such word is outside its tree. Thus $`f(e,t)\ne\varphi_e(e)`$ whenever the latter is defined: equality would force one listed program to give the forbidden value throughout the corresponding cylinder of tables, contrary to the case assumption.
 
-At an agreement, the chosen mark occurs in the product of supported words. No such prefix is outside its tree. A listed program therefore gives the forbidden answer throughout the corresponding cylinder of tables. As in the uniform proof, extend the chosen words to raise the conditional measures strictly above $`t_d`$ and remove that program. No changed row can now be in $`I`$. Clearing the first $`n`$ bits of $`X`$ gives a separator for the new sequence computable from the original $`X`$, so the argument repeats. This would give an empty covering list for a nonempty product.
+Uniformly in $`j`$, form an index $`p(j)`$ of the ordinary program which on input $`x`$ waits for the first stage $`t`$ witnessing convergence of $`\varphi_j(j)`$ and then returns $`f(x,t)`$. Read $`u(j)=N(p(j))`$ bits of $`X`$ and perform the preceding wait for flags. If $`\varphi_j(j)`$ halts, its first halting stage must precede $`s(p(j))`$: a later stage or equality would give the forbidden agreement at $`p(j)`$. Bounded simulation through this wait therefore decides $`K(j)`$. The same diagonal argument gives the general late-agreement lemma [`late_hit`](Positive_Trees/Halting.lean#L89).
+
+An invalid answer string may designate a full row, making the wait diverge. This argument does not give a truth-table reduction, which would require totality on all answer strings. Nor does the initial case distinction give a uniform procedure for obtaining the reduction from indices for the family and list.
 
 ### Degrees of the exact-measure set
 
-Fix $`d=2^r\ge2`$. Among uniformly computable families with every row of measure at least $`t_d`$ and a finite covering list, **the possible degrees of $`E`$ are exactly the degrees of $`\Pi^0_2`$ sets computing $`K`$** ([`endpoint_degree_iff`](Positive_Trees/EndpointDegrees.lean#L106)). Here $`Z`$ is $`\Pi^0_2`$ if for some computable predicate $`R`$,
+Fix $`d=2^r\ge2`$. Among uniformly computable families with every row of measure at least $`t_d`$ and a finite covering list, **the possible degrees of $`E`$ are exactly the degrees of $`\Pi^0_2`$ sets computing $`K`$** ([`endpoint_degree_iff`](Positive_Trees/EndpointDegrees.lean#L112)). Here $`Z`$ is $`\Pi^0_2`$ if for some computable predicate $`R`$,
 
 $$
 i\in Z \iff \forall j\,\exists s\,R(i,j,s)
 $$
 
-([`IsPi02`](Positive_Trees/DegreeDefs.lean#L11)). The classification is up to Turing equivalence. Every such degree is realized by a family covered by a single program ([`realize_endpoint_degree`](Positive_Trees/EndpointDegrees.lean#L76)).
+([`IsPi02`](Positive_Trees/DegreeDefs.lean#L11)). The classification is up to Turing equivalence. Every such degree is realized by a family covered by a single program ([`realize_endpoint_degree`](Positive_Trees/EndpointDegrees.lean#L82)).
 
 **Necessity.** We proved $`K\le_T E`$ above. The computable fractions $`a_{i,n}=|T_i\cap 2^n|/2^n`$ decrease to $`\mu([T_i])`$. Since the latter is at least $`t_d`$,
 
@@ -379,12 +402,64 @@ $$
 
 Thus $`E`$ is $`\Pi^0_2`$ ([`endpoint_rows_pi02`](Positive_Trees/EndpointComplexity.lean#L63)). This complexity bound needs neither a separator nor a covering list.
 
-**Realization.** Take a $`\Pi^0_2`$ set $`Z`$ computing $`K`$ and a predicate $`R`$ as above. Interleave two sequences ([`assemble_rows`](Positive_Trees/EndpointJoin.lean#L25)).
+**Realization.** Take a $`\Pi^0_2`$ set $`Z`$ computing $`K`$ and a predicate $`R`$ as above. Interleave two sequences ([`assemble_rows`](Positive_Trees/EndpointJoin.lean#L52)).
 
 - In row $`2e`$ use the block tree $`C_e^r`$. Its measure is $`t_d`$ precisely when $`\varphi_e(e)`$ converges to a value below $`d`$ ([`block_measure`](Positive_Trees/EndpointBlocks.lean#L13)). Reading the first $`r`$ bits of each even row gives one extractor for all tables ([`even_extractor`](Positive_Trees/EvenExtractor.lean#L12)).
-- In row $`2i+1`$ keep every path outside $`[0^r]`$. Inside this cylinder keep the all-zero path, and for each $`j`$ retain the cylinder $`[0^{r+j}1]`$ exactly when there is no $`s`$ with $`R(i,j,s)`$. At length $`n`$, reject a word if for some $`\langle j,s\rangle<n`$ a computation of $`R(i,j,s)`$ has returned true within $`n`$ steps and $`0^{r+j}1`$ is a prefix of the word. Rejection persists under extension. This defines a uniformly computable sequence of trees ([`code_endpoint_rows`](Positive_Trees/DegreeCoding.lean#L163)).
+- In row $`2i+1`$ keep every path outside $`[0^r]`$. Inside this cylinder keep the all-zero path, and for each $`j`$ retain the cylinder $`[0^{r+j}1]`$ exactly when there is no $`s`$ with $`R(i,j,s)`$. At length $`n`$, reject a word if for some $`\langle j,s\rangle<n`$ a computation of $`R(i,j,s)`$ has returned true within $`n`$ steps and $`0^{r+j}1`$ is a prefix of the word. Rejection persists under extension. This defines a uniformly computable sequence of trees ([`code_endpoint_rows`](Positive_Trees/DegreeCoding.lean#L174)).
 
 The cylinders in the odd-row construction partition $`[0^r]`$ except for the all-zero path, which has measure zero. Thus $`2i+1\in E`$ exactly when $`i\in Z`$. This gives $`Z\le_T E`$. Conversely the set of $`e`$ with $`2e\in E`$ is computably enumerable, hence computable from $`K`$ and therefore from $`Z`$. Together with the odd rows this gives $`E\le_T Z`$.
+
+**Weak truth-table degrees.** Under the same hypotheses on $`d`$, the possible weak truth-table degrees of $`E`$ are exactly those of $`\Pi^0_2`$ sets $`Z`$ with $`K\le_{\mathrm{wtt}}Z`$ ([`BoundedUse.endpoint_wtt_degree_iff`](Positive_Trees/WttDegrees.lean#L68)). Again one program suffices for each realization ([`BoundedUse.realize_endpoint_wtt_degree`](Positive_Trees/WttDegrees.lean#L48)). Necessity follows from the uniform reduction and the complexity bound. In the same construction, the even component is computably enumerable and hence many-one reducible to $`K`$: membership is determined by one computably selected bit of $`K`$. Thus $`Z`$ computes both components with computably bounded use, and the odd component gives $`Z`$ back directly.
+
+### Separators of a fixed family
+
+Keep the family and covering list fixed, and put $`M=\{i:t_d<\mu([T_i])<1\}`$. The **Turing degrees of separators of $`E`$ from $`F`$** are exactly ([`separator_degree_iff`](Positive_Trees/SeparatorDegrees.lean#L167)):
+
+| Intermediate rows | Degrees realized by separators |
+| --- | --- |
+| $`M`$ finite | Only $`0'`$ |
+| $`M`$ infinite | Every degree at least $`0'`$, and no others |
+
+If $`M`$ is finite, every separator differs from $`\mathbb N\setminus F`$ on only finitely many indices. Otherwise $`M`$ is infinite and computably enumerable relative to $`K`$: $`K`$ decides $`F`$ and can search for a failed requirement in the $`\Pi^0_2`$ definition of $`E`$. Select a strictly increasing $`K`$-computable sequence $`(m_j)`$ in $`M`$. To decide if an index is in its range and recover its position, search up to the first term at least that large.
+
+Given $`Z\ge_T K`$, put $`X(m_j)=Z(j)`$ and use $`\mathbb N\setminus F`$ elsewhere. Only intermediate rows were changed, so $`X`$ is a separator. We have $`X\le_T Z`$ by construction. Conversely, $`X`$ computes $`K`$ by the separator theorem, hence computes $`(m_j)`$ and recovers $`Z`$. This is a classification for Turing degrees, not for weak truth-table degrees.
+
+### Exact measure and finite saturation
+
+Write $`\deg_T A`$ for the Turing degree of $`A`$. Fix $`d`$ a power of two, $`d\ge2`$. As the uniformly computable family varies subject to the lower bound $`t_d`$ and finite coverage, the possible pairs are exactly
+
+$$
+(\deg_T E,\deg_T I)=(\deg_T P,\deg_T(P\setminus B)),
+\qquad P,B\in\Pi^0_2,\quad K\le_T P,\quad K\le_T P\setminus B.
+$$
+
+Here $`P`$ and $`B`$ denote sets of natural numbers, not tree principles. The second lower bound is on the **difference**, not on $`B`$. Every pair has a realization with just one extractor ([`joint_degree_iff`](Positive_Trees/JointDegrees.lean#L73), [`realize_joint_degrees`](Positive_Trees/JointDegrees.lean#L39)).
+
+**Necessity.** In fact $`I=E\setminus B`$ for a $`\Pi^0_2`$ set $`B`$ even without coverage ([`saturatedRows`](Positive_Trees/SaturationComplexity.lean#L14), [`saturated_rows_diff_pi02`](Positive_Trees/SaturationComplexity.lean#L68)). Test for support of a word $`w`$ by waiting until a tree level gives an upper bound strictly below $`t_d`$ for the path mass outside $`[w]`$. On a row of exact mass $`t_d`$, this happens exactly when $`w`$ is supported. Let $`i\in B`$ if for every level $`n`$ some stage certifies more than $`t_d2^n`$ words of length $`n`$. Each finite-stage test is computable, and certification persists, so this is a $`\Pi^0_2`$ condition. On $`E`$ the count of supported words is at least $`t_d2^n`$, and each level is finite. Thus $`B`$ detects precisely the failure of saturation there. Outside $`E`$ the test need not be exact. Take $`P=E`$; under coverage both $`E`$ and $`I`$ compute $`K`$ since both separate $`I`$ from $`F`$ ([`saturated_rows_compute_halting`](Positive_Trees/JointDegrees.lean#L25)).
+
+**Realization.** Write $`d=2^{r+1}`$ with $`r\ge0`$. Use the same block trees as before on the even rows. Their exact and saturated indices coincide: when one block is excluded, exactly $`d-1`$ cylinders of length $`r+1`$ remain, all full. These rows again supply a single extractor. On odd row $`2i+1`$ proceed as follows ([`code_joint_rows`](Positive_Trees/JointCoding.lean#L83)).
+
+1. **Exact measure.** In $`[0^{r+2}]`$ use the preceding first-one construction for $`P`$, keeping the all-zero path. The surviving mass there is zero precisely when $`i\in P`$. Initially keep every path outside this cylinder.
+2. **Saturation.** Choose computable bits $`b_i(m)`$, zero at every even position, with infinitely many ones exactly when $`i\in B`$. For a presentation $`i\in B\iff\forall j\,\exists s\,R(i,j,s)`$, at stage $`t`$ let $`k_i(t)`$ be the largest $`k\le t`$ such that every $`j<k`$ has a witness $`s<t`$ verified within $`t`$ steps. Set $`b_i(2t+1)=1`$ just when $`k_i(t+1)>k_i(t)`$. This nondecreasing count is unbounded exactly on $`B`$.
+3. For each $`m\ge0`$ omit the cylinder $`[0^r b_i(m)1\,0^m1]`$. The omitted cylinders are pairwise disjoint and avoid $`[0^{r+2}]`$. Their total measure is $`\sum_{m\ge0}2^{-(r+3+m)}=2^{-(r+2)}`$, independent of the bits. Hence the row has measure at least $`1-2^{-(r+1)}`$, with equality exactly on $`P`$. To test a finite word, apply the bounded first-one test and reject any word extending an omitted prefix. Only $`m`$ below the word length need be examined. Both rejections persist under extension.
+
+Suppose $`i\in P`$. If $`i\notin B`$, take $`N`$ with $`b_i(m)=0`$ for every $`m\ge N`$. At level $`r+2+N`$ the cylinder $`[0^r01\,0^N]`$ contains only the path $`0^r01\,0^\omega`$ of the row. The reserved cylinder $`[0^{r+2}]`$ likewise contributes only one path. The earlier omissions are decided at this level, so every supported cylinder is full. Exact measure now gives saturation. If $`i\in B`$, every prefix of $`0^r01\,0^\omega`$ has both a retained and an omitted subcylinder, since both bits occur arbitrarily late. Thus at every level some supported cylinder is not full. This proves that the odd saturated indices code precisely $`P\setminus B`$.
+
+For sets $`U,V`$ let $`U\oplus V`$ put $`U`$ on even positions and $`V`$ on odd positions. With $`E_0`$ the computably enumerable set of excluded-block indices, we obtain $`E=E_0\oplus P`$ and $`I=E_0\oplus(P\setminus B)`$. Since both odd components compute $`K`$, neither degree changes upon adjoining $`E_0`$.
+
+**Degrees of $`I`$ alone.** These are exactly the Turing degrees of differences $`P\setminus B`$ of two $`\Pi^0_2`$ sets such that $`K\le_T P\setminus B`$ ([`saturated_degree_iff`](Positive_Trees/SaturatedDegrees.lean#L14)). To remove the requirement $`K\le_T P`$, replace $`P,B`$ by $`K\oplus P,\mathbb N\oplus B`$. The new difference is $`\varnothing\oplus(P\setminus B)`$ and has the original degree.
+
+**A strict degree gap.** For every such $`d`$, there is a family covered by one program with
+
+$$
+\deg_T E=0',\qquad \deg_T I=0'',\qquad I\not\le_T E
+$$
+
+([`exact_first_saturated_second`](Positive_Trees/SaturatedDegrees.lean#L42)). Here $`0''`$ is the degree of $`K'`$, the halting problem relative to $`K`$. Take $`P=K\oplus\mathbb N`$ and $`B=\mathbb N\oplus\overline{K'}`$. Then $`P\setminus B=\varnothing\oplus K'`$.
+
+For clarity, Lean uses the following presentation of the Turing jump $`X'`$ ([`oracleJump`](Positive_Trees/OracleJump.lean#L48)). An index $`e`$ belongs to $`X'`$ if for some $`n`$ the ordinary program $`e`$ returns zero on the pair consisting of $`e`$ and the code of $`X\upharpoonright n`$. This is computably enumerable in $`X`$ ([`jump_ce`](Positive_Trees/OracleJump.lean#L110)). Conversely, every domain computably enumerable in $`X`$ many-one reduces to this set: a halting oracle computation has a finite witnessing prefix, and the input can be built into its test ([`jump_complete`](Positive_Trees/OracleJump.lean#L99)). Thus this gives the usual jump degree; $`X<_T X'`$ ([`jump_computes`](Positive_Trees/OracleJump.lean#L83), [`not_computes_jump`](Positive_Trees/OracleJump.lean#L57); compare [Nies, Propositions 1.2.11–12][nies]).
+
+Both $`K`$ and $`\overline{K'}`$ are $`\Pi^0_2`$ ([`halting_pi02`](Positive_Trees/JumpComplexity.lean#L19), [`jump_complement_pi02`](Positive_Trees/JumpComplexity.lean#L54)). For the latter, approximate $`K`$ by bounded simulation. For every prefix length, test time bound and starting stage, some approximation at or after that stage must fail to witness acceptance within that bound. This is equivalent to nonmembership because every fixed prefix eventually stabilizes.
 
 ### Computing paths from the measures
 
@@ -402,7 +477,9 @@ For the elimination of a finite list on a closed class, compare [Greenberg, Mill
 
 For the complexity of measure comparisons without the covering hypothesis, see [Cenzer and Remmel, Theorem 9.5.1][cr-index], which attributes the result to [their work on index sets in computable analysis][cr-analysis]. For a fixed computable $`0<q<1`$, the index sets for effectively closed classes of measure $`<q`$ and $`\le q`$ are respectively $`\Sigma^0_1`$-complete and $`\Pi^0_2`$-complete. Here the lower bound turns the second comparison into equality. The degree classification also requires a reduction from $`K`$ for **every** covered family and a realization that preserves coverage.
 
-[Cholak, Downey, Greenberg and Turetsky][cdgt] study degrees in separating classes for disjoint computably enumerable sets. Our separator theorem makes no assumption that $`E`$ and $`F`$ are computably enumerable. For comparison, [Arslanov’s completeness criterion, as stated by Terwijn, Theorem 4.1][terwijn], concerns fixed points for functions computable from incomplete computably enumerable sets. The argument with $`f(e,t)`$ above uses an ordinary computable function and a time bound computed by $`X`$, without assuming that $`X`$ is computably enumerable.
+[Cholak, Downey, Greenberg and Turetsky][cdgt] study degrees in separating classes for disjoint computably enumerable sets. Here $`F`$ is co-computably enumerable and has degree $`0'`$, so it cannot also be computably enumerable.
+
+For a computably enumerable set $`Y`$, Arslanov’s completeness criterion in its weak truth-table form says that $`K\le_{\mathrm{wtt}}Y`$ if and only if some diagonally noncomputable function is weak truth-table reducible to $`Y`$ [Nies, Theorem 4.1.11(ii)][nies-dnc]. For the Turing version in terms of fixed points see [Terwijn, Theorem 4.1][terwijn]. In the separator theorem the covering programs act on path tables, not on separators. The separator need not be computably enumerable, and a single reduction works for all separators of $`I`$ from $`F`$ for each fixed covered family.
 
 ## Build and verify
 
@@ -428,8 +505,8 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 - **[Cenzer and Hinman][ch].** Douglas Cenzer and Peter G. Hinman, [*Degrees of difficulty of generalized r.e. separating classes*](https://doi.org/10.1007/s00153-007-0058-y), *Archive for Mathematical Logic* **46** (2008), 629–647. Proposition 2.9 and the proof of Theorem 2.10 in the authors’ version.
 - **[Cenzer and Remmel][cr].** Douglas Cenzer and Jeffrey B. Remmel, *Effectively Closed Sets: $`\Pi^0_1`$ Classes*, May 2017 draft, Theorem 3.3.2.
 - **[Cenzer and Remmel][cr-analysis].** Douglas Cenzer and Jeffrey B. Remmel, *Index sets in computable analysis*, *Theoretical Computer Science* **219** (1999), 111–150. For the measure comparisons see [Theorem 9.5.1 of the 2017 draft][cr-index].
-- **[Cholak et al.][cdgt].** Peter Cholak, Rod Downey, Noam Greenberg and Daniel Turetsky, *Realizing computably enumerable degrees in separating classes*, in *Higher Recursion Theory and Set Theory*, Lecture Notes Series, Institute for Mathematical Sciences, National University of Singapore **44** (2025), 19–35. See the definition on p. 2 of [arXiv:2008.10127v1](https://arxiv.org/abs/2008.10127v1).
-- **[Chong et al.][clwy].** C. T. Chong, Wei Li, Wei Wang and Yue Yang, *On the computability of perfect subsets of sets with positive measure*, *Proceedings of the American Mathematical Society* **147** (2019), 4021–4028. See [arXiv:1808.06082v2](https://arxiv.org/abs/1808.06082v2), §§2–4.
+- **[Cholak et al.][cdgt].** Peter Cholak, Rod Downey, Noam Greenberg and Daniel Turetsky, [*Realizing computably enumerable degrees in separating classes*](https://doi.org/10.1142/9789819806584_0002), in *Higher Recursion Theory and Set Theory*, Lecture Notes Series, Institute for Mathematical Sciences, National University of Singapore **44** (2025), 19–35. See the definition on p. 2 of [arXiv:2008.10127v1](https://arxiv.org/abs/2008.10127v1).
+- **[Chong et al.][clwy].** C. T. Chong, Wei Li, Wei Wang and Yue Yang, [*On the computability of perfect subsets of sets with positive measure*](https://doi.org/10.1090/proc/14413), *Proceedings of the American Mathematical Society* **147** (2019), 4021–4028. See [arXiv:1808.06082v2](https://arxiv.org/abs/1808.06082v2), §§2–4.
 - **[Dorais et al.][ddhms].** François G. Dorais, Damir D. Dzhafarov, Jeffry L. Hirst, Joseph R. Mileti and Paul Shafer, [*On uniform relationships between combinatorial problems*](https://doi.org/10.1090/tran/6465), *Transactions of the American Mathematical Society* **368** (2016), 1321–1359. Theorem 4.1 and Proposition 4.5 in [arXiv:1212.0157v5](https://arxiv.org/abs/1212.0157v5).
 - **[Greenberg, Miller and Nies][gmn].** Noam Greenberg, Joseph S. Miller and André Nies, [*Highness properties close to PA completeness*](https://doi.org/10.1007/s11856-021-2200-7), *Israel Journal of Mathematics* **244** (2021), 419–465. Lemma 2.6 in [arXiv:1912.03016v1](https://arxiv.org/abs/1912.03016v1), Lemma 2.7 in the [authors’ later version](https://people.math.wisc.edu/~jsmiller8/Papers/NearPA.pdf#page=12).
 - **[Higuchi and Kihara][hk].** Kojiro Higuchi and Takayuki Kihara, [*Inside the Muchnik degrees II: The degree structures induced by the arithmetical hierarchy of countably continuous functions*](https://doi.org/10.1016/j.apal.2014.03.001), *Annals of Pure and Applied Logic* **165** (2014), 1201–1241. Corollary 70 and Proposition 79 in [arXiv:1309.1937v1](https://arxiv.org/abs/1309.1937v1).
@@ -437,10 +514,13 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 - **[Jockusch][jockusch].** Carl G. Jockusch Jr., *Degrees of functions with no fixed points*, in *Logic, Methodology and Philosophy of Science VIII*, Studies in Logic and the Foundations of Mathematics **126** (1989), 191–201. See also [Dorais, Hirst and Shafer, introduction](https://arxiv.org/pdf/1401.3823v2#page=1).
 - **[Khan and Miller][km].** Mushfeq Khan and Joseph S. Miller, [*Forcing with bushy trees*](https://doi.org/10.1017/bsl.2017.12), *The Bulletin of Symbolic Logic* **23** (2017), 160–180. Theorem 3.2 in [arXiv:1503.08870v2](https://arxiv.org/abs/1503.08870v2).
 - **[Kihara][kihara].** Takayuki Kihara, [*Lawvere-Tierney topologies for computability theorists*](https://doi.org/10.1090/btran/134), *Transactions of the American Mathematical Society, Series B* **10** (2023), 48–85. Propositions 4.2 and 4.4 and Theorem 4.7 in [arXiv:2106.03061v1](https://arxiv.org/abs/2106.03061v1).
+- **[Nies][nies].** André Nies, [*Computability and Randomness*](https://doi.org/10.1093/acprof:oso/9780199230761.001.0001), Oxford Logic Guides **51**, Oxford University Press, 2009. See [§1.2][nies] and [Theorem 4.1.11(ii)][nies-dnc].
 - **[Pauly and Fouché][pf-choice].** Arno Pauly and Willem L. Fouché, [*How constructive is constructing measures?*](https://doi.org/10.4115/jla.2017.9.c3), *Journal of Logic & Analysis* **9**:c3 (2017), 1–30. Theorem 39, Proposition 40 and Corollary 47 in the published version.
 - **[Terwijn][terwijn].** Sebastiaan A. Terwijn, [*Generalizations of the recursion theorem*](https://doi.org/10.1017/jsl.2018.52), *The Journal of Symbolic Logic* **83** (2018), 1683–1690. Theorem 4.1 in [arXiv:1803.10843v1](https://arxiv.org/abs/1803.10843v1).
 - **[Anglès d’Auriac et al.][ideal].** Paul-Elliot Anglès d’Auriac, Peter A. Cholak, Damir D. Dzhafarov, Benoît Monin and Ludovic Patey, [*Milliken’s tree theorem and its applications: a computability-theoretic perspective*](https://doi.org/10.1090/memo/1457), *Memoirs of the American Mathematical Society* **293** (2024), no. 1457. Lemma 2.10(1) in [arXiv:2007.09739v2](https://arxiv.org/abs/2007.09739v2).
 
+[nies]: https://doi.org/10.1093/acprof:oso/9780199230761.003.0001
+[nies-dnc]: https://doi.org/10.1093/acprof:oso/9780199230761.003.0004
 [cr-index]: https://people.clas.ufl.edu/cenzer/files/Closed-Sets-Book-2017.pdf#page=270
 [cr-analysis]: https://doi.org/10.1016/S0304-3975(98)00286-2
 [cdgt]: https://arxiv.org/pdf/2008.10127v1#page=2
