@@ -122,7 +122,8 @@ private theorem stage_prim (a : Code) {b : ℕ → ℕ → ℕ × ℕ} (hb : Pri
     have count := Primrec.list_length.comp (keep.listFilter.comp levels .id)
     apply (Primrec.nat_lt.comp
       (Primrec.nat_mul.comp (Primrec.succ.comp (Primrec.snd.comp q)) count)
-      (Primrec.nat_mul.comp (Primrec.fst.comp q) (Primrec.list_length.comp levels))).primrecRel.of_eq
+      (Primrec.nat_mul.comp (Primrec.fst.comp q)
+        (Primrec.list_length.comp levels))).primrecRel.of_eq
     intro n p
     rw [width_filter, words_length]
     rfl

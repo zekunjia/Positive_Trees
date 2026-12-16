@@ -14,7 +14,7 @@ def vectors {α : Type} (A : List α) : ℕ → List (List α)
   | 0 => [[]]
   | n + 1 => A.flatMap fun a => (vectors A n).map (a :: ·)
 
-private theorem vectors_prim {α : Type} [Primcodable α] :
+theorem vectors_prim {α : Type} [Primcodable α] :
     Primrec₂ (vectors (α := α)) := by
   let step (A : List α) (p : ℕ × List (List α)) := A.flatMap fun a => p.2.map (a :: ·)
   have hs : Primrec₂ step :=
@@ -27,7 +27,7 @@ private theorem vectors_prim {α : Type} [Primcodable α] :
   | zero => rfl
   | succ n ih => exact congrArg (fun L => step A (n, L)) ih
 
-private theorem mem_vectors {α : Type} (z : α) {v A : List α} {n : ℕ} :
+theorem mem_vectors {α : Type} (z : α) {v A : List α} {n : ℕ} :
     v ∈ vectors A n ↔ v.length = n ∧ ∀ j < n, v.getD j z ∈ A := by
   induction n generalizing v with
   | zero => simp [vectors]
@@ -63,7 +63,7 @@ theorem mem_boxes {d n : ℕ} {B : Box} : B ∈ boxes d n ↔ B.length = n ∧
 def inside (B : Box) (v : Cell) : Prop :=
   ∀ j < v.length, v.getD j [] ∈ B.getD j []
 
-private theorem large_prim (d : ℕ) : PrimrecRel (fun A n => large d n A) := by
+theorem large_prim (d : ℕ) : PrimrecRel (fun A n => large d n A) := by
   classical
   refine (Primrec.nat_lt.comp
     (Primrec.nat_mul.comp (.const (d-1)) (Primrec.list_length.comp (words_prim.comp .snd)))

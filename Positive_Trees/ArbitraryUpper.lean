@@ -53,7 +53,8 @@ private theorem supported_stage {d : ℕ} {c : ℕ → RealCode} {ps : Programs}
   have hK : IsCompact K := by
     rw [show K = ⋂ j, {y : RealCode | Path (unpack (c j)) (row y j)} by ext; simp [K]]
     refine (isClosed_iInter fun j => ?_).isCompact
-    have hr : Continuous (fun y => row y j) := continuous_pi fun k => continuous_apply (Nat.pair j k)
+    have hr : Continuous (fun y => row y j) :=
+      continuous_pi fun k => continuous_apply (Nat.pair j k)
     exact (Fair.compact_paths (unpack (c j))).isClosed.preimage hr
   have local_hit (y : K) : ∃ r, ∀ v : Cell, r ≤ v.length → seg y.val r <+: raw v →
       ∃ i < d, mark a ps i e v := by
@@ -104,7 +105,6 @@ private theorem arbitrary_not_cover {d : ℕ} {c : ℕ → RealCode} (hd : 2 ≤
     (ps : Programs) : ¬ covers d c ps := by
   classical
   intro h
-  -- A presentation of the full tree never produces an outside mark.
   obtain ⟨a, ha⟩ := presentation (c := fun _ _ => true) (Computable.const true).to₂
   obtain ⟨e, i, n, hi, hr⟩ := diagonal_of_robust (arbitrary_robust hd hm h a)
   have hd' : 2 ≤ d+1 := by omega

@@ -37,6 +37,7 @@ theorem mem_words {v : List ℕ} {n : ℕ} :
 def fits (w b v : List ℕ) : Prop :=
   ∀ j < v.length, if j < w.length then v.getD j 0 = w.getD j 0 else v.getD j 0 ≠ b.getD j 0
 
+/-- Decide the prefix and digit restrictions without unfolding `fits` at the call site. -/
 instance (w b v : List ℕ) : Decidable (fits w b v) := by
   unfold fits
   infer_instance

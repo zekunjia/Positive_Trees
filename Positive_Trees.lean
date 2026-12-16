@@ -20,6 +20,8 @@ public import Positive_Trees.Cutoff
 public import Positive_Trees.DNC
 public import Positive_Trees.DNCPrograms
 public import Positive_Trees.Definable
+public import Positive_Trees.DegreeCoding
+public import Positive_Trees.DegreeDefs
 public import Positive_Trees.Deletion
 public import Positive_Trees.Denial
 public import Positive_Trees.Density
@@ -38,10 +40,16 @@ public import Positive_Trees.EffectivePadding
 public import Positive_Trees.EffectivePath
 public import Positive_Trees.EffectiveTests
 public import Positive_Trees.EffectiveTransfer
+public import Positive_Trees.EndpointBlocks
 public import Positive_Trees.EndpointBoxes
+public import Positive_Trees.EndpointComplexity
+public import Positive_Trees.EndpointDegrees
+public import Positive_Trees.EndpointHalting
+public import Positive_Trees.EndpointJoin
 public import Positive_Trees.EndpointPA
 public import Positive_Trees.EndpointSearch
 public import Positive_Trees.Enumeration
+public import Positive_Trees.EvenExtractor
 public import Positive_Trees.Extraction
 public import Positive_Trees.ExtractionThreshold
 public import Positive_Trees.FailureTree
@@ -57,7 +65,9 @@ public import Positive_Trees.Forcing
 public import Positive_Trees.FourWords
 public import Positive_Trees.FrameBridge
 public import Positive_Trees.Frequent
+public import Positive_Trees.FullRows
 public import Positive_Trees.HalfChoice
+public import Positive_Trees.Halting
 public import Positive_Trees.Hit
 public import Positive_Trees.HitEnumeration
 public import Positive_Trees.Ideal
@@ -93,7 +103,11 @@ public import Positive_Trees.Rank
 public import Positive_Trees.Relative
 public import Positive_Trees.Requests
 public import Positive_Trees.Reservoir
+public import Positive_Trees.Saturation
 public import Positive_Trees.Separation
+public import Positive_Trees.SeparatorBoxes
+public import Positive_Trees.SeparatorSearch
+public import Positive_Trees.SeparatorStage
 public import Positive_Trees.SharpBoxes
 public import Positive_Trees.SharpCover
 public import Positive_Trees.SharpExample

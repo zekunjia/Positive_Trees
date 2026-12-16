@@ -9,7 +9,7 @@ namespace Positive_Trees.Sharp
 
 open Fair Packet.Program Translations
 
-private theorem clear_prefix {O : Tapes} {E : RealCode} (ho : computes O E) (n : ℕ) :
+theorem clear_prefix {O : Tapes} {E : RealCode} (ho : computes O E) (n : ℕ) :
     computes O (fun j => if j < n then false else E j) := by
   have hp : Primrec (fun k : ℕ => if k.unpair.1 < n then 0 else k.unpair.2) :=
     Primrec.ite (Primrec.nat_lt.comp (Primrec.fst.comp .unpair) (.const n)) (.const 0)
@@ -62,7 +62,7 @@ noncomputable def endpointRows (d : ℕ) (c : ℕ → RealCode) : RealCode := by
   classical
   exact fun j => decide (μ.real {x | Path (unpack (c j)) x} = 1 - 1 / (d : ℝ))
 
-private theorem endpointRows_spec (d : ℕ) (c : ℕ → RealCode) :
+theorem endpointRows_spec (d : ℕ) (c : ℕ → RealCode) :
     Sharp.exactRows d c (endpointRows d c) := by
   intro j
   simp only [endpointRows, decide_eq_true_eq]

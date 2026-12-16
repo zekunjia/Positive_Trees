@@ -17,8 +17,9 @@ theorem mem_of_supported {T : Tree} {w : Word} (hw : supported T w) : T w := by
   obtain ⟨x, hx, he⟩ := nonempty_of_measureReal_ne_zero hw.ne'
   exact (show seg x w.length = w from he) ▸ hx w.length
 
-private theorem support_bound (T : Tree) (n : ℕ) :
-    μ.real {x | Path T x} ≤ ((levelWords (supported T) n).card : ℝ) / 2^n := by
+theorem support_sum (T : Tree) (n : ℕ) :
+    μ.real {x | Path T x} ≤ ∑ w ∈ levelWords (supported T) n,
+      μ.real ({x | Path T x} ∩ cylinder w) := by
   let A (w : Word) := {x | Path T x} ∩ cylinder w
   have sub : levelWords (supported T) n ⊆ levelWords T n := by
     intro w hw
@@ -36,9 +37,15 @@ private theorem support_bound (T : Tree) (n : ℕ) :
       intro w hw hn
       exact le_antisymm (le_of_not_gt fun hp =>
         hn (mem_levelWords.mpr ⟨hp, (mem_levelWords.mp hw).2⟩)) measureReal_nonneg
+
+theorem support_bound (T : Tree) (n : ℕ) :
+    μ.real {x | Path T x} ≤ ((levelWords (supported T) n).card : ℝ) / 2^n := by
+  calc
+    _ ≤ _ := support_sum T n
     _ ≤ ∑ _w ∈ levelWords (supported T) n, (1 : ℝ) / 2^n := by
       refine Finset.sum_le_sum fun w hw => ?_
-      have h : μ.real (A w) ≤ μ.real (cylinder w) := measureReal_mono Set.inter_subset_right
+      have h : μ.real ({x | Path T x} ∩ cylinder w) ≤ μ.real (cylinder w) :=
+        measureReal_mono Set.inter_subset_right
       rwa [cylinder_mass, (mem_levelWords.mp hw).2] at h
     _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_one]
 
@@ -69,7 +76,7 @@ theorem many_supported {d : ℕ} (hd : 2 ≤ d) (T : Tree)
   obtain ⟨r, _, hr⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd'
   exact hnd ⟨r, hr⟩
 
-private theorem cylinder_pos (v : Word) : 0 < μ.real (cylinder v) := by
+theorem cylinder_pos (v : Word) : 0 < μ.real (cylinder v) := by
   rw [cylinder_mass]
   exact div_pos zero_lt_one (pow_pos zero_lt_two _)
 

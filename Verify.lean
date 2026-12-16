@@ -21,6 +21,8 @@ import all Positive_Trees.Cutoff
 import all Positive_Trees.DNC
 import all Positive_Trees.DNCPrograms
 import all Positive_Trees.Definable
+import all Positive_Trees.DegreeCoding
+import all Positive_Trees.DegreeDefs
 import all Positive_Trees.Deletion
 import all Positive_Trees.Denial
 import all Positive_Trees.Density
@@ -39,10 +41,16 @@ import all Positive_Trees.EffectivePadding
 import all Positive_Trees.EffectivePath
 import all Positive_Trees.EffectiveTests
 import all Positive_Trees.EffectiveTransfer
+import all Positive_Trees.EndpointBlocks
 import all Positive_Trees.EndpointBoxes
+import all Positive_Trees.EndpointComplexity
+import all Positive_Trees.EndpointDegrees
+import all Positive_Trees.EndpointHalting
+import all Positive_Trees.EndpointJoin
 import all Positive_Trees.EndpointPA
 import all Positive_Trees.EndpointSearch
 import all Positive_Trees.Enumeration
+import all Positive_Trees.EvenExtractor
 import all Positive_Trees.Extraction
 import all Positive_Trees.ExtractionThreshold
 import all Positive_Trees.FailureTree
@@ -58,7 +66,9 @@ import all Positive_Trees.Forcing
 import all Positive_Trees.FourWords
 import all Positive_Trees.FrameBridge
 import all Positive_Trees.Frequent
+import all Positive_Trees.FullRows
 import all Positive_Trees.HalfChoice
+import all Positive_Trees.Halting
 import all Positive_Trees.Hit
 import all Positive_Trees.HitEnumeration
 import all Positive_Trees.Ideal
@@ -94,7 +104,11 @@ import all Positive_Trees.Rank
 import all Positive_Trees.Relative
 import all Positive_Trees.Requests
 import all Positive_Trees.Reservoir
+import all Positive_Trees.Saturation
 import all Positive_Trees.Separation
+import all Positive_Trees.SeparatorBoxes
+import all Positive_Trees.SeparatorSearch
+import all Positive_Trees.SeparatorStage
 import all Positive_Trees.SharpBoxes
 import all Positive_Trees.SharpCover
 import all Positive_Trees.SharpExample
@@ -208,6 +222,25 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #check Positive_Trees.endpoint_rows_pa
 #check Positive_Trees.endpoint_rows_infinite
 #check Positive_Trees.infinite_fibers_of_pa
+#check Positive_Trees.halting
+#check Positive_Trees.SameDegree
+#check Positive_Trees.IsPi02
+#check Positive_Trees.Sharp.saturatedAt
+#check Positive_Trees.Sharp.saturated
+#check Positive_Trees.Separator.fullRows
+#check Positive_Trees.Separator.support_separator_computes_halting
+#check Positive_Trees.Separator.separator_computes_halting
+#check Positive_Trees.Separator.endpoint_computes_halting
+#check Positive_Trees.Separator.nonfull_computes_halting
+#check Positive_Trees.Separator.full_rows_equiv_halting
+#check Positive_Trees.Separator.exact_and_full_infinite
+#check Positive_Trees.Separator.saturated_infinite
+#check Positive_Trees.endpoint_rows_pi02
+#check Positive_Trees.realize_endpoint_degree
+#check Positive_Trees.endpoint_degree_iff
+#check Positive_Trees.late_hit
+#check Positive_Trees.pa_of_halting
+#check Positive_Trees.halting_not_computable
 #check Positive_Trees.pa_family
 #check Positive_Trees.PADegree.perfect_of_bound
 #check Positive_Trees.constant_first_bits
@@ -268,6 +301,25 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #print axioms Positive_Trees.endpoint_rows_pa
 #print axioms Positive_Trees.endpoint_rows_infinite
 #print axioms Positive_Trees.infinite_fibers_of_pa
+#print axioms Positive_Trees.halting
+#print axioms Positive_Trees.SameDegree
+#print axioms Positive_Trees.IsPi02
+#print axioms Positive_Trees.Sharp.saturatedAt
+#print axioms Positive_Trees.Sharp.saturated
+#print axioms Positive_Trees.Separator.fullRows
+#print axioms Positive_Trees.Separator.support_separator_computes_halting
+#print axioms Positive_Trees.Separator.separator_computes_halting
+#print axioms Positive_Trees.Separator.endpoint_computes_halting
+#print axioms Positive_Trees.Separator.nonfull_computes_halting
+#print axioms Positive_Trees.Separator.full_rows_equiv_halting
+#print axioms Positive_Trees.Separator.exact_and_full_infinite
+#print axioms Positive_Trees.Separator.saturated_infinite
+#print axioms Positive_Trees.endpoint_rows_pi02
+#print axioms Positive_Trees.realize_endpoint_degree
+#print axioms Positive_Trees.endpoint_degree_iff
+#print axioms Positive_Trees.late_hit
+#print axioms Positive_Trees.pa_of_halting
+#print axioms Positive_Trees.halting_not_computable
 #print axioms Positive_Trees.pa_family
 #print axioms Positive_Trees.PADegree.perfect_of_bound
 #print axioms Positive_Trees.constant_first_bits

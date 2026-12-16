@@ -34,7 +34,7 @@ private theorem block_bit (x : RealCode) {i m : ℕ} (hi : i < m) :
       congr 1
       omega
 
-private theorem block_eq {x y : RealCode} {m : ℕ} :
+theorem block_eq {x y : RealCode} {m : ℕ} :
     block x m = block y m ↔ ∀ i < m, x i = y i := by
   constructor
   · intro h i hi
