@@ -1,5 +1,6 @@
 module
 
+public import Positive_Trees.ArbitraryUpper
 public import Positive_Trees.ArrayRank
 public import Positive_Trees.Average
 public import Positive_Trees.BadFormula
@@ -37,6 +38,9 @@ public import Positive_Trees.EffectivePadding
 public import Positive_Trees.EffectivePath
 public import Positive_Trees.EffectiveTests
 public import Positive_Trees.EffectiveTransfer
+public import Positive_Trees.EndpointBoxes
+public import Positive_Trees.EndpointPA
+public import Positive_Trees.EndpointSearch
 public import Positive_Trees.Enumeration
 public import Positive_Trees.Extraction
 public import Positive_Trees.ExtractionThreshold
@@ -57,6 +61,8 @@ public import Positive_Trees.HalfChoice
 public import Positive_Trees.Hit
 public import Positive_Trees.HitEnumeration
 public import Positive_Trees.Ideal
+public import Positive_Trees.IndividualLower
+public import Positive_Trees.IndividualThreshold
 public import Positive_Trees.LabelSelection
 public import Positive_Trees.LabelStep
 public import Positive_Trees.Missed
@@ -73,6 +79,7 @@ public import Positive_Trees.PABinary
 public import Positive_Trees.PADefs
 public import Positive_Trees.PADegree
 public import Positive_Trees.PAFamily
+public import Positive_Trees.PAInfinite
 public import Positive_Trees.Packet
 public import Positive_Trees.Padding
 public import Positive_Trees.Paths
@@ -102,6 +109,8 @@ public import Positive_Trees.StemOpen
 public import Positive_Trees.StemProgram
 public import Positive_Trees.StemStart
 public import Positive_Trees.StemTransfer
+public import Positive_Trees.SupportTest
+public import Positive_Trees.SupportTestTable
 public import Positive_Trees.TableStage
 public import Positive_Trees.TestFormula
 public import Positive_Trees.Threshold

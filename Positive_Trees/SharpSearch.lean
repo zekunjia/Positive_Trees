@@ -54,7 +54,7 @@ private theorem outside_prim (a : Code) : PrimrecPred (outside a) := by
 def mark (a : Code) (ps : Programs) (i e : ℕ) (v : Cell) : Prop :=
   outside a v ∨ ∃ p ∈ ps, p.evalPrefix (p.snapshot v.length) (raw v) v.length e = some i
 
-private theorem mark_prim (a : Code) (ps : Programs) :
+theorem mark_prim (a : Code) (ps : Programs) :
     PrimrecRel (fun v (p : ℕ × ℕ) => mark a ps p.1 p.2 v) := by
   induction ps with
   | nil =>
@@ -116,13 +116,12 @@ private theorem scan_prim (a : Code) (ps : Programs) (d : ℕ) : Primrec₂ (sca
 
 /-- The finite search uses only bounded simulations, not the measures
 of subsets of the path spaces. -/
-theorem diagonal {d : ℕ} {a : Code} {ps : Programs} (hd : 2 ≤ d)
-    (h : ∀ e, ∃ n, ∀ v ∈ cells n, ∃ i < d, mark a ps i e v) :
+theorem diagonal_of_robust {d : ℕ} {a : Code} {ps : Programs}
+    (h : ∀ e, ∃ n, ∃ i < d, robust a ps d e n i) :
     ∃ e i n, i ∈ eval (ofNat Code e) e ∧ robust a ps d e n i := by
   have hp := Partrec.nat_iff.mp (Partrec.rfindOpt (scan_prim a ps d).to_comp)
   obtain ⟨c, hc⟩ := exists_code.mp hp
-  obtain ⟨n, hn⟩ := h (encode c)
-  obtain ⟨i, hi, hr⟩ := robust_of_total hd hn
+  obtain ⟨n, i, hi, hr⟩ := h (encode c)
   have hd' : (Nat.rfindOpt (scan a ps d (encode c))).Dom := by
     exact Nat.rfindOpt_dom.mpr ⟨Nat.pair n i, i, by simp [scan, hi, hr]⟩
   obtain ⟨b, hb⟩ := Part.dom_iff_mem.mp hd'
@@ -135,5 +134,13 @@ theorem diagonal {d : ℕ} {a : Code} {ps : Programs} (hd : 2 ≤ d)
       obtain rfl := Option.some.inj hz
       exact hh.2
     · cases hz
+
+theorem diagonal {d : ℕ} {a : Code} {ps : Programs} (hd : 2 ≤ d)
+    (h : ∀ e, ∃ n, ∀ v ∈ cells n, ∃ i < d, mark a ps i e v) :
+    ∃ e i n, i ∈ eval (ofNat Code e) e ∧ robust a ps d e n i := by
+  apply diagonal_of_robust
+  intro e
+  obtain ⟨n, hn⟩ := h e
+  exact ⟨n, robust_of_total hd hn⟩
 
 end Positive_Trees.Sharp

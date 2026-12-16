@@ -1,6 +1,7 @@
 module
 
 import Positive_Trees
+import all Positive_Trees.ArbitraryUpper
 import all Positive_Trees.ArrayRank
 import all Positive_Trees.Average
 import all Positive_Trees.BadFormula
@@ -38,6 +39,9 @@ import all Positive_Trees.EffectivePadding
 import all Positive_Trees.EffectivePath
 import all Positive_Trees.EffectiveTests
 import all Positive_Trees.EffectiveTransfer
+import all Positive_Trees.EndpointBoxes
+import all Positive_Trees.EndpointPA
+import all Positive_Trees.EndpointSearch
 import all Positive_Trees.Enumeration
 import all Positive_Trees.Extraction
 import all Positive_Trees.ExtractionThreshold
@@ -58,6 +62,8 @@ import all Positive_Trees.HalfChoice
 import all Positive_Trees.Hit
 import all Positive_Trees.HitEnumeration
 import all Positive_Trees.Ideal
+import all Positive_Trees.IndividualLower
+import all Positive_Trees.IndividualThreshold
 import all Positive_Trees.LabelSelection
 import all Positive_Trees.LabelStep
 import all Positive_Trees.Missed
@@ -74,6 +80,7 @@ import all Positive_Trees.PABinary
 import all Positive_Trees.PADefs
 import all Positive_Trees.PADegree
 import all Positive_Trees.PAFamily
+import all Positive_Trees.PAInfinite
 import all Positive_Trees.Packet
 import all Positive_Trees.Padding
 import all Positive_Trees.Paths
@@ -103,6 +110,8 @@ import all Positive_Trees.StemOpen
 import all Positive_Trees.StemProgram
 import all Positive_Trees.StemStart
 import all Positive_Trees.StemTransfer
+import all Positive_Trees.SupportTest
+import all Positive_Trees.SupportTestTable
 import all Positive_Trees.TableStage
 import all Positive_Trees.TestFormula
 import all Positive_Trees.Threshold
@@ -150,6 +159,8 @@ run_cmd do
   if count == 0 then throwError "Empty audit"
   logInfo m!"Checked {count} declarations in {found.toList.length} modules; axioms: {used.toList}"
 
+example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := inferInstance
+
 #check Positive_Trees.exists_pminus_not_pplain
 #check Positive_Trees.exists_pminus_witness
 #check Positive_Trees.Packet.extension
@@ -185,6 +196,18 @@ run_cmd do
 #check Positive_Trees.dnc_extractor_family
 #check Positive_Trees.dnc_extraction_threshold
 #check Positive_Trees.individual_trees_extractor
+#check Positive_Trees.individual_extractor_family
+#check Positive_Trees.individual_binary_extractor
+#check Positive_Trees.no_finite_dnc_arbitrary
+#check Positive_Trees.no_finite_binary_dnc_arbitrary
+#check Positive_Trees.individual_extraction_threshold
+#check Positive_Trees.arbitrary_extraction_threshold
+#check Positive_Trees.computable_table_of_lower_mass
+#check Positive_Trees.no_dnc_of_computable_table
+#check Positive_Trees.endpointRows
+#check Positive_Trees.endpoint_rows_pa
+#check Positive_Trees.endpoint_rows_infinite
+#check Positive_Trees.infinite_fibers_of_pa
 #check Positive_Trees.pa_family
 #check Positive_Trees.PADegree.perfect_of_bound
 #check Positive_Trees.constant_first_bits
@@ -233,6 +256,18 @@ run_cmd do
 #print axioms Positive_Trees.dnc_extractor_family
 #print axioms Positive_Trees.dnc_extraction_threshold
 #print axioms Positive_Trees.individual_trees_extractor
+#print axioms Positive_Trees.individual_extractor_family
+#print axioms Positive_Trees.individual_binary_extractor
+#print axioms Positive_Trees.no_finite_dnc_arbitrary
+#print axioms Positive_Trees.no_finite_binary_dnc_arbitrary
+#print axioms Positive_Trees.individual_extraction_threshold
+#print axioms Positive_Trees.arbitrary_extraction_threshold
+#print axioms Positive_Trees.computable_table_of_lower_mass
+#print axioms Positive_Trees.no_dnc_of_computable_table
+#print axioms Positive_Trees.endpointRows
+#print axioms Positive_Trees.endpoint_rows_pa
+#print axioms Positive_Trees.endpoint_rows_infinite
+#print axioms Positive_Trees.infinite_fibers_of_pa
 #print axioms Positive_Trees.pa_family
 #print axioms Positive_Trees.PADegree.perfect_of_bound
 #print axioms Positive_Trees.constant_first_bits
