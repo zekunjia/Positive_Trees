@@ -4,6 +4,8 @@ public import Positive_Trees.ArrayRank
 public import Positive_Trees.Average
 public import Positive_Trees.BadFormula
 public import Positive_Trees.Basic
+public import Positive_Trees.BinaryChoice
+public import Positive_Trees.BlockCover
 public import Positive_Trees.BranchChoice
 public import Positive_Trees.Canonical
 public import Positive_Trees.Classification
@@ -38,6 +40,7 @@ public import Positive_Trees.Enumeration
 public import Positive_Trees.Extraction
 public import Positive_Trees.FailureTree
 public import Positive_Trees.FairMeasure
+public import Positive_Trees.FiniteCandidates
 public import Positive_Trees.FiniteChoice
 public import Positive_Trees.FiniteDNC
 public import Positive_Trees.Flow
@@ -45,6 +48,7 @@ public import Positive_Trees.FlowChoice
 public import Positive_Trees.FlowCode
 public import Positive_Trees.FlowDefs
 public import Positive_Trees.Forcing
+public import Positive_Trees.FourWords
 public import Positive_Trees.FrameBridge
 public import Positive_Trees.Frequent
 public import Positive_Trees.HalfChoice
@@ -87,6 +91,7 @@ public import Positive_Trees.StemOpen
 public import Positive_Trees.StemProgram
 public import Positive_Trees.StemStart
 public import Positive_Trees.StemTransfer
+public import Positive_Trees.TableStage
 public import Positive_Trees.TestFormula
 public import Positive_Trees.Threshold
 public import Positive_Trees.Transfer

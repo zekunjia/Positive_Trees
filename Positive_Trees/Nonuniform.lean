@@ -1,7 +1,7 @@
 module
 
 public import Positive_Trees.HalfChoice
-public import Positive_Trees.FlowChoice
+public import Positive_Trees.PADegree
 public import Positive_Trees.Requests
 
 @[expose] public section
@@ -92,15 +92,38 @@ theorem uniform_paths_compute_perfect {s : RealCode} (hs : computes ∅ s)
   obtain ⟨r, hr, pr, _⟩ := solve O g hg hy
   exact ⟨r, hr, pr⟩
 
-private theorem first_of_prepend {O : Tapes} {w : ℕ → Word}
-    (hw : Total O (fun k => encode (w k))) (x : RealCode) :
-    computes O (fun k => Translations.prepend (w k) x 0) := by
-  have hp := (Primrec.dom_bool Bool.toNat).comp
-    ((Primrec.list_getD (x 0)).comp Search.pr_word (.const 0))
-  apply Nat.RecursiveIn.of_eq ((Total.prim hp).comp hw)
-  intro k
-  simp only [tape, Search.word_encode]
-  cases w k <;> rfl
+private theorem table_of_words {G : RealCode} {w : ℕ → Word}
+    (hw : Total {tape G} (fun i => encode (w i))) :
+    computes {tape G} (fun n => Translations.prepend (w n.unpair.1) (row G 0) n.unpair.2) := by
+  let W (n : ℕ) := Search.word n.unpair.1
+  have pw : Primrec W := Search.pr_word.comp (Primrec.fst.comp Primrec.unpair)
+  have len := Primrec.list_length.comp pw
+  have pos := Primrec.snd.comp Primrec.unpair
+  have shift := Primrec.nat_sub.comp pos len
+  have read : Total {tape G} (fun n => (G n).toNat) := .oracle _ (Set.mem_singleton _)
+  have input := (hw.comp Total.left).pair Total.right
+  have tail := read.comp ((Total.const 0).pair ((Total.prim shift).comp input))
+  have pick := Primrec.ite ((Primrec.nat_lt.comp pos len).comp (Primrec.fst.comp Primrec.unpair))
+    (((Primrec.dom_bool Bool.toNat).comp ((Primrec.list_getD false).comp pw pos)).comp
+      (Primrec.fst.comp Primrec.unpair)) (Primrec.snd.comp Primrec.unpair)
+  apply Nat.RecursiveIn.of_eq ((Total.prim pick).comp (input.pair tail))
+  intro n
+  by_cases h : n.unpair.2 < (w n.unpair.1).length <;>
+    simp [tape, W, Translations.prepend, row, h, List.getD_eq_getElem?_getD]
+
+private theorem no_uniform_words {G : RealCode} {C : ℕ → Tree}
+    (hn : ¬ ∃ y, computes {tape G} y ∧ ∀ i, Path (C i) (row y i)) :
+    ¬ ∃ w : ℕ → Word, Total {tape G} (fun i => encode (w i)) ∧
+      ∀ i, ArraySolution (C i) (Translations.translate (w i) G) := by
+  rintro ⟨w, hw, hs⟩
+  let y : RealCode := fun n => Translations.prepend (w n.unpair.1) (row G 0) n.unpair.2
+  refine hn ⟨y, table_of_words hw, fun i => ?_⟩
+  have hy : row y i = row (Translations.translate (w i) G) 0 := by
+    rw [Translations.row_translate]
+    funext j
+    simp only [y, row, Nat.unpair_pair]
+  rw [hy]
+  exact (hs i).1 0
 
 /-- For the fixed tree, neither a uniform choice of one path per request nor
 a uniform choice of prefix words is possible while avoiding perfect subtrees. -/
@@ -115,19 +138,12 @@ theorem nonuniform_choices :
   obtain ⟨z, hz, ht, hi, decode⟩ := ChoiceTree.flow_instance
   obtain ⟨c, ce, cc, cw, solve⟩ := ChoiceTree.encode_path hz ht hi
   refine ⟨c, ce, cc, cw, fun G avoid => ?_⟩
-  have no (Y : ℕ → RealCode) (hy : computes {tape G} (fun k => Y k 0))
-      (h : ∀ k, Path (unpack (c k)) (Y k)) : False := by
-    obtain ⟨x, hx, he⟩ := solve _ Y hy h
+  have hn : ¬ ∃ y, computes {tape G} y ∧ ∀ i, Path (unpack (c i)) (row y i) := by
+    rintro ⟨y, hy, h⟩
+    obtain ⟨x, hx, he⟩ := solve _ (row y) (ChoiceTree.first_bits hy) h
     obtain ⟨r, hr, hp⟩ := decode _ _ hx he
     exact avoid r hr hp
-  constructor
-  · rintro ⟨g, hg, h⟩
-    exact no (row g) (ChoiceTree.first_bits hg) h
-  · rintro ⟨w, hw, h⟩
-    apply no (fun k => Translations.prepend (w k) (row G 0)) (first_of_prepend hw _)
-    intro k
-    rw [← Translations.row_translate]
-    exact (h k).1 0
+  exact ⟨hn, no_uniform_words hn⟩
 
 /-- For the same list and oracle, prefixing works separately for each tree,
 but neither one path per tree nor suitable prefix words can be computed
@@ -148,5 +164,67 @@ theorem separate_but_not_uniform :
   obtain ⟨G, hG, ha, hn, hd⟩ := separate_translations ht
     (fun k => ⟨1, fun n => by simpa only [pow_one] using hw k n⟩)
   exact ⟨c, hc, ht, hw, G, hG, ha, hn, hd, h G hn⟩
+
+private theorem positive_of_half {T : Tree} (h : 1 / 2 ≤ Fair.μ.real {x | Path T x}) :
+    Positive T := by
+  refine ⟨1, fun n => ?_⟩
+  have sub : {x | Path T x} ⊆ {x | T (seg x n)} := fun _ hx => hx n
+  have hl := h.trans (MeasureTheory.measureReal_mono sub)
+  rw [Fair.level_mass, div_le_div_iff₀ zero_lt_two (pow_pos zero_lt_two _),
+    one_mul, mul_comm] at hl
+  rw [pow_one]
+  exact_mod_cast hl
+
+/-- One non-PA sequence through the fixed tree gives separate solutions to
+all computable positive trees by prefixing. For every real q below one,
+some uniformly computable list of trees of measure at least q admits
+neither a path table nor suitable prefix words computable from that sequence. -/
+theorem universal_separate_choice :
+    ∃ G, ArraySolution (unpack Small.code) G ∧
+      (∀ s : RealCode, computes ∅ s → Closed (unpack s) → Positive (unpack s) →
+        ∃ w, computes {tape G} (Translations.translate w G) ∧
+          ArraySolution (unpack s) (Translations.translate w G)) ∧
+      (∀ r, computes {tape G} r → ¬ PerfectInside (unpack Small.code) (unpack r)) ∧
+      (∀ h, computes {tape G} h → (∀ j, Path (unpack Small.code) (row h j)) →
+        (derived (Packet.arrayClosure h)).Finite) ∧
+      ¬ PADegree {tape G} ∧
+      ∀ q : ℝ, q < 1 → ∃ c : ℕ → RealCode, Computable₂ c ∧
+        (∀ i, Closed (unpack (c i))) ∧
+        (∀ i, q ≤ Fair.μ.real {x | Path (unpack (c i)) x}) ∧
+        (∀ O : Tapes, (∃ y, computes O y ∧ ∀ i, Path (unpack (c i)) (row y i)) ↔ PADegree O) ∧
+        (∀ i, ∃ w, computes {tape G} (Translations.translate w G) ∧
+          ArraySolution (unpack (c i)) (Translations.translate w G)) ∧
+        (¬ ∃ y, computes {tape G} y ∧ ∀ i, Path (unpack (c i)) (row y i)) ∧
+        ¬ ∃ w : ℕ → Word, Total {tape G} (fun i => encode (w i)) ∧
+          ∀ i, ArraySolution (unpack (c i)) (Translations.translate (w i) G) := by
+  classical
+  let T (i : ℕ) := unpack (Construction.listing ∅ i)
+  let C (i : ℕ) := if Closed (T i) ∧ Positive (T i) then T i else unpack Small.code
+  have good (i : ℕ) : Closed (C i) ∧ Positive (C i) := by
+    unfold C
+    split
+    · assumption
+    · exact ⟨Small.code_closed, Small.code_positive⟩
+  obtain ⟨G, hg, hw, hn, hd⟩ :=
+    separate_translations (fun i => (good i).1) (fun i => (good i).2)
+  have all (s : RealCode) (hs : computes ∅ s) (hc : Closed (unpack s))
+      (hp : Positive (unpack s)) :
+      ∃ w, computes {tape G} (Translations.translate w G) ∧
+        ArraySolution (unpack s) (Translations.translate w G) := by
+    obtain ⟨i, hi⟩ := Construction.listing_complete (z := s) Set.finite_empty hs
+    simpa only [C, T, hi, ite_eq_left (And.intro hc hp)] using hw i
+  have np : ¬ PADegree {tape G} := by
+    intro pa
+    obtain ⟨z, hz, ht, hi, decode⟩ := ChoiceTree.flow_instance
+    obtain ⟨x, hx, hpx⟩ := pa z hz ht hi
+    obtain ⟨r, hr, hpr⟩ := decode _ x hx hpx
+    exact hn r hr hpr
+  refine ⟨G, hg, all, hn, hd, np, fun q hq => ?_⟩
+  obtain ⟨c, hc, ht, hm, he⟩ := pa_family (max_lt hq (by norm_num : (1 : ℝ) / 2 < 1))
+  have no := mt (he {tape G}).mp np
+  refine ⟨c, hc, ht, fun i => (le_max_left _ _).trans (hm i), he, fun i => ?_,
+    no, no_uniform_words no⟩
+  exact all (c i) ((computes_empty_iff _).mpr (hc.comp (.const i) .id)) (ht i)
+    (positive_of_half ((le_max_right _ _).trans (hm i)))
 
 end Positive_Trees

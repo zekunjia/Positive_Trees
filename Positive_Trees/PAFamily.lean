@@ -13,11 +13,11 @@ namespace DNCFamily
 open Denumerable Nat.Partrec Nat.Partrec.Code
 
 /-- Read the first `m` bits, most significant first. -/
-private def block (x : RealCode) : ℕ → ℕ
+def block (x : RealCode) : ℕ → ℕ
   | 0 => 0
   | m+1 => Nat.bit (x m) (block x m)
 
-private theorem block_lt (x : RealCode) (m : ℕ) : block x m < 2^m := by
+theorem block_lt (x : RealCode) (m : ℕ) : block x m < 2^m := by
   induction m with
   | zero => simp [block]
   | succ m ih => exact Nat.bit_lt_two_pow_succ_iff.mpr ih
@@ -46,10 +46,10 @@ private theorem block_eq {x y : RealCode} {m : ℕ} :
     | zero => rfl
     | succ m ih => rw [block, block, ih (fun i hi => h i (by omega)), h m (by omega)]
 
-private def digits (m v i : ℕ) : Bool :=
+def digits (m v i : ℕ) : Bool :=
   decide (i < m) && v.testBit (m - 1 - i)
 
-private theorem block_digits {m v : ℕ} (hv : v < 2^m) : block (digits m v) m = v := by
+theorem block_digits {m v : ℕ} (hv : v < 2^m) : block (digits m v) m = v := by
   apply Nat.eq_of_testBit_eq
   intro i
   by_cases hi : i < m
@@ -58,7 +58,7 @@ private theorem block_digits {m v : ℕ} (hv : v < 2^m) : block (digits m v) m =
   · have h := Nat.pow_le_pow_right (by decide : 0 < 2) (Nat.le_of_not_lt hi)
     rw [Nat.testBit_lt_two_pow ((block_lt _ _).trans_le h), Nat.testBit_lt_two_pow (hv.trans_le h)]
 
-private def value (m : ℕ) (w : Word) := block (fun i => w.getD i false) m
+def value (m : ℕ) (w : Word) := block (fun i => w.getD i false) m
 
 private theorem value_prim (m : ℕ) : Primrec (value m) := by
   induction m with
@@ -83,7 +83,7 @@ private theorem block_total {O : Tapes} {g : RealCode} (hg : computes O g) (m : 
     intro e
     simp only [Nat.unpair_pair, block, Nat.bit_val, row, id_eq]
 
-private theorem digits_prim (m : ℕ) : Primrec₂ (digits m) := by
+theorem digits_prim (m : ℕ) : Primrec₂ (digits m) := by
   have pow : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.mp Nat.Primrec.pow
   have bit : PrimrecPred (fun p : ℕ × ℕ => p.1 / 2^(m - 1 - p.2) % 2 = 1) :=
     Primrec.eq.comp (Primrec.nat_mod.comp (Primrec.nat_div.comp .fst
@@ -92,7 +92,8 @@ private theorem digits_prim (m : ℕ) : Primrec₂ (digits m) := by
   intro v i
   simp only [digits, Nat.testBit_eq_decide_div_mod_eq]
 
-private def table (m : ℕ) (f : ℕ → ℕ) (j : ℕ) : Bool := digits m (f j.unpair.1) j.unpair.2
+/-- Write each value in an `m`-bit row followed by zeros. -/
+def table (m : ℕ) (f : ℕ → ℕ) (j : ℕ) : Bool := digits m (f j.unpair.1) j.unpair.2
 
 private theorem computes_table {O : Tapes} {f : ℕ → ℕ} (hf : Total O f) (m : ℕ) :
     computes O (table m f) := by
@@ -102,18 +103,19 @@ private theorem computes_table {O : Tapes} {f : ℕ → ℕ} (hf : Total O f) (m
   intro j
   simp only [Nat.unpair_pair, tape, table]
 
-/- At level n we use only n steps of the diagonal computation. The length
-guard ensures that the value cannot change once a word has been rejected. -/
-private def reject (m e : ℕ) (w : Word) : Prop :=
+/-- Reject a word once its first `m` bits match the diagonal value
+at the stage given by the word's length. -/
+def reject (m e : ℕ) (w : Word) : Prop :=
   m ≤ w.length ∧ evaln w.length (ofNat Code e) e = some (value m w)
 
-private instance (m e : ℕ) (w : Word) : Decidable (reject m e w) := by
+instance (m e : ℕ) (w : Word) : Decidable (reject m e w) := by
   unfold reject
   infer_instance
 
-private def codes (m e j : ℕ) : Bool := decide (¬reject m e (Search.word j))
+/-- Code for the tree whose paths avoid the diagonal value in the first `m` bits. -/
+def codes (m e j : ℕ) : Bool := decide (¬reject m e (Search.word j))
 
-private theorem uniform (m : ℕ) : Computable₂ (codes m) := by
+theorem uniform (m : ℕ) : Computable₂ (codes m) := by
   have hl : Primrec (fun p : ℕ × Word => p.2.length) := Primrec.list_length.comp .snd
   have hr : PrimrecRel (reject m) :=
     (Primrec.nat_le.comp (.const m) hl).and (Primrec.eq.comp
@@ -125,7 +127,7 @@ private theorem mem (m e : ℕ) (w : Word) :
     unpack (codes m e) w ↔ ¬reject m e w := by
   simp [unpack, codes]
 
-private theorem closed (m e : ℕ) : Closed (unpack (codes m e)) := by
+theorem closed (m e : ℕ) : Closed (unpack (codes m e)) := by
   intro s t h ht
   rw [mem] at ht ⊢
   rintro ⟨hl, he⟩
@@ -138,7 +140,7 @@ private theorem closed (m e : ℕ) : Closed (unpack (codes m e)) := by
   rw [hv] at he
   exact ht ⟨hl.trans h.length_le, evaln_mono h.length_le he⟩
 
-private theorem path_iff (m e : ℕ) (x : RealCode) :
+theorem path_iff (m e : ℕ) (x : RealCode) :
     Path (unpack (codes m e)) x ↔ block x m ∉ eval (ofNat Code e) e := by
   have hv (n : ℕ) (h : m ≤ n) : value m (seg x n) = block x m := by
     apply block_eq.mpr
@@ -155,7 +157,7 @@ private theorem path_iff (m e : ℕ) (x : RealCode) :
     rw [hv _ hn] at h
     exact he (evaln_sound h)
 
-private theorem table_iff (m : ℕ) (O : Tapes) :
+theorem table_iff (m : ℕ) (O : Tapes) :
     (∃ g, computes O g ∧ ∀ i, Path (unpack (codes m i)) (row g i)) ↔
       ∃ f, Total O f ∧ FiniteDNC (2^m) f := by
   constructor
@@ -169,7 +171,7 @@ private theorem table_iff (m : ℕ) (O : Tapes) :
     rw [path_iff, hrow, block_digits (hlt i)]
     exact hd i
 
-/- For each level, dropping the common initial block is injective on the
+/-- For each level, dropping the common initial block is injective on the
 rejected words, so we lose at most one cylinder. -/
 private theorem reject_bound (m e n : ℕ) : 2^m * width (reject m e) n ≤ 2^n := by
   let S := levelWords (reject m e) n
@@ -201,7 +203,7 @@ private theorem reject_bound (m e n : ℕ) : 2^m * width (reject m e) n ≤ 2^n 
     simp [width, ← Nat.pow_add, Nat.add_sub_of_le hm]
   · simp [Finset.not_nonempty_iff_eq_empty.mp hs]
 
-private theorem bound (m e n : ℕ) :
+theorem bound (m e n : ℕ) :
     (2^m - 1) * 2^n ≤ 2^m * width (unpack (codes m e)) n := by
   have hsum : width (reject m e) n + width (unpack (codes m e)) n = 2^n := by
     rw [show unpack (codes m e) = fun w => ¬reject m e w from

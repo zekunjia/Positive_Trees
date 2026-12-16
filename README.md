@@ -75,6 +75,7 @@ In a principle interpreted in $`J`$, both the input tree and the output must hav
 | **Countably many trees.** Given a positive tree $`W`$ and countably many positive trees $`T_i`$, there is a sequence of distinct paths through $`W`$ that computes such a sequence for each $`T_i`$, with a separate reduction for each $`i`$. | [`Translations.master`](Positive_Trees/Requests.lean#L34) |
 | **[Nonuniformity](#why-the-reductions-cannot-be-uniform).** There is a uniformly computable list of trees, each of measure at least $`1/2`$, such that any oracle computing a single table of paths computes a perfect subtree $`R\subseteq S`$ with $`\mu([R])\ge 1/4`$. | [`table_preserves_measure`](Positive_Trees/Nonuniform.lean#L66) with $`k=1`$ |
 | **[PA degrees](#pa-degrees-and-uniform-path-tables).** For each real $`q<1`$, some uniformly computable list of trees of measure at least $`q`$ admits a single oracle-computable table of paths exactly for oracles of PA degree. | [`pa_family`](Positive_Trees/PADegree.lean#L15) |
+| **[One oracle for all computable positive trees](#one-oracle-for-all-computable-positive-trees).** A single non-PA oracle $`G`$ computes a sequence of distinct paths through each such tree separately, yet for every $`q<1`$ some uniformly computable list of trees of measure at least $`q`$ has no $`G`$-computable path table. | [`universal_separate_choice`](Positive_Trees/Nonuniform.lean#L182) |
 
 The same ideal also fails $`\mathsf{P}^+`$, $`\mathsf{WKL}`$ and the one-path principle for the [finite cut condition](#finite-cuts) ([`exists_pminus_separations`](Positive_Trees/Requests.lean#L68)). Indeed, each of these principles implies $`\mathsf{P}`$ in every Turing ideal (`IsIdeal.not_plain_consequences`).
 
@@ -174,7 +175,7 @@ Given countably many other positive trees $`C_k`$, [`Translations.master_preserv
 - $`G`$ computes no perfect subtree of $`S`$.
 - The closure of the range of every $`G`$-computable sequence of paths through $`S`$ has only finitely many accumulation points.
 
-For [`separate_choices`](Positive_Trees/Nonuniform.lean#L34), take $`T=S`$ and repeat the triple $`(S,0,\varnothing)`$ in `Translations.master_preserving`. The resulting $`G`$ depends on the list. The last two conclusions follow from `Packet.excludes` and `Packet.array_rank` at depth one.
+For [`separate_choices`](Positive_Trees/Nonuniform.lean#L34), take $`T=S`$ and repeat the triple $`(S,0,\varnothing)`$ in `Translations.master_preserving`. Here $`G`$ may depend on the list. The last two conclusions follow from `Packet.excludes` and `Packet.array_rank` at depth one.
 
 ### Why the reductions cannot be uniform
 
@@ -182,7 +183,7 @@ A list of trees $`(C_i)`$ is uniformly computable if one algorithm decides $`\si
 
 **Quantitative form.** Fix a computable tree $`T`$ and a [finite cut bound](#finite-cuts) $`B_{s,k}(T)`$. There is a uniformly computable list $`(C_i)`$ with $`\mu([C_i])\ge 1/2`$ for all $`i`$ such that, for **any** paths $`Y_i\in[C_i]`$, every oracle computing just $`i\mapsto Y_i(0)`$ computes a perfect subtree $`R\subseteq T`$ satisfying $`B_{s,k+1}(R)`$ ([`first_bits_preserve_bound`](Positive_Trees/Nonuniform.lean#L49)). The list may depend on $`T,s,k`$.
 
-At $`s=1`$, if $`\mu([T])\ge 2^{-k}`$, a single table of paths therefore suffices to compute $`R`$ with $`\mu([R])\ge 2^{-(k+1)}`$ ([`table_preserves_measure`](Positive_Trees/Nonuniform.lean#L66)). This retains half the **given lower bound**, not necessarily half the actual measure. For the fixed tree $`S`$, [`Small.code_bound`](Positive_Trees/Small.lean#L144) gives $`\mu([S])\ge 3/4\ge 2^{-1}`$, so $`k=1`$ yields $`\mu([R])\ge 1/4`$. For a computable positive tree, fixing any such $`k`$ gives [`uniform_paths_compute_perfect`](Positive_Trees/Nonuniform.lean#L83); no algorithm for finding $`k`$ is assumed.
+At $`s=1`$, if $`\mu([T])\ge 2^{-k}`$, a single table of paths therefore suffices to compute $`R`$ with $`\mu([R])\ge 2^{-(k+1)}`$ ([`table_preserves_measure`](Positive_Trees/Nonuniform.lean#L66)). This retains half the **given lower bound**, not necessarily half the actual measure. For the fixed tree $`S`$, [`Small.code_bound`](Positive_Trees/Small.lean#L144) gives $`4\lvert S\cap 2^n\rvert\ge 3\cdot 2^n`$ at every level, hence $`\mu([S])\ge 3/4`$ by [`Fair.measure_ge_of_levels`](Positive_Trees/RandomStep.lean#L67). In particular, the level bound holds for $`k=1`$, yielding $`\mu([R])\ge 1/4`$. For a computable positive tree, fixing any such $`k`$ gives [`uniform_paths_compute_perfect`](Positive_Trees/Nonuniform.lean#L83); no algorithm for finding $`k`$ is assumed.
 
 **Proof.** The [flow construction](#finite-cuts) gives a computable infinite binary tree $`U`$ such that every path through it computes a perfect subtree with the asserted bound ([`ChoiceTree.flow_instance_of_bound`](Positive_Trees/FlowChoice.lean#L18)). Apply the half-measure construction of [Dorais, Dzhafarov, Hirst, Mileti and Shafer, Theorem 4.1][ddhms], with a different tie convention. For the underlying parallel binary choice argument see [Brattka and Gherardi, Theorem 8.2][bg].
 
@@ -192,7 +193,7 @@ At a live word only a nonlive child can be forbidden, and every nonlive child is
 
 For the positive-measure conclusion alone, one can instead use the computably bounded tree of approximations in [Chong, Li, Wang and Yang, Corollary 2.3(1) and the preceding proof][clwy-perfect]. Encode each coordinate by a binary block of positive length fixed by its computable bound. A partial block can be tested by finite search over its completions.
 
-**One list and one oracle.** For $`T=S`$, [`nonuniform_choices`](Positive_Trees/Nonuniform.lean#L107) gives a uniformly computable list of trees of measure at least $`1/2`$ for which no oracle avoiding perfect subtrees of $`S`$ can compute even one path per tree uniformly. The combined corollary [`separate_but_not_uniform`](Positive_Trees/Nonuniform.lean#L135) gives this list and a single $`G`$ satisfying all three conclusions of the example. For each $`i`$, some finite word $`w_i`$ prefixed to every row of $`G`$ yields a $`G`$-computable sequence of distinct paths through $`C_i`$. But $`G`$ cannot compute suitable words uniformly in $`i`$: prefixing row zero would give a single table of paths.
+**One list and one oracle.** For $`T=S`$, [`nonuniform_choices`](Positive_Trees/Nonuniform.lean#L130) gives a uniformly computable list of trees of measure at least $`1/2`$ for which no oracle avoiding perfect subtrees of $`S`$ can compute even one path per tree uniformly. The combined corollary [`separate_but_not_uniform`](Positive_Trees/Nonuniform.lean#L151) gives this list and a single $`G`$ satisfying all three conclusions of the example. For each $`i`$, some finite word $`w_i`$ prefixed to every row of $`G`$ yields a $`G`$-computable sequence of distinct paths through $`C_i`$. But $`G`$ cannot compute suitable words uniformly in $`i`$: prefixing row zero would give a single table of paths.
 
 This distinction matters for Problem 10. Sequential weak weak König’s lemma asks for one coded sequence choosing a path from each tree on a given list of positive trees. Over $`\mathsf{RCA}_0`$ it implies $`\mathsf{WKL}`$ even when every tree on the list is required to have measure at least $`1/2`$ [by Dorais et al., Theorem 4.1(2) and its proof][ddhms]. In contrast, $`\mathsf{P}^-`$ gives a sequence of distinct paths for each tree separately. A Turing ideal need not contain the countable join of those sequences.
 
@@ -214,17 +215,42 @@ An oracle has **PA degree** if it computes a path through every infinite computa
 
 The same list works for **all** computable positive trees. In fact, for any computable $`T`$ satisfying $`B_{s,k}(T)`$, a PA oracle computes a path through the corresponding tree of flow codes and hence a perfect subtree $`R\subseteq T`$ satisfying $`B_{s,k+1}(R)`$ ([`PADegree.perfect_of_bound`](Positive_Trees/PADegree.lean#L41)).
 
-**Proof.** Fix a standard enumeration $`(\varphi_e)`$ of the partial computable functions on the natural numbers. A **diagonally noncomputable function** with range bounded by $`d`$ is a total function $`f:\mathbb N\to\{0,\ldots,d-1\}`$ such that $`f(e)\ne\varphi_e(e)`$ whenever $`\varphi_e(e)`$ is defined ([`FiniteDNC`](Positive_Trees/PADefs.lean#L16)).
+**Proof.** Fix a standard enumeration $`(\varphi_e)`$ of the partial computable functions on the natural numbers. Lean uses Mathlib’s `Nat.Partrec.Code` numbering. A **diagonally noncomputable function** with range bounded by $`d`$ is a total function $`f:\mathbb N\to\{0,\ldots,d-1\}`$ such that $`f(e)\ne\varphi_e(e)`$ whenever $`\varphi_e(e)`$ is defined ([`FiniteDNC`](Positive_Trees/PADefs.lean#L16)).
 
-Choose $`m\ge 1`$ with $`1-2^{-m}\ge q`$ and put $`d=2^m`$. Only $`m`$ is needed to compute the list. Admit every word of length less than $`m`$ to $`C_e`$. For a word of length $`n\ge m`$, simulate $`\varphi_e(e)`$ for $`n`$ steps. Reject the word exactly if the computation has halted with output equal to the integer represented by its first $`m`$ bits, most significant bit first. Rejection persists under extension. At most one length-$`m`$ cylinder is removed from the path set.
+Choose $`m\ge 1`$ with $`1-2^{-m}\ge q`$ and put $`d=2^m`$. Only $`m`$ is needed to compute the list. Admit every word of length less than $`m`$ to $`C_e`$. For a word of length $`n\ge m`$, use the stage-$`n`$ approximation to $`\varphi_e(e)`$ (`Nat.Partrec.Code.evaln`). Reject the word exactly when this approximation returns the integer represented by the first $`m`$ bits of the word, most significant bit first. Rejection persists under extension. At most one length-$`m`$ cylinder is removed from the path set.
 
-Given a table, read the first $`m`$ bits of row $`e`$ as $`f(e)`$. If $`f(e)=\varphi_e(e)`$, every sufficiently long prefix of that row would be rejected. Conversely, write each $`f(e)`$ in exactly $`m`$ bits and append zeros forever. This gives the equivalence between computing a table and computing a $`d`$-valued diagonally noncomputable function ([`dnc_family`](Positive_Trees/PAFamily.lean#L224)).
+Given a table, read the first $`m`$ bits of row $`e`$ as $`f(e)`$. If $`f(e)=\varphi_e(e)`$, every sufficiently long prefix of that row would be rejected. Conversely, write each $`f(e)`$ in exactly $`m`$ bits and append zeros forever. This gives the equivalence between computing a table and computing a $`d`$-valued diagonally noncomputable function ([`dnc_family`](Positive_Trees/PAFamily.lean#L226)).
 
 For every fixed $`d\ge 2`$, computing such a function characterizes PA degree ([`pa_iff_finite_dnc`](Positive_Trees/FiniteDNC.lean#L87); [Jockusch, Theorem 5][jockusch], proof credited to Friedberg; [Brattka, Hendtlass and Kreuzer, Proposition 6.1][bhk]). The proof in Lean reduces the range to two values. In the binary case ([`pa_iff_binary_dnc`](Positive_Trees/PABinary.lean#L134)), the tree of finite approximations to diagonally noncomputable functions gives one direction. For the converse, a binary diagonally noncomputable function can avoid any given partial computable function ([`FiniteDNC.avoid`](Positive_Trees/DNC.lean#L14)). Apply this to the search for a child with no arbitrarily long extensions. Avoiding the child found by the search gives a path.
 
-**Scope.** This is a statement about degrees. The separate result that for $`d>2`$ no single Turing functional converts every such function into a binary diagonally noncomputable function is [Jockusch’s Theorem 6][jockusch], not used in the Lean proof. When $`q>1/2`$, either constant sequence of first bits is possible ([`constant_first_bits`](Positive_Trees/PADegree.lean#L52)), so first bits alone cannot impose the PA-degree obstruction.
+When $`q>1/2`$, either constant sequence of first bits is possible ([`constant_first_bits`](Positive_Trees/PADegree.lean#L52)), so first bits alone cannot impose the PA-degree obstruction.
 
 For the obstruction at measure $`1/2`$, see [Dorais et al., proof of Proposition 4.5][ddhms-pa]; for the exclusion of a small cylinder, compare [Brattka et al., proof of Lemma 7.4][bhk-cylinder].
+
+### Finite lists of oracle programs
+
+Fix $`m\ge 1`$ and use the specific trees $`C_e`$ defined above ([`DNCFamily.codes`](Positive_Trees/PAFamily.lean#L116)). A path table $`Y`$ has row $`Y_e\in[C_e]`$ for every $`e`$. An oracle program $`p`$ **succeeds** on $`Y`$ if $`p^Y`$ is a total binary diagonally noncomputable function ([`ComputesBinaryDNC`](Positive_Trees/BinaryChoice.lean#L12)). Programs may be partial and have no oracle other than the table ([`Packet.Program`](Positive_Trees/FrameBridge.lean#L12)).
+
+Every path table admits a successful program ([`table_binary_dnc`](Positive_Trees/BinaryChoice.lean#L33)). Can the program be chosen from a fixed finite list?
+
+- For $`m=1`$, **one program suffices**: on input $`e`$, return the first bit of row $`e`$ ([`binary_candidate`](Positive_Trees/BinaryChoice.lean#L19)).
+- For $`m\ge 2`$, **no finite list suffices**. For every finite list of programs there is a single path table on which all of them fail ([`no_finite_dnc_candidates`](Positive_Trees/FiniteCandidates.lean#L265)). This holds even if the choice of program from the list need not be computable.
+
+The second statement follows from [Higuchi and Kihara, Corollary 70][hk] and [Khan and Miller, Theorem 3.2][km]. Since $`3\le 2^m`$, the zero-padding construction uniformly turns any three-valued diagonally noncomputable function into a path table. A finite list working for all tables would thus convert every such function to a binary one using finitely many programs, contrary to those results. For the single-program case, see [Jockusch, Theorem 6][jockusch].
+
+Lean proves the finite-list statement directly. It suffices to consider zero-padded tables using four block values. If a finite list worked on every such table extending a given valid prefix, a diagonal argument would give a valid extension of that prefix on which one program necessarily fails. Removing that program and repeating leaves an empty list on a nonempty class of tables.
+
+### One oracle for all computable positive trees
+
+[`universal_separate_choice`](Positive_Trees/Nonuniform.lean#L182) gives a single code $`G`$ for a sequence of pairwise distinct paths through $`S`$ with the following properties.
+
+- For **every computable positive tree** $`T`$, some finite word $`w_T`$ prefixed to every row of $`G`$ gives a $`G`$-computable sequence of pairwise distinct paths through $`T`$.
+- $`G`$ has non-PA degree and computes no perfect subtree of $`S`$. The closure of the range of every $`G`$-computable sequence of paths through $`S`$ has only finitely many accumulation points.
+- For **every real** $`q<1`$, there is a uniformly computable list $`(C_i)`$ as in the path table characterization, with $`\mu([C_i])\ge q`$. The same $`G`$ solves each $`C_i`$ separately by prefixing, but computes neither a table of paths through the list nor a sequence of suitable prefix words.
+
+**Proof.** List the computable tree codes, replacing any code that does not give a positive tree by the code of $`S`$. This uses countability, not an effective enumeration. Apply `Translations.master_preserving` once as in the [example above](#preservation-and-separation). The resulting $`G`$ cannot have PA degree, since a PA oracle computes a perfect subtree of $`S`$.
+
+With $`G`$ fixed, take any real $`q<1`$ and apply `pa_family` with lower bound $`\max(q,1/2)`$. Each tree on the resulting list is computable and positive, so the first conclusion applies to it. A $`G`$-computable table would imply that $`G`$ has PA degree. A $`G`$-computable sequence of suitable words would give such a table by prefixing row zero.
 
 ## Build and verify
 
@@ -248,12 +274,16 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 - **[Brattka, Hendtlass and Kreuzer][bhk].** Vasco Brattka, Matthew Hendtlass and Alexander P. Kreuzer, [*On the uniform computational content of computability theory*](https://doi.org/10.1007/s00224-017-9798-1), *Theory of Computing Systems* **61** (2017), 1376–1426. Proposition 6.1 and Lemma 7.4 in [arXiv:1501.00433v5](https://arxiv.org/abs/1501.00433v5).
 - **[Chong et al.][clwy].** C. T. Chong, Wei Li, Wei Wang and Yue Yang, *On the computability of perfect subsets of sets with positive measure*, *Proceedings of the American Mathematical Society* **147** (2019), 4021–4028. See [arXiv:1808.06082v2](https://arxiv.org/abs/1808.06082v2), §§2–4.
 - **[Dorais et al.][ddhms].** François G. Dorais, Damir D. Dzhafarov, Jeffry L. Hirst, Joseph R. Mileti and Paul Shafer, [*On uniform relationships between combinatorial problems*](https://doi.org/10.1090/tran/6465), *Transactions of the American Mathematical Society* **368** (2016), 1321–1359. Theorem 4.1 and Proposition 4.5 in [arXiv:1212.0157v5](https://arxiv.org/abs/1212.0157v5).
+- **[Higuchi and Kihara][hk].** Kojiro Higuchi and Takayuki Kihara, [*Inside the Muchnik degrees II: The degree structures induced by the arithmetical hierarchy of countably continuous functions*](https://doi.org/10.1016/j.apal.2014.03.001), *Annals of Pure and Applied Logic* **165** (2014), 1201–1241. Corollary 70 in [arXiv:1309.1937v1](https://arxiv.org/abs/1309.1937v1).
 - **[Hirschfeldt, Jockusch and Schupp][hjs].** Denis R. Hirschfeldt, Carl G. Jockusch Jr. and Paul E. Schupp, [*Coarse computability, the density metric, Hausdorff distances between Turing degrees, perfect trees, and reverse mathematics*](https://doi.org/10.1142/S0219061323500058), *Journal of Mathematical Logic* **24** (2024), 2350005. Theorem 7.18 in [arXiv:2106.13118v1](https://arxiv.org/abs/2106.13118v1).
 - **[Jockusch][jockusch].** Carl G. Jockusch Jr., *Degrees of functions with no fixed points*, in *Logic, Methodology and Philosophy of Science VIII*, Studies in Logic and the Foundations of Mathematics **126** (1989), 191–201. See also [Dorais, Hirst and Shafer, introduction](https://arxiv.org/pdf/1401.3823v2#page=1).
+- **[Khan and Miller][km].** Mushfeq Khan and Joseph S. Miller, [*Forcing with bushy trees*](https://doi.org/10.1017/bsl.2017.12), *The Bulletin of Symbolic Logic* **23** (2017), 160–180. Theorem 3.2 in [arXiv:1503.08870v2](https://arxiv.org/abs/1503.08870v2).
 - **[Pauly and Fouché][pf-choice].** Arno Pauly and Willem L. Fouché, [*How constructive is constructing measures?*](https://doi.org/10.4115/jla.2017.9.c3), *Journal of Logic & Analysis* **9**:c3 (2017), 1–30. Theorem 39, Proposition 40 and Corollary 47 in the published version.
 - **[Anglès d’Auriac et al.][ideal].** Paul-Elliot Anglès d’Auriac, Peter A. Cholak, Damir D. Dzhafarov, Benoît Monin and Ludovic Patey, [*Milliken’s tree theorem and its applications: a computability-theoretic perspective*](https://doi.org/10.1090/memo/1457), *Memoirs of the American Mathematical Society* **293** (2024), no. 1457. Lemma 2.10(1) in [arXiv:2007.09739v2](https://arxiv.org/abs/2007.09739v2).
 
 [ideal]: https://arxiv.org/pdf/2007.09739v2#page=21
+[hk]: https://arxiv.org/pdf/1309.1937v1#page=28
+[km]: https://arxiv.org/pdf/1503.08870v2#page=4
 [hjs]: https://arxiv.org/pdf/2106.13118v1#page=49
 [bw-open]: https://arxiv.org/pdf/2104.12066v8#page=24
 [pf-choice]: https://cronfa.swan.ac.uk/Record/cronfa36010/Download/0036010-08122017133427.pdf#page=22

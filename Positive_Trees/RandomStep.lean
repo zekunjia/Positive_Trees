@@ -76,6 +76,7 @@ theorem measure_ge_of_levels {T : Tree} (ht : Closed T) {q : ℝ}
   apply ge_of_tendsto hl
   exact Eventually.of_forall fun n => by simpa only [Y, level_mass] using h n
 
+/-- A positive closed binary tree has a path set of positive fair-coin measure. -/
 theorem positive {T : Tree} (ht : Closed T) (hp : Positive T) :
     0 < μ.real {x | Path T x} := by
   obtain ⟨k, hk⟩ := hp

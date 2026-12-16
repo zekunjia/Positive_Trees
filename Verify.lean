@@ -5,6 +5,8 @@ import all Positive_Trees.ArrayRank
 import all Positive_Trees.Average
 import all Positive_Trees.BadFormula
 import all Positive_Trees.Basic
+import all Positive_Trees.BinaryChoice
+import all Positive_Trees.BlockCover
 import all Positive_Trees.BranchChoice
 import all Positive_Trees.Canonical
 import all Positive_Trees.Classification
@@ -39,6 +41,7 @@ import all Positive_Trees.Enumeration
 import all Positive_Trees.Extraction
 import all Positive_Trees.FailureTree
 import all Positive_Trees.FairMeasure
+import all Positive_Trees.FiniteCandidates
 import all Positive_Trees.FiniteChoice
 import all Positive_Trees.FiniteDNC
 import all Positive_Trees.Flow
@@ -46,6 +49,7 @@ import all Positive_Trees.FlowChoice
 import all Positive_Trees.FlowCode
 import all Positive_Trees.FlowDefs
 import all Positive_Trees.Forcing
+import all Positive_Trees.FourWords
 import all Positive_Trees.FrameBridge
 import all Positive_Trees.Frequent
 import all Positive_Trees.HalfChoice
@@ -88,6 +92,7 @@ import all Positive_Trees.StemOpen
 import all Positive_Trees.StemProgram
 import all Positive_Trees.StemStart
 import all Positive_Trees.StemTransfer
+import all Positive_Trees.TableStage
 import all Positive_Trees.TestFormula
 import all Positive_Trees.Threshold
 import all Positive_Trees.Transfer
@@ -147,10 +152,14 @@ run_cmd do
 #check Positive_Trees.first_bits_preserve_bound
 #check Positive_Trees.table_preserves_measure
 #check Positive_Trees.separate_but_not_uniform
+#check Positive_Trees.universal_separate_choice
 #check Positive_Trees.FiniteDNC.avoid
 #check Positive_Trees.pa_iff_binary_dnc
 #check Positive_Trees.pa_iff_finite_dnc
 #check Positive_Trees.dnc_family
+#check Positive_Trees.binary_candidate
+#check Positive_Trees.table_binary_dnc
+#check Positive_Trees.no_finite_dnc_candidates
 #check Positive_Trees.pa_family
 #check Positive_Trees.PADegree.perfect_of_bound
 #check Positive_Trees.constant_first_bits
@@ -178,10 +187,14 @@ run_cmd do
 #print axioms Positive_Trees.first_bits_preserve_bound
 #print axioms Positive_Trees.table_preserves_measure
 #print axioms Positive_Trees.separate_but_not_uniform
+#print axioms Positive_Trees.universal_separate_choice
 #print axioms Positive_Trees.FiniteDNC.avoid
 #print axioms Positive_Trees.pa_iff_binary_dnc
 #print axioms Positive_Trees.pa_iff_finite_dnc
 #print axioms Positive_Trees.dnc_family
+#print axioms Positive_Trees.binary_candidate
+#print axioms Positive_Trees.table_binary_dnc
+#print axioms Positive_Trees.no_finite_dnc_candidates
 #print axioms Positive_Trees.pa_family
 #print axioms Positive_Trees.PADegree.perfect_of_bound
 #print axioms Positive_Trees.constant_first_bits
