@@ -106,7 +106,8 @@ theorem cylinder_pair {L N : RealCode} (h : ¬ IsMeagre (parameters L N)) :
       ((closed_good L N d).isNowhereDense_iff.mpr (he d)).isMeagre
   obtain ⟨⟨p,q⟩, y, hy⟩ := ex
   obtain ⟨_, ⟨x,n,rfl⟩, _, hs⟩ :=
-    (PiNat.isTopologicalBasis_cylinders (fun _ => Bool)).exists_subset_of_mem_open hy isOpen_interior
+    (PiNat.isTopologicalBasis_cylinders (fun _ => Bool)).exists_subset_of_mem_open
+      hy isOpen_interior
   refine ⟨seg x n, p, q, fun z => interior_subset (hs (PiNat.mem_cylinder_iff.mpr ?_))⟩
   intro i hi
   simp [prepend, hi, seg_get]
