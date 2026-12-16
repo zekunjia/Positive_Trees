@@ -9,6 +9,8 @@ namespace Positive_Trees.BoundedUse
 
 open Fair MeasureTheory
 
+/-- A total truth-table surjection makes every real weak truth-table reducible
+to some separator. -/
 theorem UniformTruthTable.outputs {L N : RealCode} (h : UniformTruthTable L N) :
     wttOutputs L N = Set.univ := by
   obtain ⟨u,hu,f,hf,h⟩ := h

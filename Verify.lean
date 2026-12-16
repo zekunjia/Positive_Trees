@@ -105,6 +105,7 @@ import all Positive_Trees.OpenProgram
 import all Positive_Trees.OracleJump
 import all Positive_Trees.Oracles
 import all Positive_Trees.OutputDichotomy
+import all Positive_Trees.OutputDimension
 import all Positive_Trees.OutputMeasure
 import all Positive_Trees.Overlap
 import all Positive_Trees.PABinary
@@ -121,6 +122,23 @@ import all Positive_Trees.Profile
 import all Positive_Trees.ProfileBounds
 import all Positive_Trees.ProgramPrefix
 import all Positive_Trees.Queries
+import all Positive_Trees.RCABase
+import all Positive_Trees.RCABits
+import all Positive_Trees.RCAClassification
+import all Positive_Trees.RCAClosure
+import all Positive_Trees.RCACompact
+import all Positive_Trees.RCACuts
+import all Positive_Trees.RCAFiniteFlow
+import all Positive_Trees.RCAModel
+import all Positive_Trees.RCANumbers
+import all Positive_Trees.RCAPadding
+import all Positive_Trees.RCAPaths
+import all Positive_Trees.RCARecursion
+import all Positive_Trees.RCARules
+import all Positive_Trees.RCASchemes
+import all Positive_Trees.RCAStandard
+import all Positive_Trees.RCASupport
+import all Positive_Trees.RCASupportCost
 import all Positive_Trees.RandomInvariant
 import all Positive_Trees.RandomStep
 import all Positive_Trees.Rank
@@ -327,7 +345,10 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #check Positive_Trees.BoundedUse.HasBoundedSubset
 #check Positive_Trees.BoundedUse.UniformTruthTable
 #check Positive_Trees.BoundedUse.decoderRange
+#check Positive_Trees.BoundedUse.decoderRange_cover
 #check Positive_Trees.BoundedUse.decoderRange_bound
+#check Positive_Trees.BoundedUse.decoderRange_dimH_zero
+#check Positive_Trees.BoundedUse.wttOutputs_dimH_zero
 #check Positive_Trees.BoundedUse.wttOutputs_null_meagre
 #check Positive_Trees.BoundedUse.HasBoundedSubset.parity
 #check Positive_Trees.BoundedUse.UniformTruthTable.outputs
@@ -349,6 +370,37 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #check Positive_Trees.pa_family
 #check Positive_Trees.PADegree.perfect_of_bound
 #check Positive_Trees.constant_first_bits
+#check Positive_Trees.RCA.Arithmetic
+#check Positive_Trees.RCA.Matrix
+#check Positive_Trees.RCA.SigmaOne
+#check Positive_Trees.RCA.ModelsRCA0
+#check Positive_Trees.RCA.ModelsRCA0.recursion
+#check Positive_Trees.RCA.ModelsRCA0.model
+#check Positive_Trees.RCA.standard_model
+#check Positive_Trees.RCA.BitPath
+#check Positive_Trees.RCA.BitTable
+#check Positive_Trees.RCA.path_iff_bitPath
+#check Positive_Trees.RCA.table_iff_bitTable
+#check Positive_Trees.RCA.Cut
+#check Positive_Trees.RCA.CutCost
+#check Positive_Trees.RCA.Cut.cost
+#check Positive_Trees.RCA.CutTest
+#check Positive_Trees.RCA.cutTest_iff
+#check Positive_Trees.RCA.PositiveDimension
+#check Positive_Trees.RCA.WeakKonig
+#check Positive_Trees.RCA.PathPrinciple
+#check Positive_Trees.RCA.SequencePrinciple
+#check Positive_Trees.RCA.PerfectPrinciple
+#check Positive_Trees.RCA.PositivePerfectPrinciple
+#check Positive_Trees.RCA.PreserveBound
+#check Positive_Trees.RCA.finite_flow
+#check Positive_Trees.RCA.compact_flow
+#check Positive_Trees.RCA.flow_perfect
+#check Positive_Trees.RCA.flow_bound
+#check Positive_Trees.RCA.perfect_table
+#check Positive_Trees.RCA.one_wkl
+#check Positive_Trees.RCA.classification
+#check Positive_Trees.RCA.preserve_bound_iff
 #check Positive_Trees.Domain.ideal_classification
 #check Positive_Trees.Flow.positive_perfect
 #check Positive_Trees.Domain.ideal_preserve_bound_iff
@@ -472,7 +524,10 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #print axioms Positive_Trees.BoundedUse.HasBoundedSubset
 #print axioms Positive_Trees.BoundedUse.UniformTruthTable
 #print axioms Positive_Trees.BoundedUse.decoderRange
+#print axioms Positive_Trees.BoundedUse.decoderRange_cover
 #print axioms Positive_Trees.BoundedUse.decoderRange_bound
+#print axioms Positive_Trees.BoundedUse.decoderRange_dimH_zero
+#print axioms Positive_Trees.BoundedUse.wttOutputs_dimH_zero
 #print axioms Positive_Trees.BoundedUse.wttOutputs_null_meagre
 #print axioms Positive_Trees.BoundedUse.HasBoundedSubset.parity
 #print axioms Positive_Trees.BoundedUse.UniformTruthTable.outputs
@@ -494,6 +549,37 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #print axioms Positive_Trees.pa_family
 #print axioms Positive_Trees.PADegree.perfect_of_bound
 #print axioms Positive_Trees.constant_first_bits
+#print axioms Positive_Trees.RCA.Arithmetic
+#print axioms Positive_Trees.RCA.Matrix
+#print axioms Positive_Trees.RCA.SigmaOne
+#print axioms Positive_Trees.RCA.ModelsRCA0
+#print axioms Positive_Trees.RCA.ModelsRCA0.recursion
+#print axioms Positive_Trees.RCA.ModelsRCA0.model
+#print axioms Positive_Trees.RCA.standard_model
+#print axioms Positive_Trees.RCA.BitPath
+#print axioms Positive_Trees.RCA.BitTable
+#print axioms Positive_Trees.RCA.path_iff_bitPath
+#print axioms Positive_Trees.RCA.table_iff_bitTable
+#print axioms Positive_Trees.RCA.Cut
+#print axioms Positive_Trees.RCA.CutCost
+#print axioms Positive_Trees.RCA.Cut.cost
+#print axioms Positive_Trees.RCA.CutTest
+#print axioms Positive_Trees.RCA.cutTest_iff
+#print axioms Positive_Trees.RCA.PositiveDimension
+#print axioms Positive_Trees.RCA.WeakKonig
+#print axioms Positive_Trees.RCA.PathPrinciple
+#print axioms Positive_Trees.RCA.SequencePrinciple
+#print axioms Positive_Trees.RCA.PerfectPrinciple
+#print axioms Positive_Trees.RCA.PositivePerfectPrinciple
+#print axioms Positive_Trees.RCA.PreserveBound
+#print axioms Positive_Trees.RCA.finite_flow
+#print axioms Positive_Trees.RCA.compact_flow
+#print axioms Positive_Trees.RCA.flow_perfect
+#print axioms Positive_Trees.RCA.flow_bound
+#print axioms Positive_Trees.RCA.perfect_table
+#print axioms Positive_Trees.RCA.one_wkl
+#print axioms Positive_Trees.RCA.classification
+#print axioms Positive_Trees.RCA.preserve_bound_iff
 #print axioms Positive_Trees.Domain.ideal_classification
 #print axioms Positive_Trees.Flow.positive_perfect
 #print axioms Positive_Trees.Domain.ideal_preserve_bound_iff

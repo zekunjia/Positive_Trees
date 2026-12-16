@@ -1,11 +1,11 @@
 # Paths and perfect subtrees of positive binary trees
 
-These Lean 4 proofs construct a countable Turing ideal satisfying $`\mathsf{P}^-\land\neg\mathsf{P}`$ and show that the finite cut analogues of both principles are equivalent to weak König’s lemma in every Turing ideal.
+These Lean 4 proofs construct a countable Turing ideal satisfying $`\mathsf{P}^-\land\neg\mathsf{P}`$ and prove that the finite cut analogues of both principles are equivalent to weak König’s lemma over $`\mathsf{RCA}_0`$.
 
 The results concern the following questions posed by Wei Wang in the [Tianyuan 2025 problem collection, §5 (arXiv version)][wang]:
 
 - **Whether $`\mathsf{P}^-\Rightarrow\mathsf{P}`$ holds over $`\mathsf{RCA}_0`$.** The [model construction](RESULTS.md#preservation-and-separation) gives a negative answer to [Problem 10][wang]. Every positive binary tree coded in the model has a coded sequence of pairwise distinct paths, but one computable tree containing at least three quarters of each level has no perfect subtree coded in the model.
-- **How the implications change when dimension replaces measure.** For the [finite cut formulation of positive Hausdorff dimension](#finite-cuts), the analogues of $`\mathsf{P}^-`$, $`\mathsf{P}`$, $`\mathsf{P}^+`$ and $`\mathsf{WWKL}`$ are each equivalent to $`\mathsf{WKL}`$ in every Turing ideal. [Problem 11][wang] does not specify a notion of dimension.
+- **How the implications change when dimension replaces measure.** For the [finite cut formulation of positive Hausdorff dimension](#finite-cuts), the analogues of $`\mathsf{P}^-`$, $`\mathsf{P}`$, $`\mathsf{P}^+`$ and $`\mathsf{WWKL}`$ are each equivalent to $`\mathsf{WKL}`$ in every model of $`\mathsf{RCA}_0`$, including nonstandard models. [Problem 11][wang] does not specify a notion of dimension.
 
 A paper presenting these results and their proofs is in preparation.
 
@@ -65,7 +65,7 @@ Lean verifies the existence and properties of the ideal. The inference by soundn
 
 An oracle computation can query the bits of a given real. A finite join codes finitely many reals in separate rows. A family is computably enumerable relative to an oracle if a program using that oracle halts exactly on codes of its members.
 
-In a principle interpreted in $`J`$, both the input tree and the output must have codes in $`J`$ (`Domain.fromCodes`). A tree code decides membership of finite words. A sequence code $`G`$ gives all the bits $`X_i(r)=G(\langle i,r\rangle)`$ using `Nat.pair`. Having each $`X_i`$ separately in $`J`$ does not by itself supply such a code in $`J`$. Statements about individual trees and their path sets use ordinary Cantor space unless an ideal is specified. Lean names omit the common namespace.
+In a principle interpreted in $`J`$, both the input tree and the output must have codes in $`J`$ (`Domain.fromCodes`). A tree code decides membership of finite words. A sequence code $`G`$ gives all the bits $`X_i(r)=G(\langle i,r\rangle)`$ using `Nat.pair`. Having each $`X_i`$ separately in $`J`$ does not by itself supply such a code in $`J`$. Statements about individual trees and their path sets use ordinary Cantor space unless a model or ideal is specified. Lean names omit the common namespace.
 
 ### Positive measure
 
@@ -94,17 +94,19 @@ $$
 \sum_{\sigma\in C} 2^{-\lceil s|\sigma|\rceil} \ \ge\ 2^{-k}.
 $$
 
-Here $`|\sigma|`$ is the length of $`\sigma`$. At $`s=1`$, existence of such a $`k`$ is equivalent to positive measure (`positive_iff_bound`). The condition `DimPos` means that $`B_{s,k}(T)`$ holds for some such $`s,k`$. We use this finite cut condition for the dimension analogue in [Problem 11][wang]. The classification below concerns Turing ideals. It does not establish equivalence over $`\mathsf{RCA}_0`$ or identify `DimPos` with an internal definition using arbitrary metric covers.
+Here $`|\sigma|`$ is the length of $`\sigma`$. At $`s=1`$, existence of such a $`k`$ is equivalent to positive measure (`positive_iff_bound`). The condition `DimPos` means that $`B_{s,k}(T)`$ holds for some such $`s,k`$. We use this finite cut condition for the dimension analogue in [Problem 11][wang]. We do not identify it with a definition using arbitrary metric covers inside the model.
+
+In a model $`(M,S)`$, write $`s=a/b`$ with $`1\le a\le b`$. All number parameters, heights and sequence indices range over $`M`$. Trees, cuts, paths and sequences must be coded in $`S`$. Lean proves the equivalences for [`RCA.ModelsRCA0`](Positive_Trees/RCASchemes.lean#L53), using [`RCA.PositiveDimension`](Positive_Trees/RCAClassification.lean#L31) for the internal cut condition. The [proof notes](RESULTS.md#finite-cuts-over-the-base-theory) explain the coding functions and the metatheory outside Lean.
 
 | Statement | Lean theorem |
 | --- | --- |
-| Replace “positive” throughout $`\mathsf{P}^-`$, $`\mathsf{P}`$, $`\mathsf{P}^+`$ and $`\mathsf{WWKL}`$ by “satisfies `DimPos`”, including for the output of $`\mathsf{P}^+`$. In every Turing ideal, **each resulting principle is equivalent to $`\mathsf{WKL}`$**. | [`Domain.ideal_classification`](Positive_Trees/Ideal.lean#L43) |
-| Classically, if $`B_{s,k}(T)`$, some perfect subtree $`R`$ satisfies $`B_{s,k+1}(R)`$. Requiring such an $`R`$ coded in $`J`$ for every $`T`$ coded in $`J`$ and every admissible $`s,k`$ is equivalent to $`\mathsf{WKL}`$ in $`J`$. | [`Flow.positive_perfect`](Positive_Trees/Flow.lean#L392), [`Domain.ideal_preserve_bound_iff`](Positive_Trees/Ideal.lean#L52) |
-| Each of the sequence and two perfect subtree principles for `DimPos` implies all three measure principles $`\mathsf{P}^-`$, $`\mathsf{P}`$ and $`\mathsf{P}^+`$ in $`J`$. | [`Domain.ideal_comparison`](Positive_Trees/Ideal.lean#L67) |
+| Replace “positive” throughout $`\mathsf{P}^-`$, $`\mathsf{P}`$, $`\mathsf{P}^+`$ and $`\mathsf{WWKL}`$ by “satisfies the finite cut condition”, including for the output of $`\mathsf{P}^+`$. In every such model, **each resulting principle is equivalent to $`\mathsf{WKL}`$**. | [`RCA.classification`](Positive_Trees/RCAClassification.lean#L108), [`Domain.ideal_classification`](Positive_Trees/Ideal.lean#L43) |
+| In every such model, $`\mathsf{WKL}`$ is equivalent to the following statement: for every binary tree $`T`$ and all admissible $`s,k`$, if $`B_{s,k}(T)`$, then some perfect subtree $`R`$ of $`T`$ satisfies $`B_{s,k+1}(R)`$. | [`RCA.preserve_bound_iff`](Positive_Trees/RCAClassification.lean#L120), [`Flow.positive_perfect`](Positive_Trees/Flow.lean#L392), [`Domain.ideal_preserve_bound_iff`](Positive_Trees/Ideal.lean#L52) |
+| In every Turing ideal $`J`$, each of the sequence and two perfect subtree principles for `DimPos` implies all three measure principles $`\mathsf{P}^-`$, $`\mathsf{P}`$ and $`\mathsf{P}^+`$ in $`J`$. | [`Domain.ideal_comparison`](Positive_Trees/Ideal.lean#L67) |
 
-The first row only requires the output in the analogue of $`\mathsf{P}^+`$ to satisfy *some* bound. The second keeps the same exponent and at least half the original lower bound.
+The first row requires only *some* bound for the output in the analogue of $`\mathsf{P}^+`$. The second keeps the same exponent and at least half the original lower bound.
 
-See [finite cuts and flows](RESULTS.md#finite-cuts-and-flows) for the two reductions and the relation to Hausdorff content.
+See [the base-theory argument](RESULTS.md#finite-cuts-over-the-base-theory) and [the Turing-ideal proof and comparison with Hausdorff content](RESULTS.md#finite-cuts-and-flows).
 
 ### Path tables and separator degrees
 
@@ -130,7 +132,7 @@ Write $`K`$ for the halting set and $`0',0''`$ for the Turing degrees of $`K`$ a
 
 For separators of $`E`$ from $`F`$, infinitely many intermediate rows ($`t_d<\mu([T_i])<1`$) suffice for the full Turing cone above $`K`$ but [need not suffice](DEGREES.md#when-bounded-use-suffices) for the full weak truth-table cone.
 
-**[What separators can compute](DEGREES.md#which-reals-can-separators-compute).** For arbitrary $`L\subseteq N`$, consider all reals weak truth-table computable from some $`X`$ with $`L\subseteq X\subseteq N`$. If $`N\setminus L`$ contains an infinite subset with computably bounded increasing enumeration, one total truth-table procedure maps these separators onto Cantor space. Otherwise their outputs form a null and meagre set ([`BoundedUse.wttOutputs_dichotomy`](Positive_Trees/OutputDichotomy.lean#L25)). The latter can occur even when exact/full separators realize the full Turing cone above $`K`$ ([`BoundedUse.sparse_separator_outputs`](Positive_Trees/SparseOutputs.lean#L22)).
+**[What separators can compute](DEGREES.md#which-reals-can-separators-compute).** For arbitrary sets $`L\subseteq N\subseteq\mathbb N`$, consider all reals weak truth-table computable from some $`X`$ with $`L\subseteq X\subseteq N`$. If $`N\setminus L`$ contains an infinite subset with computably bounded increasing enumeration, one total truth-table procedure maps these separators onto Cantor space. Otherwise the outputs form a null, meagre set of Hausdorff dimension zero in the usual Cantor metric ([`BoundedUse.wttOutputs_dichotomy`](Positive_Trees/OutputDichotomy.lean#L27), [`BoundedUse.wttOutputs_dimH_zero`](Positive_Trees/OutputDimension.lean#L80)). The latter case occurs even when exact/full separators realize every Turing degree at or above $`0'`$ and no others ([`BoundedUse.sparse_separator_outputs`](Positive_Trees/SparseOutputs.lean#L22)).
 
 **[Varying the family](DEGREES.md#exact-measure-and-finite-saturation).** For $`d=2^r\ge2`$, the possible degree pairs of $`E,I`$ are precisely the degrees of $`P,P\setminus B`$ for $`\Pi^0_2`$ sets $`P,B`$ where both $`P`$ and $`P\setminus B`$ compute $`K`$. A set is $`\Pi^0_2`$ if membership has the form $`\forall n\,\exists s\,R(i,n,s)`$ for a computable predicate $`R`$. This classification holds for Turing and weak truth-table reducibility separately, using the same reducibility throughout ([`joint_degree_iff`](Positive_Trees/JointDegrees.lean#L73), [`BoundedUse.joint_wtt_degree_iff`](Positive_Trees/WttJoint.lean#L67)). The Turing degree pairs $`(0',0'')`$ and $`(0'',0')`$ each occur with one program ([`exact_first_saturated_second`](Positive_Trees/SaturatedDegrees.lean#L42), [`Independence.exact_second_saturated_first`](Positive_Trees/Independence.lean#L84)).
 
@@ -152,9 +154,9 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 
 - **[Wang][wang].** Wei Wang, §5, Problems 10–11, in George Barmpalias et al., *Open Problems in Computability Theory and Descriptive Set Theory*. Tianyuan Workshop problem collection, [arXiv:2507.03972v1](https://arxiv.org/abs/2507.03972v1) (2025).
 - **[Barmpalias–Wang][bw].** George Barmpalias and Wei Wang, [*Pathwise-randomness and models of second-order arithmetic*](https://doi.org/10.1016/j.ic.2024.105181), *Information and Computation* **299** (2024), 105181. Section, theorem and page references use [arXiv:2104.12066v8](https://arxiv.org/abs/2104.12066v8).
-- **[Binns][binns-hi].** Stephen Binns, [*Hyperimmunity in $`2^{\mathbb N}`$*](https://doi.org/10.1305/ndjfl/1179323269), *Notre Dame Journal of Formal Logic* **48** (2007), 293–316.
-- **[Binns][binns-complex].** Stephen Binns, [*$`\Pi^0_1`$ classes with complex elements*](https://doi.org/10.2178/jsl/1230396923), *The Journal of Symbolic Logic* **73** (2008), 1341–1353.
-- **[Binns and Kjos-Hanssen][bk-trees].** Stephen Binns and Bjørn Kjos-Hanssen, [*Finding paths through narrow and wide trees*](https://doi.org/10.2178/jsl/1231082316), *The Journal of Symbolic Logic* **74** (2009), 349–360.
+- **[Binns][binns-hi].** Stephen Binns, [*Hyperimmunity in 2<sup>ℕ</sup>*](https://doi.org/10.1305/ndjfl/1179323269), *Notre Dame Journal of Formal Logic* **48** (2007), 293–316. Theorem 2.9 in the published version, pp. 298–299.
+- **[Binns][binns-complex].** Stephen Binns, [*$`\Pi^0_1`$ classes with complex elements*](https://doi.org/10.2178/jsl/1230396923), *The Journal of Symbolic Logic* **73** (2008), 1341–1353. Definition 2.1 and Theorem 2.13 in the [author’s preprint][binns-complex].
+- **[Binns and Kjos-Hanssen][bk-trees].** Stephen Binns and Bjørn Kjos-Hanssen, [*Finding paths through narrow and wide trees*](https://doi.org/10.2178/jsl/1231082316), *The Journal of Symbolic Logic* **74** (2009), 349–360. Proof of Theorem 5.8 in the [authors’ version][bk-trees].
 - **[Brattka–Gherardi][bg].** Vasco Brattka and Guido Gherardi, [*Weihrauch degrees, omniscience principles and weak computability*](https://doi.org/10.2178/jsl/1294170993), *The Journal of Symbolic Logic* **76** (2011), 143–176. Theorem 8.2 in [arXiv:0905.4679v2](https://arxiv.org/abs/0905.4679v2).
 - **[Brattka, Gherardi and Hölzl][bgh].** Vasco Brattka, Guido Gherardi and Rupert Hölzl, [*Probabilistic computability and choice*](https://doi.org/10.1016/j.ic.2015.03.005), *Information and Computation* **242** (2015), 249–286. Theorem 10.1 in [arXiv:1312.7305v3](https://arxiv.org/abs/1312.7305v3).
 - **[Brattka, Hendtlass and Kreuzer][bhk].** Vasco Brattka, Matthew Hendtlass and Alexander P. Kreuzer, [*On the uniform computational content of computability theory*](https://doi.org/10.1007/s00224-017-9798-1), *Theory of Computing Systems* **61** (2017), 1376–1426. Theorem 5.2, Proposition 6.1 and Lemmas 7.4 and 7.12 in [arXiv:1501.00433v5](https://arxiv.org/abs/1501.00433v5).
@@ -165,16 +167,18 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 - **[Chong et al.][clwy].** C. T. Chong, Wei Li, Wei Wang and Yue Yang, [*On the computability of perfect subsets of sets with positive measure*](https://doi.org/10.1090/proc/14413), *Proceedings of the American Mathematical Society* **147** (2019), 4021–4028. See [arXiv:1808.06082v2](https://arxiv.org/abs/1808.06082v2), §§2–4.
 - **[Dorais et al.][ddhms].** François G. Dorais, Damir D. Dzhafarov, Jeffry L. Hirst, Joseph R. Mileti and Paul Shafer, [*On uniform relationships between combinatorial problems*](https://doi.org/10.1090/tran/6465), *Transactions of the American Mathematical Society* **368** (2016), 1321–1359. Theorem 4.1 and Proposition 4.5 in [arXiv:1212.0157v5](https://arxiv.org/abs/1212.0157v5).
 - **[Greenberg et al.][ghpt].** Noam Greenberg, Matthew Harrison-Trainor, Ludovic Patey and Dan Turetsky, [*Computing sets from all infinite subsets*](https://doi.org/10.1090/tran/8468), *Transactions of the American Mathematical Society* **374** (2021), 8131–8160. See §1 of [arXiv:2011.03386v1](https://arxiv.org/abs/2011.03386v1).
-- **[Greenberg, Miller and Nies][gmn].** Noam Greenberg, Joseph S. Miller and André Nies, [*Highness properties close to PA completeness*](https://doi.org/10.1007/s11856-021-2200-7), *Israel Journal of Mathematics* **244** (2021), 419–465. Lemma 2.6 in [arXiv:1912.03016v1](https://arxiv.org/abs/1912.03016v1), Lemma 2.7 in the [authors’ later version](https://people.math.wisc.edu/~jsmiller8/Papers/NearPA.pdf#page=12).
+- **[Greenberg, Miller and Nies][gmn].** Noam Greenberg, Joseph S. Miller and André Nies, [*Highness properties close to PA completeness*](https://doi.org/10.1007/s11856-021-2200-7), *Israel Journal of Mathematics* **244** (2021), 419–465. Lemma 2.6, Definition 5.2 and Theorem 5.5 in [arXiv:1912.03016v1](https://arxiv.org/abs/1912.03016v1); the lemma is numbered 2.7 in the [authors’ later version](https://people.math.wisc.edu/~jsmiller8/Papers/NearPA.pdf#page=12).
+- **[Gruner and Reimann][gr].** Emma Gruner and Jan Reimann, [*A Baire Category Approach to Besicovitch’s Theorem and Measure Regularity*](https://arxiv.org/abs/2602.00940v2), preprint, 2026. Propositions 2.16 and 4.5 in version 2.
 - **[Hertling][hertling].** Peter Hertling, [*Surjective Functions on Computably Growing Cantor Sets*](https://doi.org/10.3217/jucs-003-11-1226), *Journal of Universal Computer Science* **3** (1997), 1226–1240.
-- **[Higuchi and Kihara][hk-esmz].** Kojiro Higuchi and Takayuki Kihara, [*On effectively closed sets of effective strong measure zero*](https://doi.org/10.1016/j.apal.2014.04.013), *Annals of Pure and Applied Logic* **165** (2014), 1445–1469.
+- **[Higuchi and Kihara][hk-esmz].** Kojiro Higuchi and Takayuki Kihara, [*On effectively closed sets of effective strong measure zero*](https://doi.org/10.1016/j.apal.2014.04.013), *Annals of Pure and Applied Logic* **165** (2014), 1445–1469. Definition 1, Theorem 43 and Corollary 45 in the [authors’ version][hk-esmz].
 - **[Higuchi and Kihara][hk].** Kojiro Higuchi and Takayuki Kihara, [*Inside the Muchnik degrees II: The degree structures induced by the arithmetical hierarchy of countably continuous functions*](https://doi.org/10.1016/j.apal.2014.03.001), *Annals of Pure and Applied Logic* **165** (2014), 1201–1241. Corollary 70 and Proposition 79 in [arXiv:1309.1937v1](https://arxiv.org/abs/1309.1937v1).
 - **[Hirschfeldt, Jockusch and Schupp][hjs].** Denis R. Hirschfeldt, Carl G. Jockusch Jr. and Paul E. Schupp, [*Coarse computability, the density metric, Hausdorff distances between Turing degrees, perfect trees, and reverse mathematics*](https://doi.org/10.1142/S0219061323500058), *Journal of Mathematical Logic* **24** (2024), 2350005. Theorem 7.18 in [arXiv:2106.13118v1](https://arxiv.org/abs/2106.13118v1).
 - **[Jockusch][jockusch].** Carl G. Jockusch Jr., *Degrees of functions with no fixed points*, in *Logic, Methodology and Philosophy of Science VIII*, Studies in Logic and the Foundations of Mathematics **126** (1989), 191–201. See also [Dorais, Hirst and Shafer, introduction](https://arxiv.org/pdf/1401.3823v2#page=1).
 - **[Khan and Miller][km].** Mushfeq Khan and Joseph S. Miller, [*Forcing with bushy trees*](https://doi.org/10.1017/bsl.2017.12), *The Bulletin of Symbolic Logic* **23** (2017), 160–180. Theorem 3.2 in [arXiv:1503.08870v2](https://arxiv.org/abs/1503.08870v2).
-- **[Kihara][kihara].** Takayuki Kihara, [*Lawvere-Tierney topologies for computability theorists*](https://doi.org/10.1090/btran/134), *Transactions of the American Mathematical Society, Series B* **10** (2023), 48–85. Propositions 4.2 and 4.4 and Theorem 4.7 in [arXiv:2106.03061v1](https://arxiv.org/abs/2106.03061v1).
+- **[Kihara][kihara].** Takayuki Kihara, [*Lawvere-Tierney topologies for computability theorists*](https://doi.org/10.1090/btran/134), *Transactions of the American Mathematical Society, Series B* **10** (2023), 48–85. Propositions 4.2 and 4.4 and Theorem 4.7 in [arXiv:2106.03061v1](https://arxiv.org/abs/2106.03061v1). For §5.1 see the [author’s version](https://www.math.mi.i.nagoya-u.ac.jp/~kihara/pdf/paper/LT-topologies.pdf#page=23).
 - **[Nies][nies].** André Nies, [*Computability and Randomness*](https://doi.org/10.1093/acprof:oso/9780199230761.001.0001), Oxford Logic Guides **51**, Oxford University Press, 2009. See [§1.2][nies] and [Theorem 4.1.11(ii)][nies-dnc].
 - **[Pauly and Fouché][pf-choice].** Arno Pauly and Willem L. Fouché, [*How constructive is constructing measures?*](https://doi.org/10.4115/jla.2017.9.c3), *Journal of Logic & Analysis* **9**:c3 (2017), 1–30. Theorem 39, Proposition 40 and Corollary 47 in the published version.
+- **[Simpson][simpson].** Stephen G. Simpson, *Subsystems of Second Order Arithmetic*, 2nd ed., Cambridge University Press, 2009, Chapter II, “Recursive Comprehension”.
 - **[Terwijn][terwijn].** Sebastiaan A. Terwijn, [*Generalizations of the recursion theorem*](https://doi.org/10.1017/jsl.2018.52), *The Journal of Symbolic Logic* **83** (2018), 1683–1690. Theorem 4.1 in [arXiv:1803.10843v1](https://arxiv.org/abs/1803.10843v1).
 - **[Anglès d’Auriac et al.][ideal].** Paul-Elliot Anglès d’Auriac, Peter A. Cholak, Damir D. Dzhafarov, Benoît Monin and Ludovic Patey, [*Milliken’s tree theorem and its applications: a computability-theoretic perspective*](https://doi.org/10.1090/memo/1457), *Memoirs of the American Mathematical Society* **293** (2024), no. 1457. Lemma 2.10(1) in [arXiv:2007.09739v2](https://arxiv.org/abs/2007.09739v2).
 
@@ -183,6 +187,7 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 [cr-index]: https://people.clas.ufl.edu/cenzer/files/Closed-Sets-Book-2017.pdf#page=270
 [cr-analysis]: https://doi.org/10.1016/S0304-3975(98)00286-2
 [cdgt]: https://arxiv.org/pdf/2008.10127v1#page=2
+[simpson]: https://www.cambridge.org/core/books/abs/subsystems-of-second-order-arithmetic/recursive-comprehension/486C9DFE1F96A7C0BFAA72DFF0755EAC
 [terwijn]: https://arxiv.org/pdf/1803.10843v1#page=4
 [ch]: https://people.clas.ufl.edu/cenzer/files/n79.pdf#page=9
 [cr]: https://people.clas.ufl.edu/cenzer/files/Closed-Sets-Book-2017.pdf#page=117
@@ -190,6 +195,7 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 [ideal]: https://arxiv.org/pdf/2007.09739v2#page=21
 [bgh]: https://arxiv.org/pdf/1312.7305v3#page=27
 [gmn]: https://arxiv.org/pdf/1912.03016v1#page=11
+[gr]: https://arxiv.org/html/2602.00940v2
 [hk]: https://arxiv.org/pdf/1309.1937v1#page=28
 [km]: https://arxiv.org/pdf/1503.08870v2#page=4
 [hjs]: https://arxiv.org/pdf/2106.13118v1#page=49

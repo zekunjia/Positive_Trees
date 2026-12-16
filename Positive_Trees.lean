@@ -104,6 +104,7 @@ public import Positive_Trees.OpenProgram
 public import Positive_Trees.OracleJump
 public import Positive_Trees.Oracles
 public import Positive_Trees.OutputDichotomy
+public import Positive_Trees.OutputDimension
 public import Positive_Trees.OutputMeasure
 public import Positive_Trees.Overlap
 public import Positive_Trees.PABinary
@@ -120,6 +121,23 @@ public import Positive_Trees.Profile
 public import Positive_Trees.ProfileBounds
 public import Positive_Trees.ProgramPrefix
 public import Positive_Trees.Queries
+public import Positive_Trees.RCABase
+public import Positive_Trees.RCABits
+public import Positive_Trees.RCAClassification
+public import Positive_Trees.RCAClosure
+public import Positive_Trees.RCACompact
+public import Positive_Trees.RCACuts
+public import Positive_Trees.RCAFiniteFlow
+public import Positive_Trees.RCAModel
+public import Positive_Trees.RCANumbers
+public import Positive_Trees.RCAPadding
+public import Positive_Trees.RCAPaths
+public import Positive_Trees.RCARecursion
+public import Positive_Trees.RCARules
+public import Positive_Trees.RCASchemes
+public import Positive_Trees.RCAStandard
+public import Positive_Trees.RCASupport
+public import Positive_Trees.RCASupportCost
 public import Positive_Trees.RandomInvariant
 public import Positive_Trees.RandomStep
 public import Positive_Trees.Rank
@@ -174,6 +192,6 @@ public import Positive_Trees.WttSeparator
 
 /-!
 For the separation of P⁻ from P, see `Positive_Trees.Separation`.
-The finite cut principles are classified in `Positive_Trees.Ideal`.
+For finite cuts see `Positive_Trees.RCAClassification` and `Positive_Trees.Ideal`.
 `Positive_Trees.Requests` and `Positive_Trees.Nonuniform` treat countably many trees.
 -/

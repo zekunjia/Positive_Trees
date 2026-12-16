@@ -4,15 +4,47 @@
 
 ## Finite cuts and flows
 
-Use the [finite cut bound](README.md#finite-cuts) with the same parameters as in the statement.
+For the Turing-ideal proofs use the [finite cut bound](README.md#finite-cuts) with the same parameters as in the statement.
 
-**Related work.** Closed choice on $`[0,1]`$ asks for a point of a nonempty closed subset given by an enumeration of basic open sets covering exactly its complement. Pauly and Fouché [showed in Corollary 47][pf-choice] that restricting the input to sets of positive or even full Hausdorff dimension leaves its Weihrauch degree unchanged. This is the degree of $`\mathsf{WKL}`$ under uniform computable reductions. The upper bound in [Theorem 39][pf-flow] uses closed choice on Cantor space to find a flow once a feasible positive root mass is fixed. In [Proposition 40][pf-half] they construct a flow retaining half the mass of a normalized input flow, with a support tree (the nodes of positive mass) decidable relative to the input flow. The classification here concerns finite cuts in Turing ideals; it does not require a uniform reduction.
+**Related work.** Closed choice on $`[0,1]`$ asks for a point of a nonempty closed subset given by an enumeration of basic open sets covering exactly its complement. Pauly and Fouché [showed in Corollary 47][pf-choice] that restricting the input to sets of positive or even full Hausdorff dimension leaves its Weihrauch degree unchanged. This is the degree of $`\mathsf{WKL}`$ under uniform computable reductions. The upper bound in [Theorem 39][pf-flow] uses closed choice on Cantor space to find a flow once a feasible positive root mass is fixed. In [Proposition 40][pf-half] they construct a flow retaining half the mass of a normalized input flow, with a support tree (the nodes of positive mass) decidable relative to the input flow. The results here concern arithmetical tests on finite cuts and do not require a uniform reduction.
 
 - **Covers.** For fixed $`s,k`$, $`B_{s,k}(T)`$ is equivalent to requiring that in every countable cylinder cover of **all** of $`[T]`$, some finite partial sum of the same weights is at least $`2^{-k}`$ (`Content.bound_iff_partial`). This is a statement about ordinary Cantor space.
 - **From weak König’s lemma.** A path through the tree of finite approximations codes a flow of nonnegative masses. The root has mass $`2^{-(k+1)}`$. Each node’s mass is the sum of its children’s masses, is at most its cut weight, and is zero off $`T`$. The nodes of positive mass form a perfect subtree satisfying $`B_{s,k+1}`$. The coding maps preserve membership in a Turing ideal (`Domain.WKL.preserve_bound`, `Domain.flowMaps_of_ideal`).
 - **To weak König’s lemma.** Number positions from zero. A word belongs to the padded tree if its bits at positions $`4i+1`$, read in order, form a word of the input tree and all its bits at positions $`4i+3`$ are zero. The other bits are free. For an infinite input, the padded tree satisfies $`B_{1/2,0}`$ but has measure zero. Reading positions $`4i+1`$ of any path recovers an input path (`Padding.pad_bound`, `Padding.not_positive`, `Padding.reversal`).
 
 **Why all paths matter.** The computable tree `unpack Diagonal.code` has at least three quarters of every level and hence satisfies $`B_{1,1}`$ (`Diagonal.code_bound`, `bound_one_iff`). It has neither a computable path nor a computable perfect subtree (`Diagonal.no_computable_path`, `Diagonal.no_computable_perfect`). Thus the empty family of cylinders covers all its paths in the computable ideal, but not its full path set. For the classical construction of positive effectively closed classes consisting entirely of Martin-Löf random sequences, see [Barmpalias–Wang, p. 7][bw-random].
+
+[Gruner and Reimann, Propositions 2.16 and 4.5][gr] give two related equivalences with $`\mathsf{WKL}_0`$ among $`\omega`$-models of $`\mathsf{RCA}_0`$. In their formulation, a cylinder cover at a fixed scale yields a finite tree estimate of no greater cost. Their second equivalence concerns approximating a prescribed Hausdorff content from above by a nontrivial pruned closed subset. The target may be zero, and pruning alone does not require splitting: a node can have just one infinite extension.
+
+## Finite cuts over the base theory
+
+[`RCA.classification`](Positive_Trees/RCAClassification.lean#L108) and [`RCA.preserve_bound_iff`](Positive_Trees/RCAClassification.lean#L120) apply to models $`(M,S)`$ with a possibly nonstandard number sort $`M`$ and a family $`S`$ of subsets of $`M`$. Even when a height is nonstandard, the cut test must hold there, and the construction must give a single set in $`S`$ coding the entire output.
+
+**What Lean verifies.** [`RCA.Arithmetic`](Positive_Trees/RCANumbers.lean#L14) specifies a discretely ordered nonnegative semiring with truncated subtraction, division, powers of two, binary length (minus one), rational ceilings, pairing with projections and operations for reading and updating a finite sequence code. [`RCA.Matrix`](Positive_Trees/RCASchemes.lean#L32) generates bounded formulas in this language, with number parameters and membership in sets from $`S`$. [`RCA.ModelsRCA0`](Positive_Trees/RCASchemes.lean#L53) requires $`\Sigma^0_1`$ induction and $`\Delta^0_1`$ comprehension. A $`\Sigma^0_1`$ predicate has one existentially quantified number coding a tuple of witnesses to a bounded formula.
+
+[`RCA.ModelsRCA0.model`](Positive_Trees/RCAModel.lean#L14) derives the closure properties used below, including least search for a witness known to exist and primitive recursion ([`RCA.ModelsRCA0.least`](Positive_Trees/RCAClosure.lean#L61) and [`RCA.ModelsRCA0.recursion`](Positive_Trees/RCARecursion.lean#L47)). For recursion, induction gives a coded computation up to each argument. Bounded induction gives agreement on common entries. Thus both equality and inequality to a proposed output have existential witnesses, and comprehension supplies the graph. No closure under arbitrary externally defined functions is assumed.
+
+**Passage to the usual language.** As in the coding of primitive recursion in [Simpson, Chapter II][simpson], expand a model of $`\mathsf{RCA}_0`$ by provably total primitive recursive number operations. For instance, iterate the second projection of a pair and take the first projection to read an entry; rebuild the preceding pairs to update it. These operations have $`\Delta^0_1`$ graphs. Bounded collection for $`\Sigma^0_1`$ formulas allows witnesses for boundedly many computations to be bounded together, so expanded bounded formulas are $`\Delta^0_1`$ in the original language. The two schemes therefore still apply. This expansion and the inference from validity in all models to provability by two-sorted first-order completeness are metatheory outside Lean. The formal proof is semantic, not a derivation in a proof calculus.
+
+**Coding the statements.** Prefixing a word by a leading one gives its binary code. The root is $`1`$, and the children of $`x`$ are $`2x,2x+1`$. In a [`RCA.Perfect`](Positive_Trees/RCABase.lean#L76) tree the root is present, each node has a child, and each has a descendant (possibly itself) with both children. A path is a set of one-bits; a sequence is one set of pairs of row and bit indices. These representations are equivalent to coding the successive nodes ([`RCA.path_iff_bitPath`](Positive_Trees/RCABits.lean#L59), [`RCA.table_iff_bitTable`](Positive_Trees/RCABits.lean#L72)).
+
+At height $`H`$, [`RCA.Cut`](Positive_Trees/RCACuts.lean#L15) records visited nodes and stops. Visit the root if present. At a visited node, stop or visit all its children in the tree; at depth $`H`$ one must stop. Thus stops are prefix-free and cover level $`H`$. Conversely, for a cut in the [README](README.md#finite-cuts), visit exactly the nodes through height $`H`$ with no proper prefix in the cut. An earlier dead end need not be a stop.
+
+Put $`g_n=k+2n+2`$ and $`e_n=\lceil an/b\rceil`$. In units of $`2^{-g_H}`$, a stop at depth $`n`$ costs $`2^{g_H-e_n}`$. Add costs upwards, counting unvisited nodes as zero ([`RCA.Cut.cost`](Positive_Trees/RCACuts.lean#L36)). Equivalently, test every number-coded table $`c`$ in which each tree node through height $`H`$ either has value at least its stopping cost or is below height $`H`$ and has value at least the sum of its two child values. The root value must be at least $`2^{g_H-k}`$. Indeed, stop whenever the table can pay the stopping cost to obtain a cut of no greater cost. Conversely, extend the exact cut costs by assigning stopping costs to unvisited tree nodes and zero off the tree ([`RCA.cutTest_iff`](Positive_Trees/RCAClassification.lean#L53)).
+
+**From weak König’s lemma.** At depth $`n`$ use units of $`2^{-g_n}`$ and capacity $`A_n=2^{g_n-e_n}`$. For a finite height $`H`$, set $`r(x)=0`$ off the tree and $`r(x)=A_H`$ on its last level. At earlier tree nodes put
+
+$$
+r(x)=\min\left(A_n,\left\lfloor\frac{r(2x)+r(2x+1)}4\right\rfloor\right).
+$$
+
+The table $`c(x)=(r(x)+2)2^{2(H-n)}`$ meets the preceding local test. At capacity it pays for a stop. Otherwise the sum of the child values of $`r`$ is at most $`4r(x)+3`$, and adding two to each still gives at most $`4(r(x)+2)`$. Thus $`(r(1)+2)2^{2H}\ge 2^{2H+2}`$, so $`r(1)\ge 2`$. Start with $`m(1)=2`$. Distribute $`4m(x)`$ between the children, filling the left up to its bound first. Their combined bounds suffice, so $`m\le r`$ throughout ([`RCA.finite_flow`](Positive_Trees/RCAFiniteFlow.lean#L299)).
+
+Encode $`m(x)`$ in a block of $`k+2x+3`$ bits, in order of node **code** $`x\ge1`$. This suffices since the depth is at most $`x`$. Check the root value, bounds, vanishing off the tree and conservation as soon as the relevant blocks are complete. The finite constructions give arbitrarily long strings passing these tests. Weak König’s lemma gives one flow at all heights ([`RCA.compact_flow`](Positive_Trees/RCACompact.lean#L230)).
+
+The positive entries form a perfect subtree. Without a split for $`t`$ steps below a positive node at depth $`n`$, the surviving coefficient would be at least $`4^t`$. For $`t=b(g_n+1)`$ this exceeds $`A_{n+t}`$, since $`e_{n+t}>g_n`$ ([`RCA.flow_perfect`](Positive_Trees/RCASupport.lean#L95)). Conservation gives every cut of this subtree cost at least the root mass $`2^{-(k+1)}`$ ([`RCA.flow_bound`](Positive_Trees/RCASupportCost.lean#L38)). To code distinct paths, follow the leftmost branch and enumerate successive splitting levels. Row $`i`$ turns right at the corresponding split, then takes the leftmost available child thereafter ([`RCA.perfect_table`](Positive_Trees/RCAPaths.lean#L159)). Row zero supplies a single path.
+
+**Reversal.** For the internal argument it suffices to alternate one free bit and one input bit, starting with a free bit. Keep a word if its input bits form a node of the given infinite tree. This padded tree satisfies $`B_{1/2,0}`$. Otherwise some table at height $`H`$ would have root cost less than one in unscaled units. By induction each input node at depth $`m`$ would have a padded representative at depth $`2m\le H`$ of cost less than $`2^{-m}`$. Such a representative cannot pay for a stop, so one free child costs less than $`2^{-(m+1)}`$. That child too cannot stop, and taking the required input bit preserves this strict bound. This contradicts the existence of an input node at depth $`H+1`$. Any path in the padded tree projects to a path in the original tree ([`RCA.one_wkl`](Positive_Trees/RCAPadding.lean#L288)).
 
 ## Further results
 
@@ -165,6 +197,8 @@ A **selector** is a function $`f:\mathbb N\to\{0,1\}`$ choosing a working bit at
 
 **Proof.** List the computable tree codes, replacing any code that does not give a positive tree by the code of $`S`$. This uses countability, not an effective enumeration. Apply `Translations.master_preserving` once as in the [example above](#preservation-and-separation). The resulting $`G`$ cannot have PA degree, since a PA oracle computes a perfect subtree of $`S`$.
 
+**Earlier work.** [Greenberg, Miller and Nies, Definition 5.2 and Theorem 5.5][gmn-pa] already give a non-PA oracle computing, separately for each computable positive tree, a nonempty subtree with positive path measure above every node. Such a subtree is perfect: a single path has measure zero, so every node has two incompatible extensions. In particular their oracle computes a perfect subtree of $`S`$, whereas the oracle here avoids every such subtree.
+
 With $`G`$ fixed, take any real $`q<1`$ and apply `pa_family` with lower bound $`\max(q,1/2)`$. Each tree on the resulting list is computable and positive, so the first conclusion applies to it. A $`G`$-computable table would imply that $`G`$ has PA degree. A $`G`$-computable sequence of suitable words would give such a table by prefixing row zero.
 
 ## A sharp measure threshold
@@ -235,6 +269,12 @@ For finite colorings and compactness on a fixed alphabet, compare [Cenzer and Hi
 
 For the elimination of a finite list on a closed class, compare [Greenberg, Miller and Nies, Lemma 2.6 in the preprint][gmn]. Here the argument uses positive-measure cylinders so that restriction preserves the required row bounds after further extension.
 
+**Compact advice at the endpoint (informal).** The threshold proofs do not use [Kihara, Proposition 5.1][kihara-prob]. Here $`\mathrm{Error}_{1/3}`$ asks for one of three labels other than a hidden forbidden one. A $`\mathrm{ProbError}_{1/3}`$ query specifies an oracle program and its input. The hidden advice is a compact set of measure at least $`2/3`$ on which the computation always halts; any output on this set is a legal reply. Under this convention the direction $`\mathrm{Error}_{1/3}\le_{\mathrm{LT}}\mathrm{ProbError}_{1/3}`$ encounters the following obstruction.
+
+Any three compact subsets of Cantor space of measure at least $`2/3`$ intersect. Otherwise their open complements cover the space with total measure at most one. Each has measure $`1/3`$, and they are disjoint because a nonempty open overlap would have positive measure. Each is then clopen, which is impossible: a clopen set is a finite union of cylinders of a common length and has dyadic measure.
+
+In [the reduction game, Definitions 2.9–2.10][kihara-game], consider the three possible hidden forbidden labels, with the same public input. As long as the public replies agree, the next public query is identical in all three plays. Its three compact advice sets have a common point. Running the queried program at that point gives a legal common reply. A winning strategy must terminate, but the same final output cannot avoid all three labels. This argument depends on compactness and the exact endpoint.
+
 For separators and the index sets of rows at the threshold, see [Separator degrees](DEGREES.md).
 
 [ch]: https://people.clas.ufl.edu/cenzer/files/n79.pdf#page=9
@@ -244,6 +284,11 @@ For separators and the index sets of rows at the threshold, see [Separator degre
 [bhk-parallel]: https://arxiv.org/pdf/1501.00433v5#page=13
 [bhk-threshold]: https://arxiv.org/pdf/1501.00433v5#page=19
 [gmn]: https://arxiv.org/pdf/1912.03016v1#page=11
+[simpson]: https://www.cambridge.org/core/books/abs/subsystems-of-second-order-arithmetic/recursive-comprehension/486C9DFE1F96A7C0BFAA72DFF0755EAC
+[gmn-pa]: https://arxiv.org/pdf/1912.03016v1#page=22
+[gr]: https://arxiv.org/html/2602.00940v2
+[kihara-prob]: https://www.math.mi.i.nagoya-u.ac.jp/~kihara/pdf/paper/LT-topologies.pdf#page=23
+[kihara-game]: https://www.math.mi.i.nagoya-u.ac.jp/~kihara/pdf/paper/LT-topologies.pdf#page=8
 [hk-parallel]: https://arxiv.org/pdf/1309.1937v1#page=30
 [hk]: https://arxiv.org/pdf/1309.1937v1#page=28
 [km]: https://arxiv.org/pdf/1503.08870v2#page=4

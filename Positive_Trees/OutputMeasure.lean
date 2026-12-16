@@ -21,9 +21,9 @@ private theorem free_count (W : RealCode) (m : ℕ) :
     cases h : W m <;> simp [ih, h]
 
 /-- At depth n only the free input bits below the use can distinguish output cylinders. -/
-theorem decoderRange_bound (L N : RealCode) (p : PrefixDecoder) (n : ℕ) :
-    Fair.μ.real (closure (decoderRange L N p)) ≤
-      (2 : ℝ) ^ ((seg (fun i => N i && !(L i)) (p.1.val n)).filter id).length / (2 : ℝ)^n := by
+theorem decoderRange_cover (L N : RealCode) (p : PrefixDecoder) (n : ℕ) :
+    ∃ y : Fin (2 ^ ((seg (fun i => N i && !(L i)) (p.1.val n)).filter id).length) → RealCode,
+      closure (decoderRange L N p) ⊆ ⋃ a, cylinder (seg (y a) n) := by
   classical
   let W : RealCode := fun i => N i && !(L i)
   let I := (Finset.range (p.1.val n)).filter fun i => W i = true
@@ -48,9 +48,20 @@ theorem decoderRange_bound (L N : RealCode) (p : PrefixDecoder) (n : ℕ) :
     refine Set.mem_iUnion.mpr ⟨a, mem_seg.mpr ?_⟩
     have ex : ∃ z : RealCode, seg z n ∈ out a := ⟨y, hit⟩
     exact Part.mem_unique hit (Classical.epsilon_spec ex)
+  have hc : Fintype.card (I → Bool) = 2 ^ ((seg W (p.1.val n)).filter id).length := by
+    rw [← free_count W]
+    simp [I]
+  let e := Fintype.equivFinOfCardEq hc
+  refine ⟨Y ∘ e.symm, cover.trans ?_⟩
+  exact Set.iUnion_subset fun a => Set.subset_iUnion_of_subset (e a) (by simp [cell])
+
+/-- The cover by output prefixes bounds the fair-coin measure of the closure. -/
+theorem decoderRange_bound (L N : RealCode) (p : PrefixDecoder) (n : ℕ) :
+    Fair.μ.real (closure (decoderRange L N p)) ≤
+      (2 : ℝ) ^ ((seg (fun i => N i && !(L i)) (p.1.val n)).filter id).length / (2 : ℝ)^n := by
+  obtain ⟨y,cover⟩ := decoderRange_cover L N p n
   apply (measureReal_mono cover).trans
-  apply (measureReal_iUnion_fintype_le cell).trans
-  rw [← free_count W]
-  simp [cell, Fair.cylinder_mass, I, div_eq_mul_inv]
+  apply (measureReal_iUnion_fintype_le fun a => cylinder (seg (y a) n)).trans
+  simp [Fair.cylinder_mass, div_eq_mul_inv]
 
 end Positive_Trees.BoundedUse
