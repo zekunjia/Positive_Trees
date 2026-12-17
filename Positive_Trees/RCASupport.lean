@@ -7,7 +7,7 @@ public section
 
 namespace Positive_Trees.RCA
 
-variable {M : Type} [Model M] {T : M → Prop} {a b k : M} {m : M → M}
+variable {M : Type} [Model M] {T : M → Prop} {a b k mass : M} {m : M → M}
 
 private theorem cap_small (ha : 1 ≤ a) (hab : a ≤ b) (n t : M)
     (ht : t = b * (grid k n + 1)) : cap a b k (n+t) < E (2*t) := by
@@ -46,12 +46,12 @@ private theorem child_in_cone {x y t z : M} (hlo : x*E t ≤ y) (hup : y < (x+1)
   · exact ⟨hl,le_self_add.trans_lt hu⟩
   · exact ⟨hl.trans le_self_add,hu⟩
 
-private theorem conservation (h : ∀ H, Trial T a b k H m) {x : M} (hx : 0 < x) :
+private theorem conservation (h : ∀ H, TrialAt T a b k mass H m) {x : M} (hx : 0 < x) :
     m (2*x) + m (2*x+1) = 4*m x :=
   (h (ht x+1)).2.2 x hx (lt_succ.mpr le_rfl)
 
 private theorem splitting (fm : F m) (ha : 1 ≤ a) (hab : a ≤ b)
-    (h : ∀ H, Trial T a b k H m) {x : M} (hx : 0 < x) (hm : 0 < m x) :
+    (h : ∀ H, TrialAt T a b k mass H m) {x : M} (hx : 0 < x) (hm : 0 < m x) :
     ∃ y, Desc x y ∧ (0 < 2*y ∧ 0 < m (2*y)) ∧ (0 < 2*y+1 ∧ 0 < m (2*y+1)) := by
   by_contra bad
   have hx1 : 1 ≤ x := by simpa using succ_le.mpr hx
@@ -90,11 +90,9 @@ private theorem splitting (fm : F m) (ha : 1 ≤ a) (hab : a ≤ b)
   rw [he] at bound
   exact (cap_small ha hab (ht x) t rfl).not_ge (hv.trans bound)
 
-/-- Positive coefficients of a conserved flow satisfying all finite tests
-form a perfect tree. -/
-theorem flow_perfect (fm : F m) (ha : 1 ≤ a) (hab : a ≤ b)
-    (h : ∀ H, Trial T a b k H m) : Perfect (fun x => 0 < x ∧ 0 < m x) := by
-  refine ⟨⟨fun _ hx => hx.1,?_⟩, ⟨zero_lt_one,by rw [(h 0).1]; exact zero_lt_two⟩,
+theorem flow_perfect_at (hp : 0 < mass) (fm : F m) (ha : 1 ≤ a) (hab : a ≤ b)
+    (h : ∀ H, TrialAt T a b k mass H m) : Perfect (fun x => 0 < x ∧ 0 < m x) := by
+  refine ⟨⟨fun _ hx => hx.1,?_⟩, ⟨zero_lt_one,by rw [(h 0).1]; exact hp⟩,
     ?_, fun _ hx => splitting fm ha hab h hx.1 hx.2⟩
   · intro x hc hx
     refine ⟨hx,?_⟩
@@ -113,5 +111,11 @@ theorem flow_perfect (fm : F m) (ha : 1 ≤ a) (hab : a ≤ b)
     · exact Or.inl ⟨h2,hp⟩
     rw [le_antisymm (not_lt.mp hp) zero_le, zero_add] at pos
     exact Or.inr ⟨h2.trans_le le_self_add,pos⟩
+
+/-- Positive coefficients of a conserved flow satisfying all finite tests
+form a perfect tree. -/
+theorem flow_perfect (fm : F m) (ha : 1 ≤ a) (hab : a ≤ b)
+    (h : ∀ H, Trial T a b k H m) : Perfect (fun x => 0 < x ∧ 0 < m x) :=
+  flow_perfect_at zero_lt_two fm ha hab h
 
 end Positive_Trees.RCA

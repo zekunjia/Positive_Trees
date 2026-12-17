@@ -108,6 +108,18 @@ The first row requires only *some* bound for the output in the analogue of $`\ma
 
 See [the base-theory argument](RESULTS.md#finite-cuts-over-the-base-theory) and [the Turing-ideal proof and comparison with Hausdorff content](RESULTS.md#finite-cuts-and-flows).
 
+**[How much of the bound can be preserved?](RESULTS.md#fractional-and-exact-preservation)** Keep the exponent $`s`$ fixed when passing to a perfect subtree. The distinction between a fractional and an exact lower bound changes the strength of the principle over $`\mathsf{RCA}_0`$.
+
+| Required lower bound on all cuts of the output | Strength | Lean theorem |
+| --- | --- | --- |
+| $`q\,2^{-k}`$, for any fixed rational $`0<q<1`$, with $`s,k`$ varying | $`\mathsf{WKL}_0`$ | [`RCA.fraction_at_iff`](Positive_Trees/RCASlack.lean#L85) |
+| $`2^{-k}`$, for all $`s,k`$ | $`\mathsf{ACA}_0`$ | [`RCA.exact_preservation_iff`](Positive_Trees/RCAThreshold.lean#L26) |
+| $`2^{-k}`$, even for a fixed $`(s,k)\ne(1,0)`$ and pruned input | $`\mathsf{ACA}_0`$ | [`RCA.exact_at_iff`](Positive_Trees/RCAThreshold.lean#L16) |
+
+Here $`\mathsf{ACA}_0`$ adds comprehension for all arithmetical formulas (number quantifiers and set parameters, but no set quantifiers). A tree is **pruned** if each node has a child. For $`s=1,\ k=0`$ the input must be the full tree ([`RCA.full_of_cutTest`](Positive_Trees/RCAExactFull.lean#L105)), so one may take the tree itself ([`RCA.exact_full`](Positive_Trees/RCAExactFull.lean#L112)). At $`s=1,\ k=1`$ even restricting to pruned inputs with exactly $`2^{n-1}+n`$ nodes at each level $`n\ge1`$ gives the same reversal ([`RCA.half_width_iff`](Positive_Trees/RCAThreshold.lean#L33)).
+
+For $`s<1`$ the fractional equivalence holds even for each fixed $`s,k`$ on unrestricted inputs ([`RCA.fixed_fraction_iff`](Positive_Trees/RCAReverseFraction.lean#L243)). The subtree may depend on $`q`$. Requiring one subtree to work for every $`q`$ is exactly preservation of the full bound ([`RCA.cutTest_iff_all_fractions`](Positive_Trees/RCASlack.lean#L99)).
+
 ### Path tables and separator degrees
 
 A **path table** is one real coding a path $`Y_i\in[T_i]`$ for each $`i`$. Fix $`d\ge2`$ and write $`t_d=1-1/d`$. A function $`f:\mathbb N\to\{0,\ldots,d-1\}`$ is **diagonally noncomputable** if $`f(e)\ne\varphi_e(e)`$ whenever the latter is defined, for the fixed enumeration of partial computable functions. Here a row is one tree in the family. A finite list of programs **covers** a family if, for every path table, some listed program computes such a function from that table alone. The program may depend on the table.
@@ -135,6 +147,25 @@ For separators of $`E`$ from $`F`$, infinitely many intermediate rows ($`t_d<\mu
 **[What separators can compute](DEGREES.md#which-reals-can-separators-compute).** For arbitrary sets $`L\subseteq N\subseteq\mathbb N`$, consider all reals weak truth-table computable from some $`X`$ with $`L\subseteq X\subseteq N`$. If $`N\setminus L`$ contains an infinite subset with computably bounded increasing enumeration, one total truth-table procedure maps these separators onto Cantor space. Otherwise the outputs form a null, meagre set of Hausdorff dimension zero in the usual Cantor metric ([`BoundedUse.wttOutputs_dichotomy`](Positive_Trees/OutputDichotomy.lean#L27), [`BoundedUse.wttOutputs_dimH_zero`](Positive_Trees/OutputDimension.lean#L80)). The latter case occurs even when exact/full separators realize every Turing degree at or above $`0'`$ and no others ([`BoundedUse.sparse_separator_outputs`](Positive_Trees/SparseOutputs.lean#L22)).
 
 **[Varying the family](DEGREES.md#exact-measure-and-finite-saturation).** For $`d=2^r\ge2`$, the possible degree pairs of $`E,I`$ are precisely the degrees of $`P,P\setminus B`$ for $`\Pi^0_2`$ sets $`P,B`$ where both $`P`$ and $`P\setminus B`$ compute $`K`$. A set is $`\Pi^0_2`$ if membership has the form $`\forall n\,\exists s\,R(i,n,s)`$ for a computable predicate $`R`$. This classification holds for Turing and weak truth-table reducibility separately, using the same reducibility throughout ([`joint_degree_iff`](Positive_Trees/JointDegrees.lean#L73), [`BoundedUse.joint_wtt_degree_iff`](Positive_Trees/WttJoint.lean#L67)). The Turing degree pairs $`(0',0'')`$ and $`(0'',0')`$ each occur with one program ([`exact_first_saturated_second`](Positive_Trees/SaturatedDegrees.lean#L42), [`Independence.exact_second_saturated_first`](Positive_Trees/Independence.lean#L84)).
+
+### Compact advice and LT reducibility
+
+In $`\mathrm{Error}_{1/k}`$, one of $`k`$ labels is secretly forbidden and the output must be a different label. In [Kihara’s compact-advice version of $`\mathrm{ProbError}_{\varepsilon}`$][kihara-prob], the public input is an oracle program and an input to it. The private input is a compact subset of Cantor space of measure at least $`1-\varepsilon`$ on which the program halts. Any output obtained on this set is a legal answer. A [bilayered Turing (LT) reduction][kihara-game] uses a partial computable strategy that sees only the public input and the replies to its queries. A helper who sees the private input and the whole history supplies the private part of each query. The strategy may adapt its queries but must terminate correctly on every legal play.
+
+Fix $`0<\varepsilon<1`$. Let $`r`$ be the least integer $`j\ge2`$ such that $`j\varepsilon>1`$, also allowing equality if $`j`$ is a power of two. For every $`k\ge2`$,
+
+$$
+\begin{aligned}
+\mathrm{Error}_{1/k}\leq_{\mathrm{LT}}\mathrm{ProbError}_{\varepsilon}
+   &\iff k\ge r,\\
+\mathrm{ProbError}_{\varepsilon}\leq_{\mathrm{LT}}\mathrm{Error}_{1/k}
+   &\iff k\le r.
+\end{aligned}
+$$
+
+In particular, $`\mathrm{ProbError}_{1/3}\equiv_{\mathrm{LT}}\mathrm{Error}_{1/4}`$ but $`\mathrm{Error}_{1/3}\not\leq_{\mathrm{LT}}\mathrm{ProbError}_{1/3}`$, contradicting one direction of [Proposition 5.1][kihara-prob] as stated. See [`CompactGame.explicit_classification`](Positive_Trees/AdviceStrategies.lean#L300), [`CompactGame.explicit_third_equiv_four`](Positive_Trees/AdviceStrategies.lean#L306) and the [proof and scope](RESULTS.md#compact-advice-at-the-endpoint).
+
+For each fixed public strategy, Lean proves the equivalence of explicit strategies and well-founded trees of legal plays in both directions ([`CompactGame.front_wins_iff`](Positive_Trees/AdviceStrategies.lean#L185), [`CompactGame.back_wins_iff`](Positive_Trees/AdviceStrategies.lean#L254)). This equivalence holds for every evaluator; the classification uses [`CompactGame.oracleEval`](Positive_Trees/AdviceMachine.lean#L77).
 
 ## Build and verify
 
@@ -168,14 +199,14 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 - **[Dorais et al.][ddhms].** François G. Dorais, Damir D. Dzhafarov, Jeffry L. Hirst, Joseph R. Mileti and Paul Shafer, [*On uniform relationships between combinatorial problems*](https://doi.org/10.1090/tran/6465), *Transactions of the American Mathematical Society* **368** (2016), 1321–1359. Theorem 4.1 and Proposition 4.5 in [arXiv:1212.0157v5](https://arxiv.org/abs/1212.0157v5).
 - **[Greenberg et al.][ghpt].** Noam Greenberg, Matthew Harrison-Trainor, Ludovic Patey and Dan Turetsky, [*Computing sets from all infinite subsets*](https://doi.org/10.1090/tran/8468), *Transactions of the American Mathematical Society* **374** (2021), 8131–8160. See §1 of [arXiv:2011.03386v1](https://arxiv.org/abs/2011.03386v1).
 - **[Greenberg, Miller and Nies][gmn].** Noam Greenberg, Joseph S. Miller and André Nies, [*Highness properties close to PA completeness*](https://doi.org/10.1007/s11856-021-2200-7), *Israel Journal of Mathematics* **244** (2021), 419–465. Lemma 2.6, Definition 5.2 and Theorem 5.5 in [arXiv:1912.03016v1](https://arxiv.org/abs/1912.03016v1); the lemma is numbered 2.7 in the [authors’ later version](https://people.math.wisc.edu/~jsmiller8/Papers/NearPA.pdf#page=12).
-- **[Gruner and Reimann][gr].** Emma Gruner and Jan Reimann, [*A Baire Category Approach to Besicovitch’s Theorem and Measure Regularity*](https://arxiv.org/abs/2602.00940v2), preprint, 2026. Propositions 2.16 and 4.5 in version 2.
+- **[Gruner and Reimann][gr].** Emma Gruner and Jan Reimann, [*A Baire Category Approach to Besicovitch’s Theorem and Measure Regularity*](https://arxiv.org/abs/2602.00940v2), preprint, 2026. Propositions 2.16, 4.5 and 4.11 and Corollary 4.6 in version 2.
 - **[Hertling][hertling].** Peter Hertling, [*Surjective Functions on Computably Growing Cantor Sets*](https://doi.org/10.3217/jucs-003-11-1226), *Journal of Universal Computer Science* **3** (1997), 1226–1240.
 - **[Higuchi and Kihara][hk-esmz].** Kojiro Higuchi and Takayuki Kihara, [*On effectively closed sets of effective strong measure zero*](https://doi.org/10.1016/j.apal.2014.04.013), *Annals of Pure and Applied Logic* **165** (2014), 1445–1469. Definition 1, Theorem 43 and Corollary 45 in the [authors’ version][hk-esmz].
 - **[Higuchi and Kihara][hk].** Kojiro Higuchi and Takayuki Kihara, [*Inside the Muchnik degrees II: The degree structures induced by the arithmetical hierarchy of countably continuous functions*](https://doi.org/10.1016/j.apal.2014.03.001), *Annals of Pure and Applied Logic* **165** (2014), 1201–1241. Corollary 70 and Proposition 79 in [arXiv:1309.1937v1](https://arxiv.org/abs/1309.1937v1).
 - **[Hirschfeldt, Jockusch and Schupp][hjs].** Denis R. Hirschfeldt, Carl G. Jockusch Jr. and Paul E. Schupp, [*Coarse computability, the density metric, Hausdorff distances between Turing degrees, perfect trees, and reverse mathematics*](https://doi.org/10.1142/S0219061323500058), *Journal of Mathematical Logic* **24** (2024), 2350005. Theorem 7.18 in [arXiv:2106.13118v1](https://arxiv.org/abs/2106.13118v1).
 - **[Jockusch][jockusch].** Carl G. Jockusch Jr., *Degrees of functions with no fixed points*, in *Logic, Methodology and Philosophy of Science VIII*, Studies in Logic and the Foundations of Mathematics **126** (1989), 191–201. See also [Dorais, Hirst and Shafer, introduction](https://arxiv.org/pdf/1401.3823v2#page=1).
 - **[Khan and Miller][km].** Mushfeq Khan and Joseph S. Miller, [*Forcing with bushy trees*](https://doi.org/10.1017/bsl.2017.12), *The Bulletin of Symbolic Logic* **23** (2017), 160–180. Theorem 3.2 in [arXiv:1503.08870v2](https://arxiv.org/abs/1503.08870v2).
-- **[Kihara][kihara].** Takayuki Kihara, [*Lawvere-Tierney topologies for computability theorists*](https://doi.org/10.1090/btran/134), *Transactions of the American Mathematical Society, Series B* **10** (2023), 48–85. Propositions 4.2 and 4.4 and Theorem 4.7 in [arXiv:2106.03061v1](https://arxiv.org/abs/2106.03061v1). For §5.1 see the [author’s version](https://www.math.mi.i.nagoya-u.ac.jp/~kihara/pdf/paper/LT-topologies.pdf#page=23).
+- **[Kihara][kihara].** Takayuki Kihara, [*Lawvere-Tierney topologies for computability theorists*](https://doi.org/10.1090/btran/134), *Transactions of the American Mathematical Society, Series B* **10** (2023), 48–85. Propositions 4.2 and 4.4 and Theorem 4.7 in [arXiv:2106.03061v1](https://arxiv.org/abs/2106.03061v1). For the reduction game and Proposition 5.1 see Definitions 2.13–2.14 and pp. 70–71 in the journal, or [Definitions 2.9–2.10][kihara-game] and [§5.1][kihara-prob] in the author’s version.
 - **[Nies][nies].** André Nies, [*Computability and Randomness*](https://doi.org/10.1093/acprof:oso/9780199230761.001.0001), Oxford Logic Guides **51**, Oxford University Press, 2009. See [§1.2][nies] and [Theorem 4.1.11(ii)][nies-dnc].
 - **[Pauly and Fouché][pf-choice].** Arno Pauly and Willem L. Fouché, [*How constructive is constructing measures?*](https://doi.org/10.4115/jla.2017.9.c3), *Journal of Logic & Analysis* **9**:c3 (2017), 1–30. Theorem 39, Proposition 40 and Corollary 47 in the published version.
 - **[Simpson][simpson].** Stephen G. Simpson, *Subsystems of Second Order Arithmetic*, 2nd ed., Cambridge University Press, 2009, Chapter II, “Recursive Comprehension”.
@@ -192,6 +223,8 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 [ch]: https://people.clas.ufl.edu/cenzer/files/n79.pdf#page=9
 [cr]: https://people.clas.ufl.edu/cenzer/files/Closed-Sets-Book-2017.pdf#page=117
 [kihara]: https://arxiv.org/pdf/2106.03061v1#page=15
+[kihara-game]: https://www.math.mi.i.nagoya-u.ac.jp/~kihara/pdf/paper/LT-topologies.pdf#page=8
+[kihara-prob]: https://www.math.mi.i.nagoya-u.ac.jp/~kihara/pdf/paper/LT-topologies.pdf#page=23
 [ideal]: https://arxiv.org/pdf/2007.09739v2#page=21
 [bgh]: https://arxiv.org/pdf/1312.7305v3#page=27
 [gmn]: https://arxiv.org/pdf/1912.03016v1#page=11

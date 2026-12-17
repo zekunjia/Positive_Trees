@@ -90,7 +90,10 @@ def Bound (T : M → Prop) (a b k : M) : Prop :=
 def DimPos (T : M → Prop) : Prop := ∃ a b k, 1 ≤ a ∧ a ≤ b ∧ Bound T a b k
 def One (M : Type) [Model M] : Prop :=
   ∀ T : M → Prop, D T → Tree T → DimPos T → ∃ f, F f ∧ Path T f
-def Trial (T : M → Prop) (a b k H : M) (m : M → M) : Prop :=
-  m 1 = 2 ∧ (∀ x, 0<x → ht x ≤ H → (¬T x → m x = 0) ∧ m x ≤ cap a b k (ht x)) ∧
+def TrialAt (T : M → Prop) (a b k u H : M) (m : M → M) : Prop :=
+  m 1 = u ∧ (∀ x, 0<x → ht x ≤ H → (¬T x → m x = 0) ∧ m x ≤ cap a b k (ht x)) ∧
   ∀ x, 0<x → ht x < H → m (2*x) + m (2*x+1) = 4*m x
+
+def Trial (T : M → Prop) (a b k H : M) (m : M → M) : Prop := TrialAt T a b k 2 H m
+
 end Positive_Trees.RCA

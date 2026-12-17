@@ -6,7 +6,7 @@ public section
 
 namespace Positive_Trees.RCA.Compact
 
-variable {M : Type} [Model M] {T : M → Prop} {a b k n x y w v d : M}
+variable {M : Type} [Model M] {T : M → Prop} {a b k n x y w v d mass : M}
 
 private def stop (k x : M) := x * (k + x + 4)
 
@@ -89,19 +89,19 @@ private theorem read_child (k : M) (hv : 0 < v) (he : w = 2*v ∨ w = 2*v+1)
       simpa [mul_comm] using div_append v 1 1 (lt_E 1)
   rw [← read_prefix k spec.1 spec.2.1 hx, spec.2.2]
 
-private def Tests (T : M → Prop) (a b k w : M) : Prop :=
-  0 < w ∧ (stop k 1 ≤ ht w → read k w 1 = 2) ∧
+private def Tests (T : M → Prop) (a b k mass w : M) : Prop :=
+  0 < w ∧ (stop k 1 ≤ ht w → read k w 1 = mass) ∧
     ∀ x ≤ ht w, 0 < x → stop k x ≤ ht w →
       (¬T x → read k w x = 0) ∧ read k w x ≤ cap a b k (ht x) ∧
       (stop k (2*x+1) ≤ ht w → read k w (2*x) + read k w (2*x+1) = 4 * read k w x)
 
-private theorem tests_coded (dt : D T) (a b k : M) : D (Tests T a b k) := by
+private theorem tests_coded (dt : D T) (a b k mass : M) : D (Tests T a b k mass) := by
   unfold Tests stop read width cap grid
   internal
 
-private theorem tests_tree (T : M → Prop) (a b k : M) : Tree (Tests T a b k) := by
+private theorem tests_tree (T : M → Prop) (a b k mass : M) : Tree (Tests T a b k mass) := by
   refine ⟨fun _ h => h.1, fun v h hv => ?_⟩
-  obtain ⟨w,he,hw⟩ : ∃ w, (w = 2*v ∨ w = 2*v+1) ∧ Tests T a b k w := by
+  obtain ⟨w,he,hw⟩ : ∃ w, (w = 2*v ∨ w = 2*v+1) ∧ Tests T a b k mass w := by
     rcases h with h|h
     · exact ⟨_, Or.inl rfl, h⟩
     · exact ⟨_, Or.inr rfl, h⟩
@@ -119,7 +119,7 @@ private theorem tests_tree (T : M → Prop) (a b k : M) : Tree (Tests T a b k) :
     rw [← read_child k hv he hh, ← read_child k hv he h₂]
     exact hs (hh.trans len)
 
-private theorem fit {m : M → M} (hm : Trial T a b k n m)
+private theorem fit {m : M → M} (hm : TrialAt T a b k mass n m)
     (hx : 0 < x) (hl : x ≤ n) : m x < E (width k x) := by
   have ht := height_lt hx
   refine (hm.2.1 x hx (ht.le.trans hl)).2.trans_lt (E_mono ?_)
@@ -129,7 +129,7 @@ private theorem fit {m : M → M} (hm : Trial T a b k n m)
   gcongr
   exact zero_le
 
-private theorem write_read {m : M → M} (hf : F m) (hm : Trial T a b k n m) :
+private theorem write_read {m : M → M} (hf : F m) (hm : TrialAt T a b k mass n m) :
     ∃ w, 0 < w ∧ ht w = stop k n ∧ ∀ x ≤ n, 0 < x → read k w x = m x := by
   obtain ⟨u,hu,h0,hs⟩ := recF (f := fun _ : M => (1 : M))
     (g := fun _ i w => w*E (width k (i+1)) + m (i+1)) (by internal)
@@ -161,8 +161,8 @@ private theorem write_read {m : M → M} (hf : F m) (hm : Trial T a b k n m) :
       exact old x hl xp
   exact ⟨_, ind hp base step n le_rfl⟩
 
-private theorem tests_infinite (fin : ∀ H, ∃ m, F m ∧ Trial T a b k H m) :
-    Infinite (Tests T a b k) := by
+private theorem tests_infinite (fin : ∀ H, ∃ m, F m ∧ TrialAt T a b k mass H m) :
+    Infinite (Tests T a b k mass) := by
   intro n
   obtain ⟨m,hf,hm⟩ := fin n
   obtain ⟨w,hw,hh,hr⟩ := write_read hf hm
@@ -184,7 +184,7 @@ private theorem tests_infinite (fin : ∀ H, ∃ m, F m ∧ Trial T a b k H m) :
     rw [same hx₂ h₂, same (hx₂.trans_le le_self_add) h₁]
     exact hm.2.2 x xp lt
 
-private theorem path_height {f : M → M} (hf : F f) (hp : Path (Tests T a b k) f)
+private theorem path_height {f : M → M} (hf : F f) (hp : Path (Tests T a b k mass) f)
     (n : M) : ht (f n) = n := by
   refine ind (P := fun i => ht (f i) = i) (by internal) (by simp [hp.1]) ?_ n
   intro i hi
@@ -193,7 +193,7 @@ private theorem path_height {f : M → M} (hf : F f) (hp : Path (Tests T a b k) 
   · rw [h,ht_left pos,hi]
   · rw [h,ht_right pos,hi]
 
-private theorem path_read {f : M → M} (hf : F f) (hp : Path (Tests T a b k) f)
+private theorem path_read {f : M → M} (hf : F f) (hp : Path (Tests T a b k mass) f)
     {i x : M} (hi : stop k x ≤ i) : read k (f i) x = read k (f (stop k x)) x := by
   obtain ⟨j,rfl⟩ := exists_add_of_le hi
   refine ind (P := fun j => read k (f (stop k x+j)) x = read k (f (stop k x)) x)
@@ -203,8 +203,8 @@ private theorem path_read {f : M → M} (hf : F f) (hp : Path (Tests T a b k) f)
   rw [← add_assoc]
   exact (read_child k (hp.2.1 _).1 (hp.2.2 _) (le_self_add.trans_eq len.symm)).trans h
 
-private theorem path_trial {f : M → M} (hf : F f) (hp : Path (Tests T a b k) f) (H : M) :
-    Trial T a b k H (fun x => read k (f (stop k x)) x) := by
+private theorem path_trial {f : M → M} (hf : F f) (hp : Path (Tests T a b k mass) f) (H : M) :
+    TrialAt T a b k mass H (fun x => read k (f (stop k x)) x) := by
   refine ⟨(hp.2.1 _).2.1 (path_height hf hp (stop k 1)).symm.le, ?_, ?_⟩
   · intro x xp _
     have len := (path_height hf hp (stop k x)).symm.le
@@ -226,13 +226,17 @@ namespace Positive_Trees.RCA
 
 open Compact
 
-/-- Weak König's lemma yields a single coded flow satisfying every finite trial. -/
-theorem compact_flow {M : Type} [Model M] {T : M → Prop} {a b k : M}
-    (w : WKL M) (dt : D T) (fin : ∀ H, ∃ m, F m ∧ Trial T a b k H m) :
-    ∃ m, F m ∧ ∀ H, Trial T a b k H m := by
-  obtain ⟨f,hf,hp⟩ := w _ (tests_coded dt a b k) (tests_tree T a b k) (tests_infinite fin)
+theorem compact_flow_at {M : Type} [Model M] {T : M → Prop} {a b k mass : M}
+    (w : WKL M) (dt : D T) (fin : ∀ H, ∃ m, F m ∧ TrialAt T a b k mass H m) :
+    ∃ m, F m ∧ ∀ H, TrialAt T a b k mass H m := by
+  obtain ⟨f,hf,hp⟩ := w _ (tests_coded dt a b k mass) (tests_tree T a b k mass) (tests_infinite fin)
   refine ⟨_, ?_, path_trial hf hp⟩
   unfold Compact.read stop width grid
   internal
+
+/-- Weak König's lemma yields a single coded flow satisfying every finite trial. -/
+theorem compact_flow {M : Type} [Model M] {T : M → Prop} {a b k : M}
+    (w : WKL M) (dt : D T) (fin : ∀ H, ∃ m, F m ∧ Trial T a b k H m) :
+    ∃ m, F m ∧ ∀ H, Trial T a b k H m := compact_flow_at w dt fin
 
 end Positive_Trees.RCA

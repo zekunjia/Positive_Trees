@@ -1,6 +1,6 @@
 module
 
-public import Positive_Trees.RCABase
+public import Positive_Trees.RCASlackScale
 import all Positive_Trees.RCAFiniteFlow
 
 @[expose] public section
@@ -54,9 +54,10 @@ theorem Cut.cost (cut : Cut T H A C) (da : D A) (dc : D C) (a b k : M) :
     rw [ite_eq_left ha, ite_eq_right no, hprev _ (before_left hx) (left_bound hx lt),
       hprev _ (before_right hx) (right_bound hx lt)]
 
-private theorem from_cut (dt : D T) (tr : Tree T) (hb : Bound T a b k) : CutBound T a b k := by
+theorem certificate_of_cut (dt : D T) (tr : Tree T) (da : D A) (cut : Cut T H A C)
+    {d : M} (cost : CutCost A C a b k H d) :
+    ∃ v, Certificate T a b k H v ∧ get v 1 ≤ get d 1 := by
   classical
-  intro H A C da _ cut d cost
   let score (x : M) := if A x then get d x else
     if T x then E (grid k H - ceil a b (ht x)) else 0
   obtain ⟨v,hv⟩ := tab (f := score) (by unfold score grid; internal) (E (H+1)+1)
@@ -69,8 +70,7 @@ private theorem from_cut (dt : D T) (tr : Tree T) (hb : Bound T a b k) : CutBoun
     · rw [ite_eq_left (cut.1.mpr yes)]
     · rw [ite_eq_right (mt cut.1.mp yes), ite_eq_right yes]
       exact zero_le
-  apply le_trans _ root
-  apply hb H
+  refine ⟨v, ?_, root⟩
   intro x tx hn
   have hx := tr.1 x tx
   rw [lookup x (node_bound hx hn)]
@@ -94,6 +94,11 @@ private theorem from_cut (dt : D T) (tr : Tree T) (hb : Bound T a b k) : CutBoun
       exact add_le_add (child _ (left_bound hx lt) hl) (child _ (right_bound hx lt) hr)
   · rw [ite_eq_right active, ite_eq_left tx]
     exact Or.inl le_rfl
+
+private theorem from_cut (dt : D T) (tr : Tree T) (hb : Bound T a b k) : CutBound T a b k := by
+  intro H A C da _ cut d cost
+  obtain ⟨v,hv,le⟩ := certificate_of_cut dt tr da cut cost
+  exact (hb H v hv).trans le
 
 private theorem choose_cut (dt : D T) (a b k H c : M)
     (hc : ∀ x, T x → ht x ≤ H →

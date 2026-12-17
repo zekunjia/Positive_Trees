@@ -1,6 +1,15 @@
 module
 
 import Positive_Trees
+import all Positive_Trees.AdviceClassification
+import all Positive_Trees.AdviceForward
+import all Positive_Trees.AdviceGame
+import all Positive_Trees.AdviceLabels
+import all Positive_Trees.AdviceMachine
+import all Positive_Trees.AdviceObstruction
+import all Positive_Trees.AdviceSearch
+import all Positive_Trees.AdviceSearchMasks
+import all Positive_Trees.AdviceStrategies
 import all Positive_Trees.ArbitraryUpper
 import all Positive_Trees.ArrayRank
 import all Positive_Trees.Average
@@ -18,6 +27,8 @@ import all Positive_Trees.Coarsen
 import all Positive_Trees.CodingSlots
 import all Positive_Trees.Comb
 import all Positive_Trees.CommonSection
+import all Positive_Trees.CompactAdvice
+import all Positive_Trees.CompactGame
 import all Positive_Trees.Comparison
 import all Positive_Trees.Content
 import all Positive_Trees.Cutoff
@@ -127,18 +138,36 @@ import all Positive_Trees.RCABits
 import all Positive_Trees.RCAClassification
 import all Positive_Trees.RCAClosure
 import all Positive_Trees.RCACompact
+import all Positive_Trees.RCAComprehension
 import all Positive_Trees.RCACuts
+import all Positive_Trees.RCAExact
+import all Positive_Trees.RCAExactFull
+import all Positive_Trees.RCAExactPaths
 import all Positive_Trees.RCAFiniteFlow
 import all Positive_Trees.RCAModel
 import all Positive_Trees.RCANumbers
 import all Positive_Trees.RCAPadding
 import all Positive_Trees.RCAPaths
+import all Positive_Trees.RCAPreservation
 import all Positive_Trees.RCARecursion
+import all Positive_Trees.RCAReverse
+import all Positive_Trees.RCAReverseCount
+import all Positive_Trees.RCAReverseDecode
+import all Positive_Trees.RCAReverseFraction
+import all Positive_Trees.RCAReverseLevel
+import all Positive_Trees.RCAReverseLoss
+import all Positive_Trees.RCAReverseLower
+import all Positive_Trees.RCAReverseMachine
+import all Positive_Trees.RCAReverseStates
+import all Positive_Trees.RCAReverseUpper
 import all Positive_Trees.RCARules
 import all Positive_Trees.RCASchemes
+import all Positive_Trees.RCASlack
+import all Positive_Trees.RCASlackScale
 import all Positive_Trees.RCAStandard
 import all Positive_Trees.RCASupport
 import all Positive_Trees.RCASupportCost
+import all Positive_Trees.RCAThreshold
 import all Positive_Trees.RandomInvariant
 import all Positive_Trees.RandomStep
 import all Positive_Trees.Rank
@@ -271,6 +300,62 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #check Positive_Trees.individual_binary_extractor
 #check Positive_Trees.no_finite_dnc_arbitrary
 #check Positive_Trees.no_finite_binary_dnc_arbitrary
+#check Positive_Trees.CompactGame.Legal
+#check Positive_Trees.CompactGame.Reply
+#check Positive_Trees.CompactGame.Step
+#check Positive_Trees.CompactGame.Wins
+#check Positive_Trees.CompactGame.ErrorLTProbError
+#check Positive_Trees.compact_advice_intersection
+#check Positive_Trees.CompactGame.no_winning_pair
+#check Positive_Trees.CompactGame.error_not_le_probError
+#check Positive_Trees.CompactGame.error_third_not_le_probError
+#check Positive_Trees.RCA.ModelsACA0
+#check Positive_Trees.RCA.ExactAt
+#check Positive_Trees.RCA.PrunedExactAt
+#check Positive_Trees.RCA.FractionTest
+#check Positive_Trees.RCA.FractionAt
+#check Positive_Trees.RCA.FixedFraction
+#check Positive_Trees.CompactGame.ErrorToProb
+#check Positive_Trees.CompactGame.ProbToError
+#check Positive_Trees.CompactGame.Fits
+#check Positive_Trees.CompactGame.LeastFit
+#check Positive_Trees.CompactGame.Equivalent
+#check Positive_Trees.RCA.aca_iff_projection
+#check Positive_Trees.RCA.fraction_at_iff
+#check Positive_Trees.RCA.preserve_fractions_iff
+#check Positive_Trees.RCA.fixed_fraction_iff
+#check Positive_Trees.RCA.cutTest_iff_all_fractions
+#check Positive_Trees.RCA.uniform_paths
+#check Positive_Trees.RCA.exact_upper
+#check Positive_Trees.RCA.exact_reversal
+#check Positive_Trees.RCA.half_width_reversal
+#check Positive_Trees.RCA.exact_at_iff
+#check Positive_Trees.RCA.exact_preservation_iff
+#check Positive_Trees.RCA.half_width_iff
+#check Positive_Trees.RCA.full_of_cutTest
+#check Positive_Trees.RCA.exact_full
+#check Positive_Trees.CompactGame.oracle_index
+#check Positive_Trees.CompactGame.oracleSimulation
+#check Positive_Trees.CompactGame.partition_query
+#check Positive_Trees.CompactGame.error_to_prob_iff
+#check Positive_Trees.CompactGame.prob_to_error_iff
+#check Positive_Trees.CompactGame.equivalent_iff
+#check Positive_Trees.CompactGame.exists_unique_degree
+#check Positive_Trees.CompactGame.classification
+#check Positive_Trees.CompactGame.reciprocal_succ
+#check Positive_Trees.CompactGame.third_equiv_four
+#check Positive_Trees.CompactGame.FrontWins
+#check Positive_Trees.CompactGame.BackWins
+#check Positive_Trees.CompactGame.ExplicitErrorToProb
+#check Positive_Trees.CompactGame.ExplicitProbToError
+#check Positive_Trees.CompactGame.front_wins_iff
+#check Positive_Trees.CompactGame.back_wins_iff
+#check Positive_Trees.CompactGame.explicit_error_to_prob_iff
+#check Positive_Trees.CompactGame.explicit_prob_to_error_iff
+#check Positive_Trees.CompactGame.wins_iff_front_wins
+#check Positive_Trees.CompactGame.errorLTProbError_iff
+#check Positive_Trees.CompactGame.explicit_classification
+#check Positive_Trees.CompactGame.explicit_third_equiv_four
 #check Positive_Trees.individual_extraction_threshold
 #check Positive_Trees.arbitrary_extraction_threshold
 #check Positive_Trees.computable_table_of_lower_mass
@@ -450,6 +535,42 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #print axioms Positive_Trees.individual_binary_extractor
 #print axioms Positive_Trees.no_finite_dnc_arbitrary
 #print axioms Positive_Trees.no_finite_binary_dnc_arbitrary
+#print axioms Positive_Trees.compact_advice_intersection
+#print axioms Positive_Trees.CompactGame.no_winning_pair
+#print axioms Positive_Trees.CompactGame.error_not_le_probError
+#print axioms Positive_Trees.CompactGame.error_third_not_le_probError
+#print axioms Positive_Trees.RCA.aca_iff_projection
+#print axioms Positive_Trees.RCA.fraction_at_iff
+#print axioms Positive_Trees.RCA.preserve_fractions_iff
+#print axioms Positive_Trees.RCA.fixed_fraction_iff
+#print axioms Positive_Trees.RCA.cutTest_iff_all_fractions
+#print axioms Positive_Trees.RCA.uniform_paths
+#print axioms Positive_Trees.RCA.exact_upper
+#print axioms Positive_Trees.RCA.exact_reversal
+#print axioms Positive_Trees.RCA.half_width_reversal
+#print axioms Positive_Trees.RCA.exact_at_iff
+#print axioms Positive_Trees.RCA.exact_preservation_iff
+#print axioms Positive_Trees.RCA.half_width_iff
+#print axioms Positive_Trees.RCA.full_of_cutTest
+#print axioms Positive_Trees.RCA.exact_full
+#print axioms Positive_Trees.CompactGame.oracle_index
+#print axioms Positive_Trees.CompactGame.oracleSimulation
+#print axioms Positive_Trees.CompactGame.partition_query
+#print axioms Positive_Trees.CompactGame.error_to_prob_iff
+#print axioms Positive_Trees.CompactGame.prob_to_error_iff
+#print axioms Positive_Trees.CompactGame.equivalent_iff
+#print axioms Positive_Trees.CompactGame.exists_unique_degree
+#print axioms Positive_Trees.CompactGame.classification
+#print axioms Positive_Trees.CompactGame.reciprocal_succ
+#print axioms Positive_Trees.CompactGame.third_equiv_four
+#print axioms Positive_Trees.CompactGame.front_wins_iff
+#print axioms Positive_Trees.CompactGame.back_wins_iff
+#print axioms Positive_Trees.CompactGame.explicit_error_to_prob_iff
+#print axioms Positive_Trees.CompactGame.explicit_prob_to_error_iff
+#print axioms Positive_Trees.CompactGame.wins_iff_front_wins
+#print axioms Positive_Trees.CompactGame.errorLTProbError_iff
+#print axioms Positive_Trees.CompactGame.explicit_classification
+#print axioms Positive_Trees.CompactGame.explicit_third_equiv_four
 #print axioms Positive_Trees.individual_extraction_threshold
 #print axioms Positive_Trees.arbitrary_extraction_threshold
 #print axioms Positive_Trees.computable_table_of_lower_mass

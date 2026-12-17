@@ -1,6 +1,6 @@
 module
 
-public import Positive_Trees.RCABase
+public import Positive_Trees.RCASlackScale
 import Mathlib.Tactic.NormNum
 
 public section
@@ -75,7 +75,7 @@ private theorem left_bound {x H : M} (hx : 0 < x) (hn : ht x < H) : 2*x ≤ E (H
 private theorem right_bound {x H : M} (hx : 0 < x) (hn : ht x < H) : 2*x+1 ≤ E (H+1) :=
   node_bound (right_pos hx) (by rw [ht_right hx]; exact succ_le.mpr hn)
 
-variable {T : M → Prop} {a b k H : M}
+variable {T : M → Prop} {a b k p H : M}
 
 private def rounded (T : M → Prop) [DecidablePred T] (a b k H x c : M) : M :=
   if T x then
@@ -172,20 +172,19 @@ private theorem rounded_properties [DecidablePred T] {c : M}
 
 private theorem root_bound [DecidablePred T] (tr : Tree T)
     (ha : 1 ≤ a) (hab : a ≤ b) (hb : Bound T a b k) {c : M}
-    (hc : ∀ x, 0 < x → ht x ≤ H → get c x = rounded T a b k H x c) : 2 ≤ get c 1 := by
+    (hc : ∀ x, 0 < x → ht x ≤ H → get c x = rounded T a b (k+p) H x c) : units p ≤ get c 1 := by
   let score (x : M) := (get c x + 2) * factor H (ht x)
   obtain ⟨d,hd⟩ := tab (f := score) (by unfold score factor; internal) (E (H+1) + 1)
   have lookup (x : M) (hx : x ≤ E (H+1)) :
       get d x = (get c x + 2) * factor H (ht x) := hd x (lt_succ.mpr hx)
-  have cut : E (grid k H - k) ≤ get d 1 := by
-    apply hb
+  have cert : Certificate T a b (k+p) H d := by
     intro x tx hn
     have hx := tr.1 x tx
     rw [lookup x (node_bound hx hn)]
     have he := hc x hx hn
     unfold rounded at he
     rw [ite_eq_left tx] at he
-    by_cases cap_le : cap a b k (ht x) ≤ get c x
+    by_cases cap_le : cap a b (k+p) (ht x) ≤ get c x
     · left
       rw [scale_cap ha hab hn]
       exact mul_le_mul_of_nonneg_right (cap_le.trans le_self_add) zero_le
@@ -195,7 +194,7 @@ private theorem root_bound [DecidablePred T] (tr : Tree T)
         exact cap_le he.ge
       rw [ite_eq_left lt] at he
       have eq : get c x = (get c (2*x) + get c (2*x+1)) / 4 := by
-        rcases min_choice (cap a b k (ht x)) ((get c (2*x) + get c (2*x+1)) / 4) with h | h
+        rcases min_choice (cap a b (k+p) (ht x)) ((get c (2*x) + get c (2*x+1)) / 4) with h | h
         · exact (cap_le (he.trans h).ge).elim
         · exact he.trans h
       refine Or.inr ⟨lt, ?_⟩
@@ -204,17 +203,19 @@ private theorem root_bound [DecidablePred T] (tr : Tree T)
       apply merge_cost
       rw [mul_comm 4]
       exact ((div_le_iff_lt_mul (by norm_num : (0 : M) < 4)).mp eq.ge).le
-  have hw : E (grid k H - k) = 4 * factor H 0 := by
-    have hg : grid k H - k = 2 + 2*H := tsub_eq_of_eq_add (by unfold grid; ring)
+  obtain ⟨v,hv,hroot⟩ := scale_down tr ha hab cert
+  have cut := hb H v hv
+  rw [hroot, le_div_iff_mul_le (E_pos _), grid_root,
+    lookup _ (node_bound zero_lt_one (by rw [ht_one]; exact zero_le)), ht_one] at cut
+  have he : 4 * E (2*H) * E p = (units p + 2) * factor H 0 := by
     unfold factor
-    rw [hg, E_add, tsub_zero, E_two]
-  rw [hw, lookup _ (node_bound zero_lt_one (by rw [ht_one]; exact zero_le)), ht_one] at cut
-  have hle := le_of_mul_le_mul_right cut (E_pos _)
-  rw [show (4 : M) = 2 + 2 by norm_num] at hle
-  exact le_of_add_le_add_right hle
+    rw [units_add_two, tsub_zero]
+    ring
+  rw [he] at cut
+  exact le_of_add_le_add_right (le_of_mul_le_mul_right cut (E_pos _))
 
-private def split (c x z : M) : M :=
-  if x = 1 then 2 else
+private def split (mass c x z : M) : M :=
+  if x = 1 then mass else
     let p := x / 2
     let v := min (get c (2*p)) (4 * get z p)
     if x = 2*p then v else 4 * get z p - v
@@ -234,11 +235,11 @@ private theorem half_eq {x y : M} (hy : y = 2*x ∨ y = 2*x+1) : y / 2 = x := by
     · exact le_rfl
     · exact le_self_add
 
-private theorem distribute (c H : M) :
-    ∃ d : M, get d 1 = 2 ∧ ∀ x, 0 < x → ht x < H →
+private theorem distribute (mass c H : M) :
+    ∃ d : M, get d 1 = mass ∧ ∀ x, 0 < x → ht x < H →
       get d (2*x) = min (get c (2*x)) (4 * get d x) ∧
       get d (2*x+1) = 4 * get d x - min (get c (2*x)) (4 * get d x) := by
-  obtain ⟨d,hd⟩ := ascend (E (H+1)) (split c) (by
+  obtain ⟨d,hd⟩ := ascend (E (H+1)) (split mass c) (by
     intro g h hg hh
     unfold split
     internal)
@@ -259,10 +260,10 @@ private theorem distribute (c H : M) :
     simp only [split, ite_eq_right hr1, half_eq (x := x) (Or.inr (rfl : 2*x+1 = 2*x+1)),
       prev_r _ (before_right hx), ite_eq_right hne]
 
-private theorem distribute_props {c d : M} (hroot : 2 ≤ get c 1)
+private theorem distribute_props {mass c d : M} (hroot : mass ≤ get c 1)
     (hstep : ∀ x, 0 < x → ht x < H →
       4 * get c x ≤ get c (2*x) + get c (2*x+1))
-    (hr : get d 1 = 2) (hlaw : ∀ x, 0 < x → ht x < H →
+    (hr : get d 1 = mass) (hlaw : ∀ x, 0 < x → ht x < H →
       get d (2*x) = min (get c (2*x)) (4 * get d x) ∧
       get d (2*x+1) = 4 * get d x - min (get c (2*x)) (4 * get d x)) :
     (∀ x, 0 < x → ht x ≤ H → get d x ≤ get c x) ∧
@@ -294,19 +295,23 @@ private theorem distribute_props {c d : M} (hroot : 2 ≤ get c 1)
     rw [hl,hr']
     exact add_tsub_cancel_of_le (min_le_right _ _)
 
-/-- At every internal height there is a coded flow on the dyadic grids with
-half the prescribed root mass. -/
-theorem finite_flow (dt : D T) (tr : Tree T) (ha : 1 ≤ a) (hab : a ≤ b)
-    (hb : Bound T a b k) (H : M) : ∃ m, F m ∧ Trial T a b k H m := by
+theorem finite_flow_at (dt : D T) (tr : Tree T) (ha : 1 ≤ a) (hab : a ≤ b)
+    (hb : Bound T a b k) (p H : M) : ∃ m, F m ∧ TrialAt T a b (k+p) (units p) H m := by
   classical
-  obtain ⟨c,hc⟩ := rounding dt a b k H
+  obtain ⟨c,hc⟩ := rounding dt a b (k+p) H
   obtain ⟨hcap,hstep⟩ := rounded_properties hc
-  obtain ⟨d,hr,hlaw⟩ := distribute c H
+  obtain ⟨d,hr,hlaw⟩ := distribute (units p) c H
   obtain ⟨le,law⟩ := distribute_props (root_bound tr ha hab hb hc) hstep hr hlaw
   refine ⟨get d, by internal, hr, ?_, law⟩
   intro x hx hn
   obtain ⟨hz,hbnd⟩ := hcap x hx hn
   exact ⟨fun h => le_antisymm ((le x hx hn).trans (hz h).le) zero_le,
     (le x hx hn).trans hbnd⟩
+
+/-- At every internal height there is a coded flow on the dyadic grids with
+half the prescribed root mass. -/
+theorem finite_flow (dt : D T) (tr : Tree T) (ha : 1 ≤ a) (hab : a ≤ b)
+    (hb : Bound T a b k) (H : M) : ∃ m, F m ∧ Trial T a b k H m := by
+  simpa only [Trial, add_zero, units_zero] using finite_flow_at dt tr ha hab hb 0 H
 
 end Positive_Trees.RCA
