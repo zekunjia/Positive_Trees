@@ -78,9 +78,9 @@ $$
 
 **Necessity.** We proved $`K\le_T E`$ above. The computable fractions $`a_{i,n}=|T_i\cap 2^n|/2^n`$ decrease to $`\mu([T_i])`$. Since the latter is at least $`t_d`$,
 
-$$
-i\in E \iff \forall k\quad \exists n\quad \bigl(a_{i,n}<t_d+1/(k+1)\bigr).
-$$
+```math
+i\in E \iff \forall k\quad \exists n\quad \bigl(a_{i,n}\lt t_d+1/(k+1)\bigr).
+```
 
 Thus $`E`$ is $`\Pi^0_2`$ ([`endpoint_rows_pi02`](Positive_Trees/EndpointComplexity.lean#L63)). This complexity bound needs neither a separator nor a covering list.
 

@@ -187,9 +187,9 @@ One may also specify countably many closed sets $`C_k`$ of positive measure. Wit
 
 Now fix the schedule and a finite prefix of the array code. Suppose the input tree is computable, its paths have a common deficiency bound, and some scheduled array in the tree realizes the prefix. Suppose also that for every path and every scheduled interval there is another path that first differs from it in that interval. Then there is a scheduled array $`G`$ realizing that prefix and meeting all requests on a **common tail** ([`Schedule.prescribed_of_deficiency`](Positive_Trees/ScheduleSupport.lean#L114)). Writing $`G_j`$ for row $`j`$ of this array and $`v^\frown X`$ for the result of prefixing $`v`$ to $`X`$, we have
 
-$$
-\exists h\;\forall k\;\exists v_k\;\forall j\ge h\quad v_k^\frown G_j\in C_k.
-$$
+```math
+\exists h\quad \forall k\quad \exists v_k\quad \forall j\ge h\quad v_k^\frown G_j\in C_k.
+```
 
 The starting row $`h`$ is the same for every request. The word $`v_k`$ may depend on $`k`$; no uniform computation of these words from the array is asserted. In the unrestricted construction above one can take $`h=0`$.
 
@@ -279,9 +279,9 @@ For which real numbers $`q`$ does some sequence of positive binary trees with $`
 
 **Finite ranges.** For any real $`q`$, there exists a uniformly computable family of positive binary trees of path measure at least $`q`$ each, covered by a finite list, **if and only if**
 
-$$
-q<t_d \quad\text{or}\quad (q=t_d \text{ and } d \text{ is a power of two}).
-$$
+```math
+q\lt t_d \quad\text{or}\quad (q=t_d \text{ and } d \text{ is a power of two}).
+```
 
 In every affirmative case one program suffices for a suitable family ([`dnc_extraction_threshold`](Positive_Trees/ExtractionThreshold.lean#L40), [`dnc_extractor_family`](Positive_Trees/SharpExample.lean#L89)). In the other direction, no finite list covers any uniformly computable family in which every row has measure strictly above $`t_d`$. If $`d`$ is not a power of two, the weak inequality $`\mu([T_i])\ge t_d`$ already suffices for this impossibility ([`no_finite_dnc_above_threshold`](Positive_Trees/ExtractionThreshold.lean#L14)).
 
@@ -299,9 +299,9 @@ In each affected row choose an extension $`v`$ of the selected word such that $`
 
 Now suppose only that each $`T_i`$ is computable, with no uniform procedure required to decide membership given $`i`$ and a word. The same existence question has the answer
 
-$$
-q<t_{d+1} \quad\text{or}\quad (q=t_{d+1} \text{ and } d+1 \text{ is a power of two}).
-$$
+```math
+q\lt t_{d+1} \quad\text{or}\quad (q=t_{d+1} \text{ and } d+1 \text{ is a power of two}).
+```
 
 This holds both for individually computable trees ([`individual_extraction_threshold`](Positive_Trees/IndividualThreshold.lean#L34)) and with no computability assumption on the trees ([`arbitrary_extraction_threshold`](Positive_Trees/IndividualThreshold.lean#L11)). For binary output every $`q<2/3`$ is possible with one program and individually computable trees ([`individual_binary_extractor`](Positive_Trees/IndividualThreshold.lean#L50)). If every row has measure at least $`2/3`$, every finite list fails on a common table, even for arbitrary trees ([`no_finite_binary_dnc_arbitrary`](Positive_Trees/ArbitraryUpper.lean#L149)). For three outputs the bound $`3/4`$ is attainable.
 
