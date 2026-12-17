@@ -90,9 +90,15 @@ Lean proves the [chain above](#known-results-and-open-questions) in arbitrary ba
 
 **Why preservation matters.** In the ideal of computable sets, $`\mathsf{P}^-`$ and $`\mathsf{P}`$ both fail (`computable_failure`). A separating ideal must contain a sequence code for every positive tree coded in it, yet omit every code of a perfect subtree of one fixed positive tree. The [preservation theorem](RESULTS.md#preservation-and-separation) allows the ideal to grow one sequence at a time.
 
-**[Trees of random paths](RESULTS.md#scheduled-arrays-and-randomness).** Fix an optimal prefix-free machine $`U`$ and let $`K_U(\sigma)`$ be the length of a shortest program for $`\sigma`$. A tree is **pruned** if each node has a child. A pruned tree has uniformly bounded deficiency if $`|\sigma|-K_U(\sigma)`$ is bounded over its nodes. There is such a tree with a primitive recursive lower bound on its level widths tending to infinity and exactly one accumulation point in its path set. It computes no perfect tree all of whose paths are Martin-Löf random, even allowing a different deficiency bound for each path. Every pruned tree of uniformly bounded deficiency that it computes has only finitely many accumulation points in its path set. Both restrictions persist after adjoining almost every real in fair-coin measure ([`Deficiency.exists_protected`](Positive_Trees/ProperEndpoint.lean#L24), [`Deficiency.exists_optimal_protected`](Positive_Trees/ProperEndpoint.lean#L30)).
-
 [More generally](RESULTS.md#preservation-and-separation), after $`d`$ successive choices of sequences by the preservation theorem, the $`d`$th iterated set of accumulation points of the closure of any computable sequence through $`S`$ relative to the resulting join is finite. This also holds relative to the join with almost every additional fair real (`Packet.simultaneous_restrictions`).
+
+**[Trees of random paths](RESULTS.md#scheduled-arrays-and-randomness).** Fix an optimal prefix-free machine $`U`$. The deficiency of a word $`\sigma`$ is $`|\sigma|-K_U(\sigma)`$, where $`K_U(\sigma)`$ is the length of a shortest program for $`\sigma`$. Lean uses the complexity characterization of Martin-Löf randomness: a path $`X`$ is random if and only if there is a constant $`c_X`$ such that $`K_U(X\upharpoonright n)\ge n-c_X`$ for every $`n`$ ([`Deficiency.PathRandom`](Positive_Trees/ProperProtection.lean#L19)). By contrast, **uniformly bounded deficiency** requires one upper bound on the deficiencies of all nodes of a tree.
+
+A tree is **pruned** if every node lies on a path through the tree. There is a pruned tree of uniformly bounded deficiency whose path set has exactly one accumulation point and whose level widths have a primitive recursive lower bound tending to infinity. It computes no perfect tree all of whose paths are Martin-Löf random. Every pruned tree of uniformly bounded deficiency that it computes has only finitely many accumulation points in its path set. Both restrictions persist after adjoining almost every real in fair-coin measure ([`Deficiency.exists_protected`](Positive_Trees/ProperEndpoint.lean#L24), [`Deficiency.exists_optimal_protected`](Positive_Trees/ProperEndpoint.lean#L30)).
+
+In a partial answer to their question (c), [Barmpalias and Zhang, Theorem 1.2][bz] construct a pruned tree of uniformly bounded deficiency with infinitely many paths from which no perfect tree of random paths can be computed with computably bounded oracle use. [Barmpalias–Wang, Theorem 1.2 of the superseded preprint][bw-growth] already stated this noncomputation result without the use bound. We make no priority claim for that assertion.
+
+**A second witness to the separation.** A real is a path through the [computable tree $`T_2`$](RESULTS.md#scheduled-arrays-and-randomness) exactly when all its prefixes have deficiency at most two. There is a countable Turing ideal satisfying $`\mathsf{P}^-`$ that contains a code for $`T_2`$ but no code for a perfect subtree of $`T_2`$ ([`Deficiency.separation`](Positive_Trees/ProperEndpoint.lean#L38)).
 
 ### Finite cuts
 
@@ -134,7 +140,12 @@ For $`s<1`$ the fractional equivalence holds even for each fixed $`s,k`$ on unre
 
 A word $`\sigma`$ is good for $`T`$ at error $`\delta`$ if for every $`m\ge0`$ at least $`(1-\delta)2^m`$ of its extensions by $`m`$ bits belong to $`T`$. In every model of $`\mathsf{RCA}_0`$, each positive tree has a good word at each rational error $`0<\delta<1`$ ([`RCA.Density.individual`](Positive_Trees/RCADensityIndividual.lean#L112)).
 
-[Choosing a single coded sequence](RESULTS.md#simultaneous-choices-of-cylinders) of good words, one at each error $`2^{-(i+3)}`$, for every positive tree is equivalent to $`\mathsf{ACA}_0`$. This remains true if one may give finite lists containing at least one good word, even when inputs have density at least $`3/4`$ on every level and contain every word with ones in all even positions ([`RCA.Density.classification`](Positive_Trees/RCADensity.lean#L75)).
+Over $`\mathsf{RCA}_0`$, each of the following [simultaneous choice principles](RESULTS.md#simultaneous-choices-of-cylinders) is equivalent to $`\mathsf{ACA}_0`$.
+
+1. For every positive tree $`T`$ there is a coded sequence of words $`(\sigma_i)`$ such that each $`\sigma_i`$ is good for $`T`$ at error $`2^{-(i+3)}`$.
+2. For every positive tree $`T`$ there is a coded sequence of finite lists of words $`(C_i)`$ such that each $`C_i`$ contains at least one word good for $`T`$ at error $`2^{-(i+3)}`$. No common bound on the list lengths is required.
+
+Each principle remains equivalent to $`\mathsf{ACA}_0`$ when restricted to trees that contain at least three quarters of every level and include every word with a one at each even position ([`RCA.Density.classification`](Positive_Trees/RCADensity.lean#L75)).
 
 ### Path tables and separator degrees
 
@@ -201,6 +212,7 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 
 - **[Wang][wang].** Wei Wang, §5, Problems 10–11, in George Barmpalias et al., *Open Problems in Computability Theory and Descriptive Set Theory*. Tianyuan Workshop problem collection, [arXiv:2507.03972v1](https://arxiv.org/abs/2507.03972v1) (2025).
 - **[Barmpalias–Wang][bw].** George Barmpalias and Wei Wang, [*Pathwise-randomness and models of second-order arithmetic*](https://doi.org/10.1016/j.ic.2024.105181), *Information and Computation* **299** (2024), 105181. Section, theorem and page references use [arXiv:2104.12066v8](https://arxiv.org/abs/2104.12066v8).
+- **[Barmpalias–Zhang][bz].** George Barmpalias and Xiaoyan Zhang, [*Growth and irreducibility in path-incompressible trees*](https://doi.org/10.1016/j.ic.2024.105136), *Information and Computation* **297** (2024), 105136. For question (c) and Theorem 1.2 see [arXiv:2206.15425v4][bz]. The [superseded version 2][bw-growth] is by George Barmpalias and Wei Wang.
 - **[Binns][binns-hi].** Stephen Binns, [*Hyperimmunity in 2<sup>ℕ</sup>*](https://doi.org/10.1305/ndjfl/1179323269), *Notre Dame Journal of Formal Logic* **48** (2007), 293–316. Theorem 2.9 in the published version, pp. 298–299.
 - **[Binns][binns-complex].** Stephen Binns, [*$`\Pi^0_1`$ classes with complex elements*](https://doi.org/10.2178/jsl/1230396923), *The Journal of Symbolic Logic* **73** (2008), 1341–1353. Definition 2.1 and Theorem 2.13 in the [author’s preprint][binns-complex].
 - **[Binns and Kjos-Hanssen][bk-trees].** Stephen Binns and Bjørn Kjos-Hanssen, [*Finding paths through narrow and wide trees*](https://doi.org/10.2178/jsl/1231082316), *The Journal of Symbolic Logic* **74** (2009), 349–360. Proof of Theorem 5.8 in the [authors’ version][bk-trees].
@@ -249,6 +261,8 @@ The [toolchain](lean-toolchain) and [dependencies](lake-manifest.json) are pinne
 [km]: https://arxiv.org/pdf/1503.08870v2#page=4
 [hjs]: https://arxiv.org/pdf/2106.13118v1#page=49
 [bw-open]: https://arxiv.org/pdf/2104.12066v8#page=24
+[bz]: https://arxiv.org/pdf/2206.15425v4#page=2
+[bw-growth]: https://arxiv.org/pdf/2206.15425v2#page=2
 [pf-choice]: https://cronfa.swan.ac.uk/Record/cronfa36010/Download/0036010-08122017133427.pdf#page=22
 [wang]: https://arxiv.org/html/2507.03972v1#S5
 [bg]: https://arxiv.org/pdf/0905.4679v2#page=28
