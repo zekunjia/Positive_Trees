@@ -34,9 +34,9 @@ private def follow (A : ℕ → Mixture.Class) (w : List RealCode) (n : ℕ) : M
 
 /-- Shrink the pool once, so that every subsequent refinement retains a frequent
 collection of compatible restrictions from the given mixture. -/
-theorem refine_mix {p : Stem} {a : ℝ} (ha : 0 < a) (M : Mixture)
+theorem refine_mix_size {p : Stem} {a : ℝ} (ha : 0 < a) (M : Mixture)
     (hm : Mixture.All (p.Eligible a) M) :
-    ∃ q ≤ p, ∀ r ≤ q, M.frequent (p.Compatible r a) := by
+    ∃ q ≤ p, q.stem = p.stem ∧ a / 2 ≤ μ.real q.pool ∧ ∀ r ≤ q, M.frequent (p.Compatible r a) := by
   have hc : Mixture.All {K | IsCompact K} M := hm.mono (fun _ h => h.2.1)
   obtain ⟨C, hs, hC, hmass, A, hanti, hfreq, htest⟩ := M.core μ p.compact ha
     (hm.mono (fun _ h => ⟨h.1, h.2.2⟩))
@@ -71,7 +71,7 @@ theorem refine_mix {p : Stem} {a : ℝ} (ha : 0 < a) (M : Mixture)
       filter_upwards [p.next w hw, ae_all_iff.mpr (extend w hf)] with x hx hg
       exact fun hcx => ⟨hx (hs hcx), fun n => hg n hcx⟩ }
   have hqp : q ≤ p := ⟨hs, [], by simp [q], by simp, fun _ h => h.1⟩
-  refine ⟨q, hqp, ?_⟩
+  refine ⟨q, hqp, rfl, hmass, ?_⟩
   intro r hr
   obtain ⟨n, hn⟩ := htest r.pool (pool_mono hr) r.compact
   obtain ⟨_, w, hw, _, hside⟩ := hr
@@ -82,5 +82,11 @@ theorem refine_mix {p : Stem} {a : ℝ} (ha : 0 < a) (M : Mixture)
   intro G hG
   rw [hw] at hG
   exact fits_append hG hk Set.inter_subset_left
+
+theorem refine_mix {p : Stem} {a : ℝ} (ha : 0 < a) (M : Mixture)
+    (hm : Mixture.All (p.Eligible a) M) :
+    ∃ q ≤ p, ∀ r ≤ q, M.frequent (p.Compatible r a) := by
+  obtain ⟨q,hq,_,_,h⟩ := refine_mix_size ha M hm
+  exact ⟨q,hq,h⟩
 
 end Positive_Trees.Stem

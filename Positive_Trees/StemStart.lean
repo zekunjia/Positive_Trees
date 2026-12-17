@@ -31,10 +31,10 @@ namespace Stem
 
 /-- A finite list of distinct paths can be extended while preserving countably many
 invariants for the oracles augmented by the individual entries of the list. -/
-theorem initial_many {O : ℕ → Tapes} {S : ℕ → Tree} {d : ℕ → ℕ} {T : Tree}
+theorem initial_many_pool {O : ℕ → Tapes} {S : ℕ → Tree} {d : ℕ → ℕ} {T : Tree}
     (ho : ∀ i, (O i).Finite) (hr : ∀ i, Packet.RealTapes (O i))
     (hi : ∀ i, Packet.invariant (S i) (d i) (O i)) (ht : Closed T) (hp : Positive T) :
-    ∃ p : Stem, (∀ G, p.complete G → ∀ i, Path T (row G i)) ∧
+    ∃ p : Stem, p.stem = [] ∧ p.pool = {x | Path T x} ∧ (∀ G, p.complete G → ∀ i, Path T (row G i)) ∧
       ∀ q ≤ p, q.stem.Nodup ∧ ∀ i, Packet.invariant (S i) (d i) (withStem (O i) q.stem) := by
   let side (w : List RealCode) :=
     w.Nodup ∧ ∀ i, Packet.invariant (S i) (d i) (withStem (O i) w)
@@ -57,11 +57,21 @@ theorem initial_many {O : ℕ → Tapes} {S : ℕ → Tree} {d : ℕ → ℕ} {T
     side := side
     start := start
     next := next }
-  refine ⟨p, fun G hG i => hG.2 i (Nat.zero_le _), fun q hq => ?_⟩
+  refine ⟨p, rfl, rfl, fun G hG i => hG.2 i (Nat.zero_le _), fun q hq => ?_⟩
   obtain ⟨_, w, he, _, hs⟩ := hq
   have hw : side w := by simpa only [List.append_nil] using hs [] q.start
   rw [he, show p.stem = [] by rfl, List.nil_append]
   exact hw
+
+/-- A finite list of distinct paths can be extended while preserving countably many
+invariants for the oracles augmented by the individual entries of the list. -/
+theorem initial_many {O : ℕ → Tapes} {S : ℕ → Tree} {d : ℕ → ℕ} {T : Tree}
+    (ho : ∀ i, (O i).Finite) (hr : ∀ i, Packet.RealTapes (O i))
+    (hi : ∀ i, Packet.invariant (S i) (d i) (O i)) (ht : Closed T) (hp : Positive T) :
+    ∃ p : Stem, (∀ G, p.complete G → ∀ i, Path T (row G i)) ∧
+      ∀ q ≤ p, q.stem.Nodup ∧ ∀ i, Packet.invariant (S i) (d i) (withStem (O i) q.stem) := by
+  obtain ⟨p,_,_,h,h'⟩ := initial_many_pool ho hr hi ht hp
+  exact ⟨p,h,h'⟩
 
 /-- The single-invariant case of `initial_many`, recording that adjoining the stem
 leaves a finite set of binary oracles. -/

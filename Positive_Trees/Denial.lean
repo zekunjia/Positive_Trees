@@ -13,18 +13,18 @@ open MeasureTheory Fair Forcing Mixture
 variable {O : Tapes} {e : Program O} {r : Stem} {H : Set RealCode}
   {a : ℝ} {t p q n d : ℕ}
 
-def blocked (e : Program O) (r : Stem) (U : Class) (t p q n : ℕ) : Family :=
-  fun H => ∃ K ∈ U, ∀ G, Fits r.stem K G → ¬test (e.canonical G) H t p q n 0
+def blockedOn (L : RealCode → Prop) (e : Program O) (r : Stem) (U : Class) (t p q n : ℕ) : Family :=
+  fun H => ∃ K ∈ U, ∀ G, Fits r.stem K G → L G → ¬test (e.canonical G) H t p q n 0
 
-theorem blocked_mix {s : ℕ} (h : ∀ N, ∃ L ≥ N,
-    fails d (after (blocked e r (r.Eligible a) t p q n) s L) H) :
+theorem blockedOn_mix {P : RealCode → Prop} {s : ℕ} (h : ∀ N, ∃ L ≥ N,
+    fails d (after (blockedOn P e r (r.Eligible a) t p q n) s L) H) :
     ∃ M : Mixture, All (r.Eligible a) M ∧ ∀ U, M.frequent U →
-      ∀ N, ∃ L ≥ N, fails d (after (blocked e r U t p q n) s L) H := by
+      ∀ N, ∃ L ≥ N, fails d (after (blockedOn P e r U t p q n) s L) H := by
   classical
   choose l hl hd using h
   have sub (j : ℕ) : ∃ M : Mixture, All (r.Eligible a) M ∧
-      ∀ U k, many U k M → fails d (after (blocked e r U t p q n) s (l j)) H := by
-    apply (hd j).mix (r.Eligible a) (fun U _ => after (blocked e r U t p q n) s (l j))
+      ∀ U k, many U k M → fails d (after (blockedOn P e r U t p q n) s (l j)) H := by
+    apply (hd j).mix (r.Eligible a) (fun U _ => after (blockedOn P e r U t p q n) s (l j))
     rintro V ⟨A,hA,K,hK,hb⟩
     refine ⟨.leaf (fun _ : Unit => K),fun _ => hK,
       fun U k hk => ⟨A,hA,K,?_,hb⟩⟩
@@ -35,6 +35,22 @@ theorem blocked_mix {s : ℕ} (h : ∀ N, ∃ L ≥ N,
   rintro U ⟨k,hk⟩ N
   obtain ⟨j,hj,hk'⟩ := hk N
   exact ⟨l j,hj.trans (hl j),hg j U k hk'⟩
+
+def blocked (e : Program O) (r : Stem) (U : Class) (t p q n : ℕ) : Family :=
+  fun H => ∃ K ∈ U, ∀ G, Fits r.stem K G → ¬test (e.canonical G) H t p q n 0
+
+theorem blockedOn_true (e : Program O) (r : Stem) (U : Class) (t p q n : ℕ) :
+    blockedOn (fun _ => True) e r U t p q n = blocked e r U t p q n := by
+  funext H
+  simp [blockedOn, blocked]
+
+theorem blocked_mix {s : ℕ} (h : ∀ N, ∃ L ≥ N,
+    fails d (after (blocked e r (r.Eligible a) t p q n) s L) H) :
+    ∃ M : Mixture, All (r.Eligible a) M ∧ ∀ U, M.frequent U →
+      ∀ N, ∃ L ≥ N, fails d (after (blocked e r U t p q n) s L) H := by
+  simpa only [blockedOn_true] using
+    (blockedOn_mix (P := fun _ => True) (e := e) (r := r) (a := a) (t := t)
+      (p := p) (q := q) (n := n) (d := d) (s := s) (H := H) (by simpa only [blockedOn_true] using h))
 
 theorem no_failure (ha : 0 < a)
     (hf : Stem.frame.Ensures r (fun G => test (e.canonical G) H t p q n d))

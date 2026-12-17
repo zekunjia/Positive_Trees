@@ -30,6 +30,7 @@ import all Positive_Trees.CommonSection
 import all Positive_Trees.CompactAdvice
 import all Positive_Trees.CompactGame
 import all Positive_Trees.Comparison
+import all Positive_Trees.Consequences
 import all Positive_Trees.Content
 import all Positive_Trees.Cutoff
 import all Positive_Trees.DNC
@@ -105,6 +106,7 @@ import all Positive_Trees.JumpBounds
 import all Positive_Trees.JumpComplexity
 import all Positive_Trees.LabelSelection
 import all Positive_Trees.LabelStep
+import all Positive_Trees.MetricCuts
 import all Positive_Trees.Missed
 import all Positive_Trees.Mixture
 import all Positive_Trees.MixtureMeasure
@@ -132,6 +134,13 @@ import all Positive_Trees.Principles
 import all Positive_Trees.Profile
 import all Positive_Trees.ProfileBounds
 import all Positive_Trees.ProgramPrefix
+import all Positive_Trees.Proper
+import all Positive_Trees.ProperEndpoint
+import all Positive_Trees.ProperInitial
+import all Positive_Trees.ProperMachine
+import all Positive_Trees.ProperOptimal
+import all Positive_Trees.ProperPrograms
+import all Positive_Trees.ProperProtection
 import all Positive_Trees.Queries
 import all Positive_Trees.RCABase
 import all Positive_Trees.RCABits
@@ -140,6 +149,14 @@ import all Positive_Trees.RCAClosure
 import all Positive_Trees.RCACompact
 import all Positive_Trees.RCAComprehension
 import all Positive_Trees.RCACuts
+import all Positive_Trees.RCADensity
+import all Positive_Trees.RCADensityBits
+import all Positive_Trees.RCADensityBlock
+import all Positive_Trees.RCADensityChoice
+import all Positive_Trees.RCADensityCoding
+import all Positive_Trees.RCADensityCounts
+import all Positive_Trees.RCADensityIndividual
+import all Positive_Trees.RCADensityLower
 import all Positive_Trees.RCAExact
 import all Positive_Trees.RCAExactFull
 import all Positive_Trees.RCAExactPaths
@@ -177,6 +194,19 @@ import all Positive_Trees.Reservoir
 import all Positive_Trees.SaturatedDegrees
 import all Positive_Trees.Saturation
 import all Positive_Trees.SaturationComplexity
+import all Positive_Trees.ScheduleDenial
+import all Positive_Trees.ScheduleFrame
+import all Positive_Trees.ScheduleGeneric
+import all Positive_Trees.ScheduleMass
+import all Positive_Trees.ScheduleNonuniform
+import all Positive_Trees.SchedulePrescribed
+import all Positive_Trees.SchedulePreservation
+import all Positive_Trees.ScheduleRequests
+import all Positive_Trees.ScheduleRule
+import all Positive_Trees.ScheduleSafe
+import all Positive_Trees.ScheduleStart
+import all Positive_Trees.ScheduleSupport
+import all Positive_Trees.ScheduleTransfer
 import all Positive_Trees.Separation
 import all Positive_Trees.SeparatorBoxes
 import all Positive_Trees.SeparatorCone
@@ -261,6 +291,38 @@ run_cmd do
 
 example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := inferInstance
 
+#check Positive_Trees.joint_ideal
+#check Positive_Trees.comparison_if_countermodel
+#check Positive_Trees.Packet.simultaneous_restrictions
+#check Positive_Trees.Packet.restriction_after_solution
+#check Positive_Trees.CompactGame.least_error
+#check Positive_Trees.BoundedUse.sparse_example
+#check Positive_Trees.RCA.cut_one_iff
+#check Positive_Trees.RCA.positive_iff_cut_one
+#check Positive_Trees.RCA.measure_chain
+#check Positive_Trees.RCA.dimension_implies_measure
+#check Positive_Trees.RCA.Density.individual
+#check Positive_Trees.RCA.Density.classification
+#check Positive_Trees.RCA.Density.fixed_perfect
+#check Positive_Trees.Content.exists_bound_iff_hausdorffMeasure_pos
+#check Positive_Trees.dimPos_iff_dimH_pos
+#check Positive_Trees.Packet.scheduled_many
+#check Positive_Trees.Schedule.preserve
+#check Positive_Trees.Schedule.request_pool
+#check Positive_Trees.Schedule.prescribed
+#check Positive_Trees.Schedule.support_of_deficiency
+#check Positive_Trees.Schedule.prescribed_of_deficiency
+#check Positive_Trees.Deficiency.exists_optimal
+#check Positive_Trees.Deficiency.exists_optimal_function
+#check Positive_Trees.Deficiency.initial
+#check Positive_Trees.Deficiency.proper_source
+#check Positive_Trees.Deficiency.exists_protected
+#check Positive_Trees.Deficiency.exists_optimal_protected
+#check Positive_Trees.Deficiency.separation
+#check Positive_Trees.Translations.scheduled_preserving
+#check Positive_Trees.Translations.scheduled_closed_requests
+#check Positive_Trees.no_common_tail
+#check Positive_Trees.Deficiency.scheduled_separate_but_not_uniform
 #check Positive_Trees.exists_pminus_not_pplain
 #check Positive_Trees.exists_pminus_witness
 #check Positive_Trees.Packet.extension
@@ -496,6 +558,38 @@ example (w b v : List ℕ) : Decidable (Positive_Trees.DNCFamily.fits w b v) := 
 #check Positive_Trees.Diagonal.witness
 #check Positive_Trees.Density.Family.simultaneous
 
+#print axioms Positive_Trees.joint_ideal
+#print axioms Positive_Trees.comparison_if_countermodel
+#print axioms Positive_Trees.Packet.simultaneous_restrictions
+#print axioms Positive_Trees.Packet.restriction_after_solution
+#print axioms Positive_Trees.CompactGame.least_error
+#print axioms Positive_Trees.BoundedUse.sparse_example
+#print axioms Positive_Trees.RCA.cut_one_iff
+#print axioms Positive_Trees.RCA.positive_iff_cut_one
+#print axioms Positive_Trees.RCA.measure_chain
+#print axioms Positive_Trees.RCA.dimension_implies_measure
+#print axioms Positive_Trees.RCA.Density.individual
+#print axioms Positive_Trees.RCA.Density.classification
+#print axioms Positive_Trees.RCA.Density.fixed_perfect
+#print axioms Positive_Trees.Content.exists_bound_iff_hausdorffMeasure_pos
+#print axioms Positive_Trees.dimPos_iff_dimH_pos
+#print axioms Positive_Trees.Packet.scheduled_many
+#print axioms Positive_Trees.Schedule.preserve
+#print axioms Positive_Trees.Schedule.request_pool
+#print axioms Positive_Trees.Schedule.prescribed
+#print axioms Positive_Trees.Schedule.support_of_deficiency
+#print axioms Positive_Trees.Schedule.prescribed_of_deficiency
+#print axioms Positive_Trees.Deficiency.exists_optimal
+#print axioms Positive_Trees.Deficiency.exists_optimal_function
+#print axioms Positive_Trees.Deficiency.initial
+#print axioms Positive_Trees.Deficiency.proper_source
+#print axioms Positive_Trees.Deficiency.exists_protected
+#print axioms Positive_Trees.Deficiency.exists_optimal_protected
+#print axioms Positive_Trees.Deficiency.separation
+#print axioms Positive_Trees.Translations.scheduled_preserving
+#print axioms Positive_Trees.Translations.scheduled_closed_requests
+#print axioms Positive_Trees.no_common_tail
+#print axioms Positive_Trees.Deficiency.scheduled_separate_but_not_uniform
 #print axioms Positive_Trees.exists_pminus_not_pplain
 #print axioms Positive_Trees.exists_pminus_witness
 #print axioms Positive_Trees.Packet.extension

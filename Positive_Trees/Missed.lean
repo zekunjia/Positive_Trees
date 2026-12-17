@@ -15,25 +15,25 @@ namespace Positive_Trees.Packet
 open MeasureTheory Fair Forcing Mixture
 
 variable {O : Tapes} {e : Program O} {w : Stem} {E : Family} {a : ℝ}
-  {t p q d : ℕ}
+  {t p q d : ℕ} {L : RealCode → Prop}
 
-private def missed (e : Program O) (w : Stem) (t p q n : ℕ) (U : Class) (k : ℕ) :
+def missed (L : RealCode → Prop) (e : Program O) (w : Stem) (t p q n : ℕ) (U : Class) (k : ℕ) :
     Family := fun H =>
   ∃ (C : RealCode → Fin t) (D : Finset (Hit.Group n → Fin t)),
     Coloring C ∧ p * t^(2^n) ≤ q * (k * D.card) ∧
-    ∀ z ∈ D, ∃ K ∈ U, ∀ G, Fits w.stem K G → ¬ e.canonical G (selection H C z)
+    ∀ z ∈ D, ∃ K ∈ U, ∀ G, Fits w.stem K G → L G → ¬ e.canonical G (selection H C z)
 
-private theorem missed_mix
-    (hr : ∀ V, ¬ E V → ∃ K ∈ w.Eligible a, ∀ G, Fits w.stem K G → ¬ e.canonical G V)
+theorem missed_mix
+    (hr : ∀ V, ¬ E V → ∃ K ∈ w.Eligible a, ∀ G, Fits w.stem K G → L G → ¬ e.canonical G V)
     (ht : 2 ≤ t) (hp : 0 < p)
     (hf : ∀ N, ∃ n ≥ N, ¬test E ∅ t p q n d) :
     ∃ M : Mixture, All (w.Eligible a) M ∧
-      ∀ U k, many U k M → ∀ N, ∃ n ≥ N, fails d (missed e w t p q n U k) ∅ := by
+      ∀ U k, many U k M → ∀ N, ∃ n ≥ N, fails d (missed L e w t p q n U k) ∅ := by
   classical
   choose n hn hfail using hf
   have sub (j : ℕ) : ∃ M : Mixture, All (w.Eligible a) M ∧
-      ∀ U k, many U k M → fails d (missed e w t p q (n j) U k) ∅ := by
-    apply (fails.of_test (hfail j)).mix (w.Eligible a) (missed e w t p q (n j))
+      ∀ U k, many U k M → fails d (missed L e w t p q (n j) U k) ∅ := by
+    apply (fails.of_test (hfail j)).mix (w.Eligible a) (missed L e w t p q (n j))
     intro H h
     rw [test] at h
     push Not at h
@@ -64,7 +64,7 @@ private theorem missed_mix
   obtain ⟨j,hj,hj'⟩ := hk N
   exact ⟨n j,hj.trans (hn j),hg j U k hj'⟩
 
-private theorem denominator (ha : 0 < a) :
+theorem denominator (ha : 0 < a) :
     ∃ b : ℕ, 1 < b ∧ 1 ≤ (b : ℝ) * (a/4/2) := by
   have hp : 0 < a/4/2 := half_pos (div_pos ha (by norm_num))
   obtain ⟨b,hb⟩ := exists_nat_gt (max 1 (1/(a/4/2)))
@@ -82,13 +82,13 @@ private theorem fraction {k n m : ℕ} (hp : 0 < p)
   rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity)]
   exact_mod_cast h₁
 
-private noncomputable def mass (a : ℝ) (r : Stem) (t m : ℕ) :=
+noncomputable def mass (a : ℝ) (r : Stem) (t m : ℕ) :=
   a / 4 / 2 / 2 ^ Fintype.card (Hit.Group m → Fin (2*t)) * μ.real r.pool
 
-private theorem coarse_failure {r : Stem} {k b : ℕ} (m : ℕ)
+theorem coarse_failure {r : Stem} {k b : ℕ} (m : ℕ)
     (ht : 2 ≤ t) (hp : 0 < p) (ha : 0 < a) (hb : 1 ≤ (b : ℝ) * (a/4/2)) :
-    ∃ s, ∀ n ≥ m, ∀ H, missed e w t p q n (w.Compatible r a) k H →
-      after (blocked e r (r.Eligible (mass a r t m)) (2*t) 1 b m) s n H := by
+    ∃ s, ∀ n ≥ m, ∀ H, missed L e w t p q n (w.Compatible r a) k H →
+      after (blockedOn L e r (r.Eligible (mass a r t m)) (2*t) 1 b m) s n H := by
   classical
   obtain ⟨s,hs⟩ := coarsen ht m
     (show (0 : ℚ) < 1 / (↑(q*k) + 1) from by positivity)
@@ -98,20 +98,20 @@ private theorem coarse_failure {r : Stem} {k b : ℕ} (m : ℕ)
   let B := Hit.Group m → Fin (2*t)
   have : NeZero (2*t) := ⟨by omega⟩
   have each (u : B) : ∃ K ∈ w.Compatible r a, ∀ G,
-      Fits w.stem K G → ¬ e.canonical G (selection (Hit.remove H A) C' u) := by
+      Fits w.stem K G → L G → ¬ e.canonical G (selection (Hit.remove H A) C' u) := by
     obtain ⟨z,hm,hsub⟩ := hall u
     obtain ⟨K,hK,hf⟩ := hz _ hm
     refine ⟨K,hK,?_⟩
-    rintro G hG ⟨a',hu,hs',hr⟩
-    exact hf G hG ⟨a',hu,hs'.trans (hsub H),hr⟩
+    rintro G hG hL ⟨a',hu,hs',hr⟩
+    exact hf G hG hL ⟨a',hu,hs'.trans (hsub H),hr⟩
   choose K hK hdeny using each
   obtain ⟨I,J,hJ,hc,hi,hj,hsub⟩ := r.overlap K (fun i => (hK i).1)
     (div_pos ha (by norm_num)) (fun i => (hK i).2.1)
   refine ⟨A,hA,J,⟨hJ,hc,hj⟩,?_⟩
-  intro G hG test'
+  intro G hG hL test'
   have sub : I ⊆ failure (e.canonical G) (Hit.remove H A) m C' := by
     intro i he
-    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, hdeny i G ((hK i).2.2 G ?_)⟩
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, hdeny i G ((hK i).2.2 G ?_) hL⟩
     exact ⟨hG.1,fun j h => ⟨hsub i he (hG.2 j h),hJ (hG.2 j h)⟩⟩
   have hh : (Fintype.card B : ℝ) ≤ b * (I.card : ℝ) := by
     calc
@@ -133,7 +133,9 @@ theorem cannot_pass (ha : 0 < a) (hE : ¬ passes E d)
   unfold passes at hE
   push Not at hE
   obtain ⟨t,ht,p,q,hp,_,hE⟩ := hE
-  obtain ⟨M,hm,hbad⟩ := missed_mix hr ht hp hE
+  have hg : ∀ V, ¬ E V → ∃ K ∈ w.Eligible a, ∀ G, Fits w.stem K G → True → ¬ e.canonical G V := by
+    simpa using hr
+  obtain ⟨M,hm,hbad⟩ := missed_mix hg ht hp hE
   obtain ⟨u,hu,hcomp⟩ := Stem.refine_mix ha M hm
   obtain ⟨b,hb,hb'⟩ := denominator ha
   let goal := fun (N : ℕ) (G : RealCode) =>
@@ -146,8 +148,9 @@ theorem cannot_pass (ha : 0 < a) (hE : ¬ passes E d)
     (hf.mono hu).imp fun G hG => hG (2*t) (by omega) 1 b (by decide) hb
   obtain ⟨v,hv,m,htest⟩ := hex.cutoff defn
   obtain ⟨k,hk⟩ := hcomp v hv
-  obtain ⟨s,hs⟩ := coarse_failure (e := e) (w := w) (r := v) (q := q) (k := k)
+  obtain ⟨s,hs⟩ := coarse_failure (L := fun _ => True) (e := e) (w := w) (r := v) (q := q) (k := k)
     m ht hp ha hb'
+  simp only [blockedOn_true] at hs
   have hpos : 0 < mass a v t m := by
     unfold mass
     exact mul_pos (by positivity) v.positive

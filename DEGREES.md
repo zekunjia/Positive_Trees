@@ -11,7 +11,7 @@ Fix $`d\ge 2`$ and let $`t_d=1-1/d`$. Write $`\mathrm{DNC}_d`$ for the class of 
 Suppose $`(T_i)`$ is uniformly computable, $`\mu([T_i])\ge t_d`$ for all $`i`$, and a finite list covers the sequence. These hypotheses are possible only for $`d`$ a power of two. Put
 
 $$
-E=\{i:\mu([T_i])=t_d\},\qquad F=\{i:\mu([T_i])=1\}.
+E=\lbrace i:\mu([T_i])=t_d\rbrace,\qquad F=\lbrace i:\mu([T_i])=1\rbrace.
 $$
 
 A **separator** of $`E`$ from $`F`$ is a set $`X`$ with $`E\subseteq X`$ and $`X\cap F=\varnothing`$. Write $`K=\{e:\varphi_e(e)\downarrow\}`$ for the diagonal halting set ([`halting`](Positive_Trees/Halting.lean#L12)), and $`0'`$ for its Turing degree. We identify a set of natural numbers with its characteristic function. Write $`A\le_T B`$ if $`B`$ computes $`A`$, and $`A\equiv_T B`$ if each computes the other ([`SameDegree`](Positive_Trees/EndpointDegrees.lean#L16)).
@@ -47,7 +47,7 @@ $$
 
 ([`BoundedUse.endpoint_wtt`](Positive_Trees/WttSeparator.lean#L107), [`BoundedUse.full_rows_wtt`](Positive_Trees/WttDegrees.lean#L19)). Indeed complementation costs no extra queries, and nonfullness is computably enumerable, so for some computable $`g`$ we have $`F(i)=1-K(g(i))`$.
 
-**Proof.** Induct on the length of the covering list. First suppose there is an array of supported prefixes, one of length $`n`$ in each of the first $`n`$ rows, such that some listed program fails to compute a member of $`\mathrm{DNC}_d`$ on every oracle extending the array. Fix this array independently of $`X`$. As in the [uniform proof](RESULTS.md#uniformly-computable-trees), extend those prefixes until all affected conditional measures are strictly above $`t_d`$. Restrict the rows and remove the failing program. None of the first $`n`$ rows can now be in the new saturation set, and the other rows are unchanged. Clearing the first $`n`$ bits of any original separator therefore gives a separator for the shorter instance. On a finite input word, clear just the available bits in these positions and use the decoder given by induction, with no increase in its use bound.
+**Proof.** Induct on the length of the covering list. First suppose there is an array of supported prefixes, one of length $`n`$ in each of the first $`n`$ rows, such that some listed program fails to compute a member of $`\mathrm{DNC}_d`$ on every oracle extending the array. In Lean the failure is tested on oracles extending just the first $`n`$ paired bits of this square (`Sharp.raw`). This gives the same existence test: a failing prefix of paired bits fixes a failing square, and conversely, extend the supported rows to a larger square whose initial paired bits include every position of the original square. Fix this array independently of $`X`$. As in the [uniform proof](RESULTS.md#uniformly-computable-trees), extend those prefixes until all affected conditional measures are strictly above $`t_d`$. Restrict the rows and remove the failing program. None of the first $`n`$ rows can now be in the new saturation set, and the other rows are unchanged. Clearing the first $`n`$ bits of any original separator therefore gives a separator for the shorter instance. On a finite input word, clear just the available bits in these positions and use the decoder given by induction, with no increase in its use bound.
 
 Otherwise no such array exists. Use the marks from the uniform proof. On input $`e`$, first compute a stage $`n=N(e)`$ at which every array has a mark. This search uses neither $`X`$ nor the row measures.
 
@@ -71,7 +71,7 @@ An invalid answer string may designate a full row, making the wait diverge. This
 Fix $`d=2^r\ge2`$. Among uniformly computable families with every row of measure at least $`t_d`$ and a finite covering list, **the possible degrees of $`E`$ are exactly the degrees of $`\Pi^0_2`$ sets computing $`K`$** ([`endpoint_degree_iff`](Positive_Trees/EndpointDegrees.lean#L112)). Here $`Z`$ is $`\Pi^0_2`$ if for some computable predicate $`R`$,
 
 $$
-i\in Z \iff \forall j\,\exists s\,R(i,j,s)
+i\in Z \iff \forall j\quad \exists s\quad R(i,j,s)
 $$
 
 ([`IsPi02`](Positive_Trees/DegreeDefs.lean#L11)). The classification is up to Turing equivalence. Every such degree is realized by a family covered by a single program ([`realize_endpoint_degree`](Positive_Trees/EndpointDegrees.lean#L82)).
@@ -79,7 +79,7 @@ $$
 **Necessity.** We proved $`K\le_T E`$ above. The computable fractions $`a_{i,n}=|T_i\cap 2^n|/2^n`$ decrease to $`\mu([T_i])`$. Since the latter is at least $`t_d`$,
 
 $$
-i\in E \iff \forall k\,\exists n\,\bigl(a_{i,n}<t_d+1/(k+1)\bigr).
+i\in E \iff \forall k\quad \exists n\quad \bigl(a_{i,n}<t_d+1/(k+1)\bigr).
 $$
 
 Thus $`E`$ is $`\Pi^0_2`$ ([`endpoint_rows_pi02`](Positive_Trees/EndpointComplexity.lean#L63)). This complexity bound needs neither a separator nor a covering list.
@@ -87,7 +87,7 @@ Thus $`E`$ is $`\Pi^0_2`$ ([`endpoint_rows_pi02`](Positive_Trees/EndpointComplex
 **Realization.** Take a $`\Pi^0_2`$ set $`Z`$ computing $`K`$ and a predicate $`R`$ as above. Interleave two sequences ([`assemble_rows`](Positive_Trees/EndpointJoin.lean#L52)).
 
 - In row $`2e`$ use the [block tree](RESULTS.md#uniformly-computable-trees) that excludes the length-$`r`$ block labelled $`\varphi_e(e)`$ if this value exists and is below $`d`$. Denote this tree by $`C_e^r`$. Its measure is $`t_d`$ precisely when $`\varphi_e(e)`$ converges to a value below $`d`$ ([`block_measure`](Positive_Trees/EndpointBlocks.lean#L13)). Reading the first $`r`$ bits of each even row gives one extractor for all tables ([`even_extractor`](Positive_Trees/EvenExtractor.lean#L12)).
-- In row $`2i+1`$ keep every path outside $`[0^r]`$. Inside this cylinder keep the all-zero path, and for each $`j`$ retain the cylinder $`[0^{r+j}1]`$ exactly when there is no $`s`$ with $`R(i,j,s)`$. At length $`n`$, reject a word if for some $`\langle j,s\rangle<n`$ a computation of $`R(i,j,s)`$ has returned true within $`n`$ steps and $`0^{r+j}1`$ is a prefix of the word. Rejection persists under extension. This defines a uniformly computable sequence of trees ([`code_endpoint_rows`](Positive_Trees/DegreeCoding.lean#L174)).
+- In row $`2i+1`$ keep every path outside $`[0^r]`$. Inside this cylinder keep the all-zero path, and for each $`j`$ retain the cylinder $`[0^{r+j}1]`$ exactly when there is no $`s`$ with $`R(i,j,s)`$. At length $`n`$, reject a word if for some $`\langle j,s\rangle<n`$ the stage-$`n`$ approximation to $`R(i,j,s)`$ returns true and $`0^{r+j}1`$ is a prefix of the word. Rejection persists under extension. This defines a uniformly computable sequence of trees ([`code_endpoint_rows`](Positive_Trees/DegreeCoding.lean#L174)).
 
 The cylinders in the odd-row construction partition $`[0^r]`$ except for the all-zero path, which has measure zero. Thus $`2i+1\in E`$ exactly when $`i\in Z`$. This gives $`Z\le_T E`$. Conversely the set of $`e`$ with $`2e\in E`$ is computably enumerable, hence computable from $`K`$ and therefore from $`Z`$. Together with the odd rows this gives $`E\le_T Z`$.
 
@@ -122,7 +122,7 @@ Here $`P`$ and $`B`$ denote sets of natural numbers, not tree principles. The se
 **Realization.** Write $`d=2^{r+1}`$ with $`r\ge0`$. Use the same block trees as before on the even rows. Their exact and saturated indices coincide: when one block is excluded, exactly $`d-1`$ cylinders of length $`r+1`$ remain, all full. These rows again supply a single extractor. On odd row $`2i+1`$ proceed as follows ([`code_joint_rows`](Positive_Trees/JointCoding.lean#L83)).
 
 1. **Exact measure.** In $`[0^{r+2}]`$ use the preceding first-one construction for $`P`$, keeping the all-zero path. The surviving mass there is zero precisely when $`i\in P`$. Initially keep every path outside this cylinder.
-2. **Saturation.** Choose computable bits $`b_i(m)`$, zero at every even position, with infinitely many ones exactly when $`i\in B`$. For a presentation $`i\in B\iff\forall j\,\exists s\,R(i,j,s)`$, at stage $`t`$ let $`k_i(t)`$ be the largest $`k\le t`$ such that every $`j<k`$ has a witness $`s<t`$ verified within $`t`$ steps. Set $`b_i(2t+1)=1`$ just when $`k_i(t+1)>k_i(t)`$. This nondecreasing count is unbounded exactly on $`B`$.
+2. **Saturation.** Choose computable bits $`b_i(m)`$, zero at every even position, with infinitely many ones exactly when $`i\in B`$. For a presentation $`i\in B\iff\forall j\,\exists s\,R(i,j,s)`$, at stage $`t`$ let $`k_i(t)`$ be the largest $`k\le t`$ such that every $`j<k`$ has a witness $`s<t`$ verified by the stage-$`t`$ approximation. Set $`b_i(2t+1)=1`$ just when $`k_i(t+1)>k_i(t)`$. This nondecreasing count is unbounded exactly on $`B`$.
 3. For each $`m\ge0`$ omit the cylinder $`[0^r b_i(m)1\,0^m1]`$. The omitted cylinders are pairwise disjoint and avoid $`[0^{r+2}]`$. Their total measure is $`\sum_{m\ge0}2^{-(r+3+m)}=2^{-(r+2)}`$, independent of the bits. Hence the row has measure at least $`1-2^{-(r+1)}`$, with equality exactly on $`P`$. To test a finite word, apply the bounded first-one test and reject any word extending an omitted prefix. Only $`m`$ below the word length need be examined. Both rejections persist under extension.
 
 Suppose $`i\in P`$. If $`i\notin B`$, take $`N`$ with $`b_i(m)=0`$ for every $`m\ge N`$. At level $`r+2+N`$ the cylinder $`[0^r01\,0^N]`$ contains only the path $`0^r01\,0^\omega`$ of the row. The reserved cylinder $`[0^{r+2}]`$ likewise contributes only one path. The earlier omissions are decided at this level, so every supported cylinder is full. Exact measure now gives saturation. If $`i\in B`$, every prefix of $`0^r01\,0^\omega`$ has both a retained and an omitted subcylinder, since both bits occur arbitrarily late. Thus at every level some supported cylinder is not full. This proves that the odd saturated indices code precisely $`P\setminus B`$.
@@ -161,8 +161,8 @@ In the first case $`\overline E`$ is computable in $`K`$, hence $`\Pi^0_2`$, and
 Fix the covered family at the uniform threshold as above. Put $`N=\mathbb N\setminus F`$ and $`D=N\setminus I`$. Call these last positions **free**: the value of a separator there is unrestricted. The Turing **spectrum**, meaning the set of degrees of all the indicated separators, is
 
 $$
-\{\deg_T X:I\subseteq X\subseteq N\}
-=\{\deg_T(K\oplus Y):Y\subseteq D\}.
+\lbrace \deg_T X:I\subseteq X\subseteq N\rbrace
+=\lbrace \deg_T(K\oplus Y):Y\subseteq D\rbrace.
 $$
 
 Indeed, $`X`$ computes $`K`$ and hence $`N`$, so it computes $`Y=N\setminus X`$. Conversely $`N\setminus Y`$ is a separator for every $`Y\subseteq D`$, and $`K\oplus Y`$ computes it ([`sepSpectrum`](Positive_Trees/Spectrum.lean#L12), [`profile`](Positive_Trees/Spectrum.lean#L17), [`fixed_profile`](Positive_Trees/Profile.lean#L39)). If $`D`$ is finite, the only degree is $`0'`$ ([`finite_free_spectrum`](Positive_Trees/ProfileBounds.lean#L85)).
@@ -177,7 +177,7 @@ Indeed, $`X`$ computes $`K`$ and hence $`N`$, so it computes $`Y=N\setminus X`$.
 If $`D`$ is infinite the spectrum always contains
 
 $$
-\{0'\}\ \cup\ \{\mathbf a:\mathbf a\ge_T 0''\}.
+\lbrace 0'\rbrace\ \cup\ \lbrace \mathbf a:\mathbf a\ge_T 0''\rbrace.
 $$
 
 The degree $`0'`$ is witnessed by $`N`$. For the rest, use the infinite $`\Pi^0_2`$ parameter $`H`$ above. More generally, let $`H`$ be any infinite set computable from $`K'`$. Given $`A\ge_T K'`$, we seek $`Y\subseteq H`$ with $`K\oplus Y\equiv_T A`$ ([`infinite_profile`](Positive_Trees/InfiniteProfile.lean#L195), [`infinite_free_spectrum`](Positive_Trees/InfiniteProfile.lean#L236)).
@@ -187,7 +187,7 @@ Choose a $`K'`$-computable bound $`b(n)`$ by asking $`K'`$ whether $`n`$ enters 
 **Sharpness.** For any $`\Sigma^0_2`$ set $`Z`$ (the complement of a $`\Pi^0_2`$ set) computing $`K`$, one can realize precisely
 
 $$
-\{0'\}\ \cup\ \{\mathbf a:\mathbf a\ge_T\deg_T Z\}
+\lbrace 0'\rbrace\ \cup\ \lbrace \mathbf a:\mathbf a\ge_T\deg_T Z\rbrace
 $$
 
 with infinitely many free positions, one extractor, and $`E=N`$. Thus the same family has only the degree $`0'`$ for exact/full separators. Taking $`Z=K'`$ attains the stated minimum ([`Flexible.realize_gap`](Positive_Trees/Gap.lean#L71), [`Flexible.second_jump_gap`](Positive_Trees/Gap.lean#L114)).
@@ -222,7 +222,7 @@ For any $`k`$, consider $`2^{k+1}`$ tails given by all words of length $`k+1`$ f
 Here $`L\subseteq N\subseteq\mathbb N`$ are **arbitrary**. No computability or covering assumption is imposed. Let $`D=N\setminus L`$ be the free positions and put
 
 $$
-R_{L,N}=\{Y\in 2^{\mathbb N}:\exists X\ (L\subseteq X\subseteq N\ \land\ Y\le_{\mathrm{wtt}}X)\}.
+R_{L,N}=\lbrace Y\in 2^{\mathbb N}:\exists X\ (L\subseteq X\subseteq N\ \land\ Y\le_{\mathrm{wtt}}X)\rbrace.
 $$
 
 This asks only what a separator can compute, not whether it has a prescribed degree. Call an infinite set **hyperimmune** if no total computable function bounds its increasing enumeration. An infinite subset has its $`n`$th element at least as large as the $`n`$th element of the original set, counting from zero. Thus $`D`$ contains an infinite subset with computably bounded enumeration exactly when $`D`$ is infinite and not hyperimmune.
@@ -244,7 +244,7 @@ $$
 
 If $`\mu(\overline C)>2^{-c}`$ for some $`c\in\mathbb N`$, then $`r(k+c)>k`$ for every $`k`$. Thus $`D`$ is infinite and its $`k`$th element is less than $`u(k+c)`$, a computable bound. This contradicts the hypothesis. Hence $`\overline C`$ is null and has empty interior, since every nonempty open set contains a cylinder of positive measure. There are only countably many decoder and use pairs. Their closed null sets cover $`R_{L,N}`$, proving nullity and meagreness ([`BoundedUse.wttOutputs_null_meagre`](Positive_Trees/SparseNull.lean#L57)).
 
-**Hausdorff dimension.** Give distinct reals distance $`2^{-i}`$ if they first differ at position $`i`$, starting at zero. A length-$`n`$ cylinder has diameter $`2^{-n}`$. The Hausdorff $`s`$-measure is the limit, as $`\delta\downarrow0`$, of the infimum of $`\sum_i(\mathrm{diam} U_i)^s`$ over countable covers by sets of diameter at most $`\delta`$. The Hausdorff dimension is the infimum of the positive $`s`$ for which this measure is zero.
+**Hausdorff dimension.** Give distinct reals distance $`2^{-i}`$ if they first differ at position $`i`$, starting at zero. A length-$`n`$ cylinder has diameter $`2^{-n}`$. The Hausdorff $`s`$-measure is the limit, as $`\delta\downarrow0`$, of the infimum of $`\sum_i(\mathrm{diam}\,U_i)^s`$ over countable covers by sets of diameter at most $`\delta`$. The Hausdorff dimension is the infimum of the positive $`s`$ for which this measure is zero.
 
 Fix $`s>0`$ and choose an integer $`m`$ with $`ms>1`$. For every $`c\in\mathbb N`$ there exists $`j`$ with $`r(mj+c)\le j`$, since otherwise $`j\mapsto u(mj+c)`$ would bound the increasing enumeration of $`D`$. At depth $`n=mj+c`$ the cover of $`\overline C`$ above has diameter at most $`2^{-c}`$ for each member and total $`s`$-cost at most
 
@@ -256,7 +256,7 @@ Thus $`\overline C`$ has Hausdorff dimension zero ([`BoundedUse.decoderRange_dim
 
 **Proof of the surjective case.** Let $`w_0<w_1<\cdots`$ be free positions with $`w_k<b(k)`$ for a total computable function $`b`$. Put $`a_0=0`$ and $`a_{j+1}=b(a_j)`$. The intervals $`[a_j,a_{j+1})`$ are nonempty because each contains $`w_{a_j}\ge a_j`$. Given $`Y`$, start with $`X=L`$. In each interval set the bit at $`w_{a_j}`$ so that the number of ones in that interval has parity $`Y(j)`$. This preserves $`L\subseteq X\subseteq N`$. Reading parity uses only the first $`a_{j+1}`$ bits and never requires locating the chosen position ([`BoundedUse.HasBoundedSubset.parity`](Positive_Trees/BlockParity.lean#L57)).
 
-**Application to the sparse family.** For each $`d=2^r\ge2`$ the [sparse example](#when-bounded-use-suffices) has one extractor and infinitely many intermediate rows. Its exact/full separators realize precisely the Turing degrees at least $`0'`$, yet $`R_{E,N}`$ is null and meagre ([`BoundedUse.sparse_separator_outputs`](Positive_Trees/SparseOutputs.lean#L22)). The free positions are precisely the intermediate rows, a hyperimmune set by [`BoundedUse.sparse_rows`](Positive_Trees/SparseRows.lean#L181). Thus the same $`R_{E,N}`$ has Hausdorff dimension zero. The remaining parameters form a set of measure one that is also **comeagre** (its complement is meagre). For every such $`Y`$, no exact/full separator weak truth-table computes $`Y`$. In particular, none has the weak truth-table degree of $`K\oplus Y`$, since the odd bits recover $`Y`$ ([`BoundedUse.parameters_subset_outputs`](Positive_Trees/SparseOutputs.lean#L13)). The measure, category and dimension statements concern reals $`Y`$, not a measure on degrees.
+**Application to the sparse family.** For each $`d=2^r\ge2`$ the [sparse example](#when-bounded-use-suffices) has one extractor and infinitely many intermediate rows. Its exact/full separators realize precisely the Turing degrees at least $`0'`$, yet $`R_{E,N}`$ is null and meagre ([`BoundedUse.sparse_separator_outputs`](Positive_Trees/SparseOutputs.lean#L22)). The free positions are precisely the intermediate rows, a hyperimmune set by [`BoundedUse.sparse_rows`](Positive_Trees/SparseRows.lean#L181). Thus the same $`R_{E,N}`$ has Hausdorff dimension zero. The joint statement for this one family is [`BoundedUse.sparse_example`](Positive_Trees/Consequences.lean#L94). The remaining parameters form a set of measure one that is also **comeagre** (its complement is meagre). For every such $`Y`$, no exact/full separator weak truth-table computes $`Y`$. In particular, none has the weak truth-table degree of $`K\oplus Y`$, since the odd bits recover $`Y`$ ([`BoundedUse.parameters_subset_outputs`](Positive_Trees/SparseOutputs.lean#L13)). The measure, category and dimension statements concern reals $`Y`$, not a measure on degrees.
 
 **Relation to earlier results.** A nonempty closed class is *computably perfect* if there are computable, strictly increasing levels $`a_j`$ such that every prefix of a member at level $`a_j`$ has at least two extensions at level $`a_{j+1}`$ that extend to members. For our interval, the branching levels are precisely $`D`$. A computably perfect subclass therefore requires a free position in every block $`[a_j,a_{j+1})`$, which bounds the increasing enumeration of $`D`$. Conversely, the blocks in the parity proof witness computable perfection of the whole interval. Compare [Binns, Theorem 2.9(3) and (5), pp. 298–299][binns-hi] and the separating class in [Binns–Kjos-Hanssen, proof of Theorem 5.8][bk-trees].
 

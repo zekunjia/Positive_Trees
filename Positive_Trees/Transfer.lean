@@ -95,13 +95,13 @@ theorem Large.mask (hT : Large T) [DecidablePred T] (n : ℕ) :
   · rintro ⟨w, hw, hp⟩
     exact hT.1 hp (of_decide_eq_true (List.mem_filter.mp hw).2)
 
-private theorem read_seg {x : RealCode} {u : Word} {i m : ℕ}
+theorem read_seg {x : RealCode} {u : Word} {i m : ℕ}
     (hp : seg x m <+: u) (hi : i < m) : u.getD i false = x i := by
   have hi' : i < (seg x m).length := by simpa using hi
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (hi'.trans_le hp.length_le)]
   exact (hp.getElem hi').symm.trans (seg_get hi)
 
-private theorem read_prepend {x : RealCode} {u : Word} {i m : ℕ}
+theorem read_prepend {x : RealCode} {u : Word} {i m : ℕ}
     (σ : Word) (hp : seg x m <+: u) (hi : i < m) :
     (σ ++ u).getD i false = Translations.prepend σ x i := by
   apply read_seg (m := σ.length + m) _ (by omega)
@@ -109,7 +109,7 @@ private theorem read_prepend {x : RealCode} {u : Word} {i m : ℕ}
   obtain ⟨v, rfl⟩ := hp
   exact ⟨v, by simp⟩
 
-private theorem realize (hT : Large T) [DecidablePred T]
+theorem realize (hT : Large T) [DecidablePred T]
     (hz : z.length ≤ n) (hf : fits σ z ((Density.words n).filter T)) :
     ∃ G, (∀ j, ∃ x, Path T x ∧ row G j = Translations.prepend σ x) ∧
       seg G z.length = z := by
